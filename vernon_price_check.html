@@ -237,6 +237,16 @@ body.shopping{overflow:hidden}
 .gfrow li::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:6px;border-radius:3px;background:var(--line)}.gfrow li.st-nf::before{background:var(--nf)}.gfrow li.st-ss::before{background:var(--ss)}.gfrow li.st-wm::before{background:var(--wm)}
 .gfrow li small{display:block;color:var(--mute)}.gfrow li .p{font-weight:900}.gfrow li button{min-height:40px;padding:0;font-size:20px}.gfrow li button.on{background:var(--nf);color:var(--nfink);border-color:var(--nf)}
 .gfb{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;white-space:nowrap}.gfl{background:#e3f3e6;color:#1a6b34}.gfo{background:#e7f1fb;color:#1d4f86}.gfn{background:#f2efe6;color:#6b5a1a}.gfc{background:#fff1e0;color:#8a4b0f}
+.xd{padding:12px 0 14px;border-top:1px solid var(--line)}.xd-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:17px}
+.xd-best{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px 10px 16px;border-radius:12px;background:var(--card);position:relative}
+.xd-best::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:6px;border-radius:3px;background:var(--line)}.xd-best.nf::before{background:var(--nf)}.xd-best.ss::before{background:var(--ss)}.xd-best.wm::before{background:var(--wm)}
+.xd-price{font:900 30px Archivo,sans-serif}.xd-best span{display:flex;flex-direction:column}.xd-best small{color:var(--mute)}.xd-sale{color:#d62b1f}
+.xd-save{margin:8px 0 0;font-size:15px;color:light-dark(#137a3f,#6fe0a0)}.xd-fly{margin:6px 0 0;font-size:13.5px;color:#c2410c;font-weight:700}
+.xd-list{list-style:none;margin:10px 0 0;padding:0}.xd-list li{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:6px 0 6px 14px;position:relative;font-size:15px}
+.xd-list li::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:6px;border-radius:3px;background:var(--line)}.xd-list li.st-nf::before{background:var(--nf)}.xd-list li.st-ss::before{background:var(--ss)}.xd-list li.st-wm::before{background:var(--wm)}
+.xd-list li small{grid-column:1/3;color:var(--mute);font-size:12.5px}.xd-p{font-weight:800}
+.xd-acts button[data-track].on{background:var(--ink);color:var(--bg)}.xd-acts button[data-fav]{font-size:20px;color:#e0a100}
+.xd-acts{display:grid;grid-template-columns:1fr 48px auto auto;gap:8px;margin-top:12px}.xd-acts button{min-height:46px}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -524,6 +534,7 @@ function renderCompare(){
     const tr = trend(it);
     const dl = flyDeal(it), ess = ESS.has(it.id);
     if(express && !expanded.has(it.id)) return xRow(it, cmp, dl);
+    if(express && !fullView.has(it.id)) return xDetail(it, cmp, dl);
     return `<div class="row"><div class="what"><h3>${esc(it.t)}${ess ? ' <span class="essb">Essential</span>' : ''}</h3><div class="cat">${esc(it.cat)}</div>${dl ? dealBanner(it, dl, false) : ''}
      <div class="acts"><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓ On list' : '+ Add to trip'}</button><button type="button" data-fav="${esc(it.id)}" class="${isFav(it.id) ? 'on favon' : ''}">${isFav(it.id) ? '★ Favourite' : '☆ Favourite'}</button><button type="button" data-track="${esc(it.id)}" class="${TRACK[it.id] ? 'on' : ''}">${TRACK[it.id] ? '🔔 Tracking' : '🔔 Track price'}</button><button type="button" data-never="${esc(it.id)}">${NEVER.has(it.id) ? '↩ Show again' : '🚫 Never buy'}</button>${express ? `<button type="button" data-collapse="${esc(it.id)}">▲ Less</button>` : ''}</div>
      ${tr.map(t => `<div class="trend${t.up ? ' up' : ''}">${esc(t.t)}</div>`).join('')}${verdict(it,cmp)}${otherFly(it)}</div>
@@ -910,7 +921,8 @@ $('list').addEventListener('click', e => {
   const fv = e.target.closest('[data-fav]'); if(fv){ toggleFav(fv.dataset.fav); renderChips(); renderCompare(); return; }
   const tk = e.target.closest('[data-track]'); if(tk){ toggleTrack(tk.dataset.track); renderChips(); renderCompare(); return; }
   const nv = e.target.closest('[data-never]'); if(nv){ toggleNever(nv.dataset.never); expanded.delete(nv.dataset.never); renderCompare(); $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length; return; }
-  const cl = e.target.closest('[data-collapse]'); if(cl){ expanded.delete(cl.dataset.collapse); renderCompare(); return; }
+  const fu = e.target.closest('[data-full]'); if(fu){ fullView.add(fu.dataset.full); renderCompare(); return; }
+  const cl = e.target.closest('[data-collapse]'); if(cl){ fullView.delete(cl.dataset.collapse); expanded.delete(cl.dataset.collapse); renderCompare(); return; }
   const xr = e.target.closest('.xrow'); if(xr && !e.target.closest('[data-add]')){ expanded.add(xr.dataset.x); renderCompare(); return; }
   const ed = e.target.closest('[data-edit]'); if(ed){ openEdit(ed.dataset.edit); return; }
   const al = e.target.closest('[data-alt]'); if(al){ openMore.add(al.dataset.alt); toggleAlt(al.dataset.alt, al.dataset.k, +al.dataset.ai); renderCompare(); return; }
@@ -1700,6 +1712,25 @@ function gfRows(items){
   return `<div class="hint" style="margin-top:0"><b>🌾 Gluten-free.</b> <b>GF labelled</b> products say gluten-free on the package. <b>Naturally gluten-free</b> means a plain whole food like fruit, meat, milk or rice. <b>No gluten ingredients</b> (like many Doritos, Tostitos and Lay's) has no wheat, barley or rye in its ingredients but isn't tested, so it could still have traces. For celiac, always check the label.</div>` +
    items.map(({it}) => { const g = gfInfo(it); return `<div class="gfrow"><div class="gfh"><b>${esc(it.t)}</b><button type="button" class="linkb" data-gfok="${esc(it.id)}">${g.ours ? '✓ We checked this one' : g.natural ? '' : "Mark as checked GF"}</button></div>
      <ul>${g.opts.slice(0, 6).map(o => { const key = varKey(it.id, o.k, o.s); const [lab, cls] = GF_LABEL[o.kind]; return `<li class="st-${o.k}"><span><b>${esc(((o.s.b || '') + ' ' + o.s.n).trim())}</b><small>${esc(NAMES[o.k])} · ${esc(sizeLabel(it.dim, o.s))} · <span class="gfb ${cls}">${lab}</span>${o.s.deal ? ' · <b style="color:#d62b1f">' + esc(o.s.deal) + '</b>' : ''}</small></span><span class="p">${money(o.s.p)}</span><button type="button" data-gfadd="${esc(it.id)}" data-k="${o.k}" data-n="${esc(o.s.n)}" data-q="${o.s.q}" class="${list[key] ? 'on' : ''}">${list[key] ? '✓' : '+'}</button></li>`; }).join('')}</ul></div>`; }).join('');
+}
+
+/* simple "more info" for express mode: where it's cheapest, what you save, each store's price */
+const fullView = new Set();
+function xDetail(it, cmp, dl){
+  const ks = (storeOnly ? [storeOnly] : KEYS).filter(k => stdOf(it,k));
+  const rows = ks.map(k => ({k, s:stdOf(it,k)})).sort((a,b) => unit(a.s) - unit(b.s));
+  const best = rows[0];
+  const sameAmt = cmp.A ? (s2 => unit(s2) * cmp.A) : (s2 => s2.p);
+  const diffSizes = new Set(rows.map(r => r.s.perkg ? 'kg' : r.s.q)).size > 1;
+  const save = !storeOnly && cmp.win && cmp.diff >= 0.01 ? `Save <b>${money(cmp.diff)}</b> (${Math.round(cmp.pct)}%) vs ${esc(NAMES[cmp.next])}${diffSizes ? ' for the same amount' : ''}` : (rows.length > 1 ? 'About the same price at each store' : '');
+  const fl = dl && (!storeOnly || dl.f.k === storeOnly) ? dl.f : null;
+  return `<div class="xd" data-xd="${esc(it.id)}">
+   <div class="xd-top"><b>${esc(it.t)}</b><button type="button" class="linkb" data-collapse="${esc(it.id)}">▲ Less</button></div>
+   ${best ? `<div class="xd-best ${best.k}"><span class="xd-price">${money(best.s.p)}</span><span><b>${esc(NAMES[best.k])}</b><small>${esc(sizeLabel(it.dim, best.s))}${saleOf(best.s) >= 0.05 ? ` · <b class="xd-sale">${Math.round(saleOf(best.s) * 100)}% off, was ${money(best.s.w)}</b>` : ''}</small></span></div>` : '<p class="note">No price right now.</p>'}
+   ${save ? `<p class="xd-save">${save}</p>` : ''}
+   ${fl ? `<p class="xd-fly">Flyer: ${money(fl.p)} at ${esc(FNAMES[fl.k])}${fl.was ? `, was ${money(fl.was)}` : ''} · until ${esc(day(fl.to.slice(0,10)))}</p>` : ''}
+   ${rows.length > 1 ? `<ul class="xd-list">${rows.map((r, i) => `<li class="st-${r.k}"><span>${esc(NAMES[r.k])}${saleOf(r.s) >= 0.05 ? ' <span class="xsale">sale</span>' : ''}</span><span class="xd-p">${money(r.s.p)}</span>${diffSizes ? `<small>${esc(sizeLabel(it.dim, r.s))}${cmp.A ? ' · ' + money(sameAmt(r.s)) + ' for ' + esc(amt(it.dim, cmp.A)) : ''}</small>` : ''}</li>`).join('')}</ul>` : ''}
+   <div class="xd-acts"><button type="button" class="primary" data-add="${esc(it.id)}">${list[it.id] ? '✓ On trip' : '+ Trip'}</button><button type="button" data-fav="${esc(it.id)}" aria-label="Favourite">${isFav(it.id) ? '★' : '☆'}</button><button type="button" data-track="${esc(it.id)}" class="${TRACK[it.id] ? 'on' : ''}">${TRACK[it.id] ? '🔔 Tracking' : '🔔 Track'}</button><button type="button" data-full="${esc(it.id)}">More…</button></div></div>`;
 }
 /* ---------- express mode: one tidy line per product, tap to expand ---------- */
 let express = (() => { try { const v = localStorage.getItem('vpc-express'); return v === null ? matchMedia('(max-width:700px)').matches : v === '1'; } catch(e){ return false; } })();
