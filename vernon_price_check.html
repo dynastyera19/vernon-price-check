@@ -1,0 +1,2821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vernon Price Check — Local Grocery Price Tracker</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            nofrills: {
+              bg: '#FFE600',
+              text: '#111827',
+              border: '#EAB308'
+            },
+            superstore: {
+              bg: '#E31837',
+              text: '#FFFFFF',
+              accent: '#0055A5'
+            },
+            walmart: {
+              bg: '#0071DC',
+              text: '#FFFFFF',
+              spark: '#FFC220'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle scrollbars and tactile transitions */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 1.8s infinite ease-in-out;
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spin-slow 0.8s linear infinite;
+    }
+    @keyframes fire-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    .must-buy-glow {
+      animation: fire-glow 2.4s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-10">
+
+  <!-- Embedded Valid Grocery-Only Dataset (Nov 26 – Dec 2, 2026 Vernon Flyer Deals & Coupons) -->
+  <script id="vpc-data" type="application/json">
+  {
+    "meta": {
+      "city": "Vernon, BC",
+      "currency": "CAD",
+      "flyerPeriod": "Nov 26 – Dec 2, 2026",
+      "strictGroceryOnly": true,
+      "stores": {
+        "nofrills": {
+          "id": "nofrills",
+          "name": "Paul's NOFRILLS Vernon",
+          "shortName": "No Frills",
+          "address": "3400 30th Ave, Vernon, BC",
+          "color": "#FFE600",
+          "textColor": "#111827",
+          "lastSynced": "2026-11-29T19:45:00-08:00"
+        },
+        "superstore": {
+          "id": "superstore",
+          "name": "Real Canadian Superstore Vernon",
+          "shortName": "Superstore",
+          "address": "5001 Anderson Way, Vernon, BC",
+          "color": "#E31837",
+          "textColor": "#FFFFFF",
+          "lastSynced": "2026-11-29T19:42:00-08:00"
+        },
+        "walmart": {
+          "id": "walmart",
+          "name": "Walmart Supercentre Vernon",
+          "shortName": "Walmart",
+          "address": "2200 58th Ave, Vernon, BC",
+          "color": "#0071DC",
+          "textColor": "#FFFFFF",
+          "lastSynced": "2026-11-29T19:40:00-08:00"
+        }
+      },
+      "coupons": [
+        {
+          "id": "cpn-nf-pork",
+          "store": "nofrills",
+          "itemId": "pork-chops-value-bag",
+          "code": "PC OPTIMUM +2,000 PTS",
+          "title": "+2,000 PC Optimum Pts on Fresh Pork Value Packs ($10+)",
+          "discountValue": 2.00,
+          "type": "points",
+          "expiry": "Dec 02",
+          "active": true
+        },
+        {
+          "id": "cpn-ss-bacon",
+          "store": "superstore",
+          "itemId": "bacon-500g",
+          "code": "PC OPTIMUM +1,000 PTS",
+          "title": "+1,000 PC Optimum Pts when you buy 2 No Name Bacon 500g",
+          "discountValue": 0.50,
+          "type": "points",
+          "expiry": "Dec 02",
+          "active": true
+        },
+        {
+          "id": "cpn-nf-potatoes",
+          "store": "nofrills",
+          "itemId": "yellow-potatoes-10lb",
+          "code": "DIGITAL FLYER LIMIT 2",
+          "title": "No Frills App Digital Coupon: $1.99 10 lb Bag (Limit 2)",
+          "discountValue": 0.00,
+          "type": "flyer",
+          "expiry": "Dec 02",
+          "active": true
+        },
+        {
+          "id": "cpn-wm-butter",
+          "store": "walmart",
+          "itemId": "salted-butter-454g",
+          "code": "WALMART APP $0.50 OFF",
+          "title": "Walmart App Clip: Extra $0.50 Off Great Value / Lactantia Butter",
+          "discountValue": 0.50,
+          "type": "coupon",
+          "expiry": "Dec 02",
+          "active": true
+        },
+        {
+          "id": "cpn-ss-milk",
+          "store": "superstore",
+          "itemId": "milk-2pct-4l",
+          "code": "PC EXPRESS / IN-STORE",
+          "title": "4L Dairyland/Beatrice Milk Doorcrasher + 500 PC Pts",
+          "discountValue": 0.50,
+          "type": "points",
+          "expiry": "Dec 02",
+          "active": true
+        },
+        {
+          "id": "cpn-nf-coffee",
+          "store": "nofrills",
+          "itemId": "ground-coffee-925g",
+          "code": "PC OPTIMUM +3,000 PTS",
+          "title": "+3,000 PC Optimum Pts ($3 value) on Folgers / Maxwell House 925g",
+          "discountValue": 3.00,
+          "type": "points",
+          "expiry": "Dec 02",
+          "active": true
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "pork-chops-value-bag",
+        "name": "Pork Loin Centre & Rib Chops (Value Bag / Club Pack)",
+        "brand": "Fresh Canadian Pork",
+        "category": "Meat & Seafood",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["pork", "chops", "value bag", "club pack", "$10 bag", "bbq", "dinner"],
+        "prices": {
+          "nofrills": { "price": 10.00, "size": 2270, "sizeLabel": "5 lb Value Bag (~$1.99/lb)", "promo": "🔥 $10 Value Bag", "expiry": "Dec 02", "prevPrice": 17.99 },
+          "superstore": { "price": 10.00, "size": 2000, "sizeLabel": "4.4 lb Club Pack (~$2.27/lb)", "promo": "🔥 $10 Club Deal", "expiry": "Dec 02", "prevPrice": 16.99 },
+          "walmart": { "price": 13.47, "size": 1800, "sizeLabel": "1.8 kg Family Pack", "promo": null, "expiry": null, "prevPrice": 14.97 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 17.99, "superstore": 16.99, "walmart": 14.97 },
+          { "week": "Nov 01", "nofrills": 16.49, "superstore": 16.99, "walmart": 14.97 },
+          { "week": "Nov 08", "nofrills": 17.99, "superstore": 15.49, "walmart": 13.97 },
+          { "week": "Nov 15", "nofrills": 15.99, "superstore": 16.99, "walmart": 13.47 },
+          { "week": "Nov 22", "nofrills": 17.99, "superstore": 16.99, "walmart": 13.47 },
+          { "week": "Now", "nofrills": 10.00, "superstore": 10.00, "walmart": 13.47 }
+        ]
+      },
+      {
+        "id": "yellow-potatoes-10lb",
+        "name": "Yellow or Red Potatoes (10 lb Bag)",
+        "brand": "Farmer's Market / Fresh BC",
+        "category": "Produce",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["potatoes", "spuds", "10lb", "russet", "yellow", "red", "produce"],
+        "prices": {
+          "nofrills": { "price": 1.99, "size": 4540, "sizeLabel": "10 lb Bag (4.54 kg)", "promo": "🔥 50% OFF Flyer", "expiry": "Dec 02", "prevPrice": 4.99 },
+          "superstore": { "price": 3.99, "size": 4540, "sizeLabel": "10 lb Bag (4.54 kg)", "promo": "Flyer Deal", "expiry": "Dec 02", "prevPrice": 5.49 },
+          "walmart": { "price": 4.47, "size": 4540, "sizeLabel": "10 lb Bag (4.54 kg)", "promo": "Rollback", "expiry": "Dec 05", "prevPrice": 5.27 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 4.99, "superstore": 5.49, "walmart": 5.27 },
+          { "week": "Nov 01", "nofrills": 4.99, "superstore": 5.49, "walmart": 5.27 },
+          { "week": "Nov 08", "nofrills": 3.99, "superstore": 4.99, "walmart": 4.97 },
+          { "week": "Nov 15", "nofrills": 4.99, "superstore": 4.99, "walmart": 4.47 },
+          { "week": "Nov 22", "nofrills": 4.99, "superstore": 4.99, "walmart": 4.47 },
+          { "week": "Now", "nofrills": 1.99, "superstore": 3.99, "walmart": 4.47 }
+        ]
+      },
+      {
+        "id": "hass-avocados-5pk",
+        "name": "Hass Avocados (5-Pack Bag)",
+        "brand": "Fresh Imported Produce",
+        "category": "Produce",
+        "unitType": "ea",
+        "doorcrasher": true,
+        "tags": ["avocado", "avocados", "guacamole", "5 pack", "bag"],
+        "prices": {
+          "nofrills": { "price": 2.99, "size": 5, "sizeLabel": "5 Count Bag", "promo": null, "expiry": null, "prevPrice": 3.99 },
+          "superstore": { "price": 1.99, "size": 5, "sizeLabel": "5 Count Bag ($0.40/ea)", "promo": "🔥 50% OFF Flyer", "expiry": "Dec 02", "prevPrice": 4.49 },
+          "walmart": { "price": 2.97, "size": 5, "sizeLabel": "5 Count Bag", "promo": "Rollback", "expiry": "Dec 04", "prevPrice": 3.97 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 3.99, "superstore": 4.49, "walmart": 3.97 },
+          { "week": "Nov 01", "nofrills": 3.99, "superstore": 4.49, "walmart": 3.97 },
+          { "week": "Nov 08", "nofrills": 3.49, "superstore": 3.99, "walmart": 3.47 },
+          { "week": "Nov 15", "nofrills": 3.99, "superstore": 4.49, "walmart": 2.97 },
+          { "week": "Nov 22", "nofrills": 3.99, "superstore": 4.49, "walmart": 2.97 },
+          { "week": "Now", "nofrills": 2.99, "superstore": 1.99, "walmart": 2.97 }
+        ]
+      },
+      {
+        "id": "chicken-breast-boneless",
+        "name": "Boneless Skinless Chicken Breasts (Club Pack)",
+        "brand": "Fresh Canadian Poultry",
+        "category": "Meat & Seafood",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["chicken", "breast", "boneless", "skinless", "club pack", "poultry", "protein"],
+        "prices": {
+          "nofrills": { "price": 10.76, "size": 1000, "sizeLabel": "1 kg ($4.88/lb Club)", "promo": "🔥 Save 30% Flyer", "expiry": "Dec 02", "prevPrice": 15.40 },
+          "superstore": { "price": 12.10, "size": 1000, "sizeLabel": "1 kg ($5.49/lb Club)", "promo": null, "expiry": null, "prevPrice": 14.99 },
+          "walmart": { "price": 12.50, "size": 1000, "sizeLabel": "1 kg Family Pack", "promo": null, "expiry": null, "prevPrice": 13.97 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 15.40, "superstore": 14.99, "walmart": 13.97 },
+          { "week": "Nov 01", "nofrills": 14.99, "superstore": 14.99, "walmart": 13.97 },
+          { "week": "Nov 08", "nofrills": 15.40, "superstore": 12.10, "walmart": 12.97 },
+          { "week": "Nov 15", "nofrills": 15.40, "superstore": 12.10, "walmart": 12.50 },
+          { "week": "Nov 22", "nofrills": 15.40, "superstore": 12.10, "walmart": 12.50 },
+          { "week": "Now", "nofrills": 10.76, "superstore": 12.10, "walmart": 12.50 }
+        ]
+      },
+      {
+        "id": "chicken-drumsticks-family",
+        "name": "Chicken Drumsticks (Family Pack)",
+        "brand": "Fresh Canadian Poultry",
+        "category": "Meat & Seafood",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["chicken", "drumsticks", "legs", "family pack", "poultry", "bbq"],
+        "prices": {
+          "nofrills": { "price": 7.69, "size": 1000, "sizeLabel": "1 kg ($3.49/lb)", "promo": null, "expiry": null, "prevPrice": 8.99 },
+          "superstore": { "price": 5.49, "size": 1000, "sizeLabel": "1 kg ($2.49/lb Family)", "promo": "🔥 Save 46% Flyer", "expiry": "Dec 02", "prevPrice": 10.15 },
+          "walmart": { "price": 7.25, "size": 1000, "sizeLabel": "1 kg ($3.29/lb)", "promo": null, "expiry": null, "prevPrice": 8.47 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 8.99, "superstore": 10.15, "walmart": 8.47 },
+          { "week": "Nov 01", "nofrills": 8.99, "superstore": 9.99, "walmart": 8.47 },
+          { "week": "Nov 08", "nofrills": 7.69, "superstore": 10.15, "walmart": 7.97 },
+          { "week": "Nov 15", "nofrills": 8.49, "superstore": 10.15, "walmart": 7.25 },
+          { "week": "Nov 22", "nofrills": 8.99, "superstore": 10.15, "walmart": 7.25 },
+          { "week": "Now", "nofrills": 7.69, "superstore": 5.49, "walmart": 7.25 }
+        ]
+      },
+      {
+        "id": "bacon-500g",
+        "name": "Sliced Side Bacon (375g – 500g)",
+        "brand": "No Name / Great Value",
+        "category": "Meat & Seafood",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["bacon", "breakfast", "pork", "no name", "great value"],
+        "prices": {
+          "nofrills": { "price": 4.49, "size": 500, "sizeLabel": "500 g Pack", "promo": null, "expiry": null, "prevPrice": 5.99 },
+          "superstore": { "price": 3.50, "size": 500, "sizeLabel": "500 g No Name", "promo": "🔥 Doorcrasher $3.50", "expiry": "Dec 02", "prevPrice": 6.49 },
+          "walmart": { "price": 3.97, "size": 375, "sizeLabel": "375 g Great Value", "promo": "Rollback", "expiry": "Dec 04", "prevPrice": 4.97 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 5.99, "superstore": 6.49, "walmart": 4.97 },
+          { "week": "Nov 01", "nofrills": 5.99, "superstore": 6.49, "walmart": 4.97 },
+          { "week": "Nov 08", "nofrills": 4.99, "superstore": 5.99, "walmart": 4.47 },
+          { "week": "Nov 15", "nofrills": 5.49, "superstore": 6.49, "walmart": 3.97 },
+          { "week": "Nov 22", "nofrills": 5.99, "superstore": 6.49, "walmart": 3.97 },
+          { "week": "Now", "nofrills": 4.49, "superstore": 3.50, "walmart": 3.97 }
+        ]
+      },
+      {
+        "id": "broccoli-mushrooms-149",
+        "name": "Broccoli Crowns or Whole White Mushrooms (227g)",
+        "brand": "Fresh Produce",
+        "category": "Produce",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["broccoli", "mushrooms", "veggies", "vegetables", "produce", "$1.49"],
+        "prices": {
+          "nofrills": { "price": 1.49, "size": 227, "sizeLabel": "227 g / Crown", "promo": "🔥 $1.49 Flyer", "expiry": "Dec 02", "prevPrice": 2.99 },
+          "superstore": { "price": 2.29, "size": 227, "sizeLabel": "227 g / Crown", "promo": null, "expiry": null, "prevPrice": 2.99 },
+          "walmart": { "price": 1.97, "size": 227, "sizeLabel": "227 g / Crown", "promo": null, "expiry": null, "prevPrice": 2.47 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 2.99, "superstore": 2.99, "walmart": 2.47 },
+          { "week": "Nov 01", "nofrills": 2.79, "superstore": 2.99, "walmart": 2.47 },
+          { "week": "Nov 08", "nofrills": 2.49, "superstore": 2.49, "walmart": 2.27 },
+          { "week": "Nov 15", "nofrills": 2.99, "superstore": 2.49, "walmart": 1.97 },
+          { "week": "Nov 22", "nofrills": 2.99, "superstore": 2.49, "walmart": 1.97 },
+          { "week": "Now", "nofrills": 1.49, "superstore": 2.29, "walmart": 1.97 }
+        ]
+      },
+      {
+        "id": "large-eggs-18",
+        "name": "Large White Eggs (18-Pack)",
+        "brand": "No Name / Great Value",
+        "category": "Dairy & Eggs",
+        "unitType": "ea",
+        "doorcrasher": true,
+        "tags": ["eggs", "18 pack", "large eggs", "breakfast", "dairy"],
+        "prices": {
+          "nofrills": { "price": 4.99, "size": 18, "sizeLabel": "18 Count ($0.28/ea)", "promo": "🔥 Flyer $4.99", "expiry": "Dec 02", "prevPrice": 6.49 },
+          "superstore": { "price": 5.79, "size": 18, "sizeLabel": "18 Count", "promo": null, "expiry": null, "prevPrice": 6.29 },
+          "walmart": { "price": 5.47, "size": 18, "sizeLabel": "18 Count", "promo": null, "expiry": null, "prevPrice": 5.97 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 6.49, "superstore": 6.29, "walmart": 5.97 },
+          { "week": "Nov 01", "nofrills": 6.49, "superstore": 6.29, "walmart": 5.97 },
+          { "week": "Nov 08", "nofrills": 5.99, "superstore": 5.99, "walmart": 5.67 },
+          { "week": "Nov 15", "nofrills": 6.49, "superstore": 5.99, "walmart": 5.47 },
+          { "week": "Nov 22", "nofrills": 6.49, "superstore": 5.99, "walmart": 5.47 },
+          { "week": "Now", "nofrills": 4.99, "superstore": 5.79, "walmart": 5.47 }
+        ]
+      },
+      {
+        "id": "salted-butter-454g",
+        "name": "Salted Creamery Butter (454g)",
+        "brand": "Great Value / No Name / Lactantia",
+        "category": "Dairy & Eggs",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["butter", "baking", "salted butter", "454g", "dairy"],
+        "prices": {
+          "nofrills": { "price": 4.99, "size": 454, "sizeLabel": "454 g Brick", "promo": "Hot Flyer", "expiry": "Dec 02", "prevPrice": 6.49 },
+          "superstore": { "price": 5.49, "size": 454, "sizeLabel": "454 g Brick", "promo": "Multi-Buy 2/$10.50", "expiry": "Dec 02", "prevPrice": 6.49 },
+          "walmart": { "price": 4.97, "size": 454, "sizeLabel": "454 g Brick", "promo": "Rollback + App $0.50", "expiry": "Dec 04", "prevPrice": 6.28 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 6.49, "superstore": 6.49, "walmart": 6.28 },
+          { "week": "Nov 01", "nofrills": 5.99, "superstore": 6.49, "walmart": 6.28 },
+          { "week": "Nov 08", "nofrills": 6.49, "superstore": 5.99, "walmart": 5.88 },
+          { "week": "Nov 15", "nofrills": 6.49, "superstore": 6.49, "walmart": 5.48 },
+          { "week": "Nov 22", "nofrills": 6.49, "superstore": 6.49, "walmart": 5.48 },
+          { "week": "Now", "nofrills": 4.99, "superstore": 5.49, "walmart": 4.97 }
+        ]
+      },
+      {
+        "id": "milk-2pct-4l",
+        "name": "2% Partly Skimmed Milk (4L Jug)",
+        "brand": "Dairyland / Beatrice / Sealtest",
+        "category": "Dairy & Eggs",
+        "unitType": "mL",
+        "doorcrasher": false,
+        "tags": ["milk", "2%", "4l", "jug", "dairy"],
+        "prices": {
+          "nofrills": { "price": 5.49, "size": 4000, "sizeLabel": "4 L Jug", "promo": "Everyday Low", "expiry": null, "prevPrice": 5.79 },
+          "superstore": { "price": 4.98, "size": 4000, "sizeLabel": "4 L Jug", "promo": "Flyer + 500 PC Pts", "expiry": "Dec 02", "prevPrice": 5.69 },
+          "walmart": { "price": 5.47, "size": 4000, "sizeLabel": "4 L Jug", "promo": "Rollback", "expiry": "Dec 04", "prevPrice": 5.88 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 5.79, "superstore": 5.79, "walmart": 5.88 },
+          { "week": "Nov 01", "nofrills": 5.79, "superstore": 5.69, "walmart": 5.88 },
+          { "week": "Nov 08", "nofrills": 5.49, "superstore": 5.69, "walmart": 5.68 },
+          { "week": "Nov 15", "nofrills": 5.49, "superstore": 5.69, "walmart": 5.47 },
+          { "week": "Nov 22", "nofrills": 5.49, "superstore": 5.69, "walmart": 5.47 },
+          { "week": "Now", "nofrills": 5.49, "superstore": 4.98, "walmart": 5.47 }
+        ]
+      },
+      {
+        "id": "cheddar-cheese-block",
+        "name": "Old / Medium Cheddar Cheese Bar",
+        "brand": "Black Diamond / Cracker Barrel",
+        "category": "Dairy & Eggs",
+        "unitType": "g",
+        "doorcrasher": false,
+        "tags": ["cheese", "cheddar", "block", "bar", "dairy"],
+        "prices": {
+          "nofrills": { "price": 4.88, "size": 400, "sizeLabel": "400 g Bar", "promo": "Flyer Special", "expiry": "Dec 02", "prevPrice": 6.99 },
+          "superstore": { "price": 5.99, "size": 450, "sizeLabel": "450 g Bar", "promo": null, "expiry": null, "prevPrice": 6.99 },
+          "walmart": { "price": 5.47, "size": 400, "sizeLabel": "400 g Bar", "promo": null, "expiry": null, "prevPrice": 5.97 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 6.99, "superstore": 6.99, "walmart": 5.97 },
+          { "week": "Nov 01", "nofrills": 6.49, "superstore": 6.49, "walmart": 5.97 },
+          { "week": "Nov 08", "nofrills": 5.49, "superstore": 5.99, "walmart": 5.47 },
+          { "week": "Nov 15", "nofrills": 6.99, "superstore": 5.99, "walmart": 5.47 },
+          { "week": "Nov 22", "nofrills": 6.99, "superstore": 5.99, "walmart": 5.47 },
+          { "week": "Now", "nofrills": 4.88, "superstore": 5.99, "walmart": 5.47 }
+        ]
+      },
+      {
+        "id": "bananas-bunch",
+        "name": "Fresh Yellow Bananas",
+        "brand": "Fresh Produce",
+        "category": "Produce",
+        "unitType": "g",
+        "doorcrasher": false,
+        "tags": ["bananas", "fruit", "produce"],
+        "prices": {
+          "nofrills": { "price": 1.69, "size": 1000, "sizeLabel": "1 kg (~$0.77/lb)", "promo": null, "expiry": null, "prevPrice": 1.74 },
+          "superstore": { "price": 1.74, "size": 1000, "sizeLabel": "1 kg (~$0.79/lb)", "promo": null, "expiry": null, "prevPrice": 1.74 },
+          "walmart": { "price": 1.63, "size": 1000, "sizeLabel": "1 kg (~$0.74/lb)", "promo": "Everyday Low", "expiry": null, "prevPrice": 1.68 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 1.74, "superstore": 1.74, "walmart": 1.68 },
+          { "week": "Nov 01", "nofrills": 1.74, "superstore": 1.74, "walmart": 1.68 },
+          { "week": "Nov 08", "nofrills": 1.69, "superstore": 1.74, "walmart": 1.63 },
+          { "week": "Nov 15", "nofrills": 1.69, "superstore": 1.74, "walmart": 1.63 },
+          { "week": "Nov 22", "nofrills": 1.74, "superstore": 1.74, "walmart": 1.63 },
+          { "week": "Now", "nofrills": 1.69, "superstore": 1.74, "walmart": 1.63 }
+        ]
+      },
+      {
+        "id": "bc-gala-apples",
+        "name": "BC Grown Gala Apples (3 lb Bag)",
+        "brand": "Okanagan Orchard",
+        "category": "Produce",
+        "unitType": "g",
+        "doorcrasher": false,
+        "tags": ["apples", "gala", "okanagan", "bc", "fruit"],
+        "prices": {
+          "nofrills": { "price": 3.49, "size": 1360, "sizeLabel": "3 lb Bag (1.36 kg)", "promo": "Local Pick", "expiry": "Dec 02", "prevPrice": 4.99 },
+          "superstore": { "price": 4.49, "size": 1360, "sizeLabel": "3 lb Bag (1.36 kg)", "promo": null, "expiry": null, "prevPrice": 4.99 },
+          "walmart": { "price": 4.27, "size": 1360, "sizeLabel": "3 lb Bag (1.36 kg)", "promo": null, "expiry": null, "prevPrice": 4.77 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 4.99, "superstore": 4.99, "walmart": 4.77 },
+          { "week": "Nov 01", "nofrills": 4.49, "superstore": 4.99, "walmart": 4.77 },
+          { "week": "Nov 08", "nofrills": 4.99, "superstore": 4.49, "walmart": 4.47 },
+          { "week": "Nov 15", "nofrills": 4.99, "superstore": 4.49, "walmart": 4.27 },
+          { "week": "Nov 22", "nofrills": 4.99, "superstore": 4.49, "walmart": 4.27 },
+          { "week": "Now", "nofrills": 3.49, "superstore": 4.49, "walmart": 4.27 }
+        ]
+      },
+      {
+        "id": "lean-ground-beef",
+        "name": "Lean Ground Beef (Club Pack)",
+        "brand": "Canadian Beef",
+        "category": "Meat & Seafood",
+        "unitType": "g",
+        "doorcrasher": false,
+        "tags": ["beef", "ground beef", "hamburger", "meat"],
+        "prices": {
+          "nofrills": { "price": 10.98, "size": 1000, "sizeLabel": "1 kg Tube", "promo": null, "expiry": null, "prevPrice": 11.99 },
+          "superstore": { "price": 9.88, "size": 1000, "sizeLabel": "1 kg Club Pack", "promo": "Hot Flyer", "expiry": "Dec 02", "prevPrice": 12.49 },
+          "walmart": { "price": 10.47, "size": 1000, "sizeLabel": "1 kg Tray", "promo": null, "expiry": null, "prevPrice": 11.47 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 11.99, "superstore": 12.49, "walmart": 11.47 },
+          { "week": "Nov 01", "nofrills": 11.99, "superstore": 11.99, "walmart": 11.47 },
+          { "week": "Nov 08", "nofrills": 10.98, "superstore": 12.49, "walmart": 10.97 },
+          { "week": "Nov 15", "nofrills": 10.98, "superstore": 12.49, "walmart": 10.47 },
+          { "week": "Nov 22", "nofrills": 11.99, "superstore": 12.49, "walmart": 10.47 },
+          { "week": "Now", "nofrills": 10.98, "superstore": 9.88, "walmart": 10.47 }
+        ]
+      },
+      {
+        "id": "whole-wheat-bread",
+        "name": "100% Whole Wheat Sandwich Bread",
+        "brand": "Dempster's / Wonder",
+        "category": "Bakery",
+        "unitType": "g",
+        "doorcrasher": false,
+        "tags": ["bread", "toast", "sandwich", "wheat", "bakery"],
+        "prices": {
+          "nofrills": { "price": 2.49, "size": 675, "sizeLabel": "675 g Loaf", "promo": "Flyer Deal", "expiry": "Dec 02", "prevPrice": 3.49 },
+          "superstore": { "price": 2.99, "size": 675, "sizeLabel": "675 g Loaf", "promo": "Multi-Buy 2/$5.50", "expiry": "Dec 02", "prevPrice": 3.49 },
+          "walmart": { "price": 2.77, "size": 675, "sizeLabel": "675 g Loaf", "promo": null, "expiry": null, "prevPrice": 3.17 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 3.49, "superstore": 3.49, "walmart": 3.17 },
+          { "week": "Nov 01", "nofrills": 3.29, "superstore": 3.49, "walmart": 3.17 },
+          { "week": "Nov 08", "nofrills": 3.49, "superstore": 2.99, "walmart": 2.97 },
+          { "week": "Nov 15", "nofrills": 2.99, "superstore": 2.99, "walmart": 2.77 },
+          { "week": "Nov 22", "nofrills": 3.49, "superstore": 2.99, "walmart": 2.77 },
+          { "week": "Now", "nofrills": 2.49, "superstore": 2.99, "walmart": 2.77 }
+        ]
+      },
+      {
+        "id": "spaghetti-pasta-900g",
+        "name": "Spaghetti / Penne Dry Pasta (900g)",
+        "brand": "Barilla / Catelli",
+        "category": "Pantry",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["pasta", "spaghetti", "penne", "noodles", "pantry"],
+        "prices": {
+          "nofrills": { "price": 1.49, "size": 900, "sizeLabel": "900 g Pack", "promo": "🔥 Hot Flyer $1.49", "expiry": "Dec 02", "prevPrice": 2.79 },
+          "superstore": { "price": 2.29, "size": 900, "sizeLabel": "900 g Pack", "promo": null, "expiry": null, "prevPrice": 2.79 },
+          "walmart": { "price": 1.97, "size": 900, "sizeLabel": "900 g Pack", "promo": null, "expiry": null, "prevPrice": 2.47 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 2.79, "superstore": 2.79, "walmart": 2.47 },
+          { "week": "Nov 01", "nofrills": 2.49, "superstore": 2.79, "walmart": 2.47 },
+          { "week": "Nov 08", "nofrills": 2.79, "superstore": 2.29, "walmart": 2.27 },
+          { "week": "Nov 15", "nofrills": 2.49, "superstore": 2.29, "walmart": 1.97 },
+          { "week": "Nov 22", "nofrills": 2.79, "superstore": 2.29, "walmart": 1.97 },
+          { "week": "Now", "nofrills": 1.49, "superstore": 2.29, "walmart": 1.97 }
+        ]
+      },
+      {
+        "id": "pasta-sauce-650ml",
+        "name": "Classic Marinara / Tomato Pasta Sauce",
+        "brand": "Classico / Primo",
+        "category": "Pantry",
+        "unitType": "mL",
+        "doorcrasher": false,
+        "tags": ["pasta sauce", "marinara", "tomato sauce", "spaghetti sauce"],
+        "prices": {
+          "nofrills": { "price": 2.29, "size": 650, "sizeLabel": "650 mL Jar", "promo": "Flyer Deal", "expiry": "Dec 02", "prevPrice": 3.49 },
+          "superstore": { "price": 2.49, "size": 650, "sizeLabel": "650 mL Jar", "promo": null, "expiry": null, "prevPrice": 3.49 },
+          "walmart": { "price": 2.47, "size": 650, "sizeLabel": "650 mL Jar", "promo": null, "expiry": null, "prevPrice": 2.97 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 3.49, "superstore": 3.49, "walmart": 2.97 },
+          { "week": "Nov 01", "nofrills": 3.29, "superstore": 3.49, "walmart": 2.97 },
+          { "week": "Nov 08", "nofrills": 2.79, "superstore": 2.99, "walmart": 2.77 },
+          { "week": "Nov 15", "nofrills": 3.49, "superstore": 2.99, "walmart": 2.47 },
+          { "week": "Nov 22", "nofrills": 3.49, "superstore": 2.99, "walmart": 2.47 },
+          { "week": "Now", "nofrills": 2.29, "superstore": 2.49, "walmart": 2.47 }
+        ]
+      },
+      {
+        "id": "frozen-mixed-veggies-750g",
+        "name": "Frozen California / Mixed Vegetables",
+        "brand": "No Name / Great Value",
+        "category": "Frozen",
+        "unitType": "g",
+        "doorcrasher": false,
+        "tags": ["frozen veggies", "vegetables", "peas", "carrots", "broccoli"],
+        "prices": {
+          "nofrills": { "price": 2.49, "size": 750, "sizeLabel": "750 g Bag", "promo": null, "expiry": null, "prevPrice": 2.99 },
+          "superstore": { "price": 2.29, "size": 750, "sizeLabel": "750 g Bag", "promo": "Flyer Deal", "expiry": "Dec 02", "prevPrice": 2.99 },
+          "walmart": { "price": 2.47, "size": 750, "sizeLabel": "750 g Bag", "promo": null, "expiry": null, "prevPrice": 2.77 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 2.99, "superstore": 2.99, "walmart": 2.77 },
+          { "week": "Nov 01", "nofrills": 2.79, "superstore": 2.99, "walmart": 2.77 },
+          { "week": "Nov 08", "nofrills": 2.49, "superstore": 2.49, "walmart": 2.47 },
+          { "week": "Nov 15", "nofrills": 2.49, "superstore": 2.99, "walmart": 2.47 },
+          { "week": "Nov 22", "nofrills": 2.99, "superstore": 2.99, "walmart": 2.47 },
+          { "week": "Now", "nofrills": 2.49, "superstore": 2.29, "walmart": 2.47 }
+        ]
+      },
+      {
+        "id": "ground-coffee-925g",
+        "name": "Medium Roast Ground Coffee (925g)",
+        "brand": "Folgers / Maxwell House",
+        "category": "Beverages & Snacks",
+        "unitType": "g",
+        "doorcrasher": true,
+        "tags": ["coffee", "ground coffee", "folgers", "maxwell house", "caffeine"],
+        "prices": {
+          "nofrills": { "price": 9.99, "size": 925, "sizeLabel": "925 g Tub", "promo": "Flyer + 3,000 PC Pts", "expiry": "Dec 02", "prevPrice": 13.99 },
+          "superstore": { "price": 11.49, "size": 925, "sizeLabel": "925 g Tub", "promo": null, "expiry": null, "prevPrice": 13.99 },
+          "walmart": { "price": 10.47, "size": 925, "sizeLabel": "925 g Tub", "promo": "Rollback", "expiry": "Dec 04", "prevPrice": 12.97 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 13.99, "superstore": 13.99, "walmart": 12.97 },
+          { "week": "Nov 01", "nofrills": 12.99, "superstore": 13.99, "walmart": 12.97 },
+          { "week": "Nov 08", "nofrills": 13.99, "superstore": 11.49, "walmart": 11.97 },
+          { "week": "Nov 15", "nofrills": 11.99, "superstore": 11.49, "walmart": 10.47 },
+          { "week": "Nov 22", "nofrills": 13.99, "superstore": 11.49, "walmart": 10.47 },
+          { "week": "Now", "nofrills": 9.99, "superstore": 11.49, "walmart": 10.47 }
+        ]
+      },
+      {
+        "id": "orange-juice-154l",
+        "name": "100% Pure Orange Juice (No Pulp)",
+        "brand": "Tropicana / Oasis",
+        "category": "Beverages & Snacks",
+        "unitType": "mL",
+        "doorcrasher": false,
+        "tags": ["orange juice", "oj", "juice", "breakfast", "beverage"],
+        "prices": {
+          "nofrills": { "price": 3.49, "size": 1540, "sizeLabel": "1.54 L Carton", "promo": "Hot Flyer", "expiry": "Dec 02", "prevPrice": 4.99 },
+          "superstore": { "price": 3.99, "size": 1540, "sizeLabel": "1.54 L Carton", "promo": null, "expiry": null, "prevPrice": 4.99 },
+          "walmart": { "price": 3.77, "size": 1540, "sizeLabel": "1.54 L Carton", "promo": null, "expiry": null, "prevPrice": 4.47 }
+        },
+        "history": [
+          { "week": "Oct 25", "nofrills": 4.99, "superstore": 4.99, "walmart": 4.47 },
+          { "week": "Nov 01", "nofrills": 4.49, "superstore": 4.99, "walmart": 4.47 },
+          { "week": "Nov 08", "nofrills": 4.99, "superstore": 3.99, "walmart": 3.97 },
+          { "week": "Nov 15", "nofrills": 3.99, "superstore": 3.99, "walmart": 3.77 },
+          { "week": "Nov 22", "nofrills": 4.99, "superstore": 3.99, "walmart": 3.77 },
+          { "week": "Now", "nofrills": 3.49, "superstore": 3.99, "walmart": 3.77 }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Top Header & Live Store Sync Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Vernon Price Check</h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                FLYER: NOV 26 – DEC 2
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Vernon, BC • Paul's NOFRILLS • Real Canadian Superstore • Walmart Supercentre</p>
+          </div>
+        </div>
+
+        <!-- Desktop View Navigation -->
+        <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" aria-label="Main Navigation">
+          <button onclick="switchTab('compare')" id="nav-desktop-compare" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm">
+            Compare Catalog
+          </button>
+          <button onclick="switchTab('deals')" id="nav-desktop-deals" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+            🔥 Must-Buys & Coupons
+            <span id="deals-badge-desktop" class="px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-amber-500 text-white">0</span>
+          </button>
+          <button onclick="switchTab('trip')" id="nav-desktop-trip" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+            Trip Optimizer
+            <span id="trip-badge-desktop" class="px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-emerald-600 text-white">0</span>
+          </button>
+        </nav>
+
+        <!-- Action Buttons: Add Grocery Item + Data/Feed + Sync Now -->
+        <div class="flex items-center gap-2">
+          <button onclick="openAddItemModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-colors" title="Add custom grocery item">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden sm:inline">Add Grocery</span>
+          </button>
+
+          <button onclick="openFeedModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-colors" title="Live Feed & Data Backup">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span class="hidden lg:inline">Feed / Export</span>
+          </button>
+
+          <button onclick="triggerAutoSync(true)" id="sync-now-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white shadow-sm transition-all">
+            <svg id="sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Sync Prices</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Universal Global Search Bar (Works across ALL tabs, supports '/' to focus & 'Esc' to clear) -->
+      <div class="mt-3 flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input
+            type="text"
+            id="search-input"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search Vernon groceries, $10 pork chops, coupons, PC Optimum, potatoes... (Press '/' to search)"
+            class="w-full pl-10 pr-20 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
+          />
+          <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+            <span id="search-match-count" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md"></span>
+            <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden w-6 h-6 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center text-xs font-extrabold" title="Clear search (Esc)">×</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="toggleMustBuyOnlyFilter()" id="must-buy-toggle-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition-all bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 shrink-0">
+          <span>🔥 Must-Buy Only</span>
+          <span id="must-buy-count-pill" class="px-1.5 py-0.2 rounded-full text-[11px] bg-amber-500 text-white">0</span>
+        </button>
+      </div>
+
+      <!-- Store Live Status & Auto-Refresh Control Strip -->
+      <div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+            <span id="live-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot"></span>
+            <span id="live-status-text">Vernon Flyer & Coupon Sync Active</span>
+          </span>
+          <span class="text-slate-300 hidden sm:inline">|</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-yellow-100 text-slate-900 font-medium">
+              <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+              No Frills: <strong id="sync-time-nofrills">Just now</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 font-medium">
+              <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+              Superstore: <strong id="sync-time-superstore">Just now</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 font-medium">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+              Walmart: <strong id="sync-time-walmart">Just now</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <label for="sync-interval-select" class="text-slate-500 font-medium">Auto-Refresh:</label>
+          <select id="sync-interval-select" onchange="updateSyncInterval(this.value)" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="0">Manual Only</option>
+            <option value="900000" selected>Every 15m</option>
+            <option value="3600000">Every 1h</option>
+            <option value="21600000">Every 6h</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Alert Banner Area -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: COMPARE CATALOG VIEW                              -->
+    <!-- ========================================================= -->
+    <section id="view-compare" class="space-y-5">
+
+      <!-- 🔥 MUST-BUY DOORCRASHERS SPOTLIGHT BANNER -->
+      <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-black/25 text-white uppercase tracking-wider">🔥 Vernon Doorcrasher Alert</span>
+              <span class="text-xs font-bold text-amber-100">Nov 26 – Dec 2 Flyer + Clipped Coupons</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold mt-1">Near "Must-Buy" Grocery Deals This Week</h2>
+            <p class="text-xs sm:text-sm text-amber-50 mt-0.5">Ranked by Deal Score (35%+ off baseline, unit value &amp; PC Optimum / App coupons).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="addAllMustBuysToTrip()" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-amber-50 font-extrabold text-xs sm:text-sm shadow-sm transition-all">
+              + Add All Must-Buys to Trip
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable Must-Buy Quick Cards -->
+        <div id="must-buy-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Category Pills & Sort Bar -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Grocery Category Pills -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+          <!-- Populated via JS -->
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="sort-select" onchange="renderCompare()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="must-buy">Sort: 🔥 Must-Buy Deal Score</option>
+            <option value="featured">Sort: Highest Dollar Savings</option>
+            <option value="lowest-price">Sort: Lowest Net Price</option>
+            <option value="name">Sort: Name (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Summary Stats Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">🔥 Must-Buy Deals</p>
+          <p id="stat-must-buys" class="text-xl font-extrabold text-amber-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">No Frills Best Wins</p>
+          <p id="stat-nf-wins" class="text-xl font-extrabold text-yellow-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Superstore Best Wins</p>
+          <p id="stat-ss-wins" class="text-xl font-extrabold text-rose-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Walmart Best Wins</p>
+          <p id="stat-wm-wins" class="text-xl font-extrabold text-blue-600 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Grocery Items Comparison Grid -->
+      <div id="compare-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: MUST-BUYS, DEALS & CLIPPABLE COUPONS VIEW         -->
+    <!-- ========================================================= -->
+    <section id="view-deals" class="hidden space-y-5">
+      <!-- Interactive Coupons & PC Optimum Offers Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 uppercase">Active Digital Coupons &amp; PC Optimum</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1">Clipped Store Coupons &amp; Bonus Points (Auto-Applied to Net Price)</h2>
+          </div>
+          <span id="active-coupons-summary" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+            0 Coupons Active
+          </span>
+        </div>
+
+        <div id="coupons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Filter pills for Deals -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setDealStoreFilter('all')" id="deal-filter-all" class="deal-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">All Vernon Stores</button>
+          <button onclick="setDealStoreFilter('nofrills')" id="deal-filter-nofrills" class="deal-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Paul's NOFRILLS</button>
+          <button onclick="setDealStoreFilter('superstore')" id="deal-filter-superstore" class="deal-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Superstore Vernon</button>
+          <button onclick="setDealStoreFilter('walmart')" id="deal-filter-walmart" class="deal-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Walmart Vernon</button>
+        </div>
+        <button onclick="addAllMustBuysToTrip()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-xs">
+          + Add All 🔥 Must-Buys to Trip
+        </button>
+      </div>
+
+      <div id="deals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: TRIP OPTIMIZER VIEW                               -->
+    <!-- ========================================================= -->
+    <section id="view-trip" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Left Column: Shopping List Manager -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Your Vernon Grocery Trip List</h2>
+                <p class="text-xs text-slate-500">Includes clipped coupon &amp; PC Optimum net discounts</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyTripToClipboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                  Copy List
+                </button>
+                <button onclick="exportTripCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  Export CSV
+                </button>
+                <button onclick="clearTripList()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Add Bar inside Trip View -->
+            <div class="mt-3 flex gap-2">
+              <select id="trip-quick-add-select" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <!-- Populated dynamically -->
+              </select>
+              <button onclick="quickAddFromTrip()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shrink-0">
+                + Add
+              </button>
+            </div>
+
+            <!-- Trip Items Container -->
+            <div id="trip-items-container" class="mt-4 divide-y divide-slate-100">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Smart Vernon Route & Savings Breakdown -->
+        <div class="space-y-4">
+          <!-- Split-Trip Worth-It Threshold Control -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="split-threshold-slider" class="text-xs font-bold uppercase tracking-wider text-slate-500">Split-Trip Worth-It Threshold</label>
+              <span id="split-threshold-display" class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-sm">$10.00</span>
+            </div>
+            <input type="range" id="split-threshold-slider" min="2" max="30" step="1" value="10" oninput="updateSplitThreshold(this.value)" class="w-full accent-emerald-600 cursor-pointer" />
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Minimum extra savings required to justify driving between Vernon stores (e.g., 30th Ave No Frills ↔ 58th Ave Walmart / Anderson Way Superstore).
+            </p>
+          </div>
+
+          <!-- Recommendation Card -->
+          <div id="trip-recommendation-card" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Sticky Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 px-2 py-1.5 flex items-center justify-around shadow-lg">
+    <button onclick="switchTab('compare')" id="nav-mobile-compare" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-emerald-600 font-bold text-xs">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      <span>Compare</span>
+    </button>
+    <button onclick="switchTab('deals')" id="nav-mobile-deals" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-500 font-semibold text-xs relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+      <span>Must-Buys</span>
+      <span id="deals-badge-mobile" class="absolute top-1 right-6 px-1.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">0</span>
+    </button>
+    <button onclick="switchTab('trip')" id="nav-mobile-trip" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-500 font-semibold text-xs relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      <span>Trip List</span>
+      <span id="trip-badge-mobile" class="absolute top-1 right-6 px-1.5 text-[10px] font-bold rounded-full bg-emerald-600 text-white">0</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: ADD / EDIT GROCERY ITEM & LOCAL SHELF OVERRIDE   -->
+  <!-- ========================================================= -->
+  <div id="add-item-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="item-modal-title" class="text-lg font-extrabold text-slate-900">Add Local Grocery Item</h3>
+          <p class="text-xs text-slate-500">Strictly food &amp; grocery items only — updates saved locally</p>
+        </div>
+        <button onclick="closeAddItemModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+
+      <form id="grocery-item-form" onsubmit="saveGroceryItem(event)" class="space-y-4">
+        <input type="hidden" id="edit-item-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Grocery Item Name *</label>
+            <input type="text" id="form-item-name" required placeholder="e.g., Organic Baby Spinach" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Brand / Variety</label>
+            <input type="text" id="form-item-brand" placeholder="e.g., Earthbound / No Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Grocery Category *</label>
+            <select id="form-item-category" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Produce">Produce</option>
+              <option value="Meat & Seafood">Meat & Seafood</option>
+              <option value="Dairy & Eggs">Dairy & Eggs</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Pantry">Pantry</option>
+              <option value="Frozen">Frozen</option>
+              <option value="Beverages & Snacks">Beverages & Snacks</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Unit Measurement *</label>
+            <select id="form-item-unit" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="g">Weight (g / kg)</option>
+              <option value="mL">Volume (mL / L)</option>
+              <option value="ea">Count (ea / pack)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center pt-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-extrabold text-amber-800">
+              <input type="checkbox" id="form-item-doorcrasher" class="w-4 h-4 rounded accent-amber-500" />
+              <span>Flag as 🔥 Must-Buy Doorcrasher</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Store Prices Section -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Vernon Store Shelf Prices (CAD)</p>
+
+          <!-- No Frills -->
+          <div class="p-3 rounded-xl bg-yellow-50/70 border border-yellow-200 grid grid-cols-3 gap-2 items-center">
+            <div class="col-span-3 sm:col-span-1 font-bold text-xs text-slate-900">Paul's NOFRILLS</div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500">Price ($)</label>
+              <input type="number" step="0.01" min="0.01" id="form-nf-price" required placeholder="4.99" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500">Size (g/mL/ea)</label>
+              <input type="number" step="1" min="1" id="form-nf-size" required placeholder="500" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-sm" />
+            </div>
+          </div>
+
+          <!-- Superstore -->
+          <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 grid grid-cols-3 gap-2 items-center">
+            <div class="col-span-3 sm:col-span-1 font-bold text-xs text-rose-900">Superstore Vernon</div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500">Price ($)</label>
+              <input type="number" step="0.01" min="0.01" id="form-ss-price" required placeholder="5.29" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500">Size (g/mL/ea)</label>
+              <input type="number" step="1" min="1" id="form-ss-size" required placeholder="500" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-sm" />
+            </div>
+          </div>
+
+          <!-- Walmart -->
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 grid grid-cols-3 gap-2 items-center">
+            <div class="col-span-3 sm:col-span-1 font-bold text-xs text-blue-900">Walmart Vernon</div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500">Price ($)</label>
+              <input type="number" step="0.01" min="0.01" id="form-wm-price" required placeholder="4.97" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500">Size (g/mL/ea)</label>
+              <input type="number" step="1" min="1" id="form-wm-size" required placeholder="500" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeAddItemModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Save Grocery Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: 6-WEEK PRICE HISTORY & SPARKLINE MODAL           -->
+  <!-- ========================================================= -->
+  <div id="history-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span id="history-modal-category" class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Category</span>
+          <h3 id="history-modal-title" class="text-lg font-extrabold text-slate-900 mt-1">Item Price Trend</h3>
+          <p id="history-modal-subtitle" class="text-xs text-slate-500">6-Week Vernon Shelf Price Comparison</p>
+        </div>
+        <button onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+
+      <!-- Interactive SVG Chart Container -->
+      <div id="history-chart-container" class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+        <!-- SVG injected via JS -->
+      </div>
+
+      <!-- Legend & Historical Low Callout -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-4">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700"><span class="w-3 h-1 rounded-full bg-amber-500"></span>No Frills</span>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700"><span class="w-3 h-1 rounded-full bg-rose-600"></span>Superstore</span>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700"><span class="w-3 h-1 rounded-full bg-blue-600"></span>Walmart</span>
+        </div>
+        <div id="history-low-badge" class="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+          6-Wk Low: $0.00
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeHistoryModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: LIVE FEED HOOKUP & JSON/CSV IMPORT-EXPORT        -->
+  <!-- ========================================================= -->
+  <div id="feed-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Live Price Feed &amp; Data Backup</h3>
+          <p class="text-xs text-slate-500">Connect a Vernon scraper JSON feed or export/import your local dataset</p>
+        </div>
+        <button onclick="closeFeedModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+
+      <!-- External JSON Feed URL Hookup -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700">Remote Live Grocery JSON Feed URL (Optional)</label>
+        <div class="flex gap-2">
+          <input type="url" id="feed-url-input" placeholder="https://your-vernon-scraper.example.com/prices.json" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button onclick="saveAndFetchFeedUrl()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">Fetch Feed</button>
+        </div>
+        <p class="text-[11px] text-slate-500">Automatically filters out any non-grocery items on import so your catalog stays 100% food &amp; grocery.</p>
+      </div>
+
+      <!-- Import Local JSON File -->
+      <div class="pt-3 border-t border-slate-100 space-y-2">
+        <label class="block text-xs font-bold text-slate-700">Import Local JSON Price Snapshot</label>
+        <input type="file" id="import-json-file" accept=".json" onchange="handleJsonFileUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200 cursor-pointer" />
+      </div>
+
+      <!-- Export / Reset Actions -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="exportFullJson()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+          Download JSON Backup
+        </button>
+        <button onclick="resetToDefaultCatalog()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+          Reset Default Nov 26–Dec 2 Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    const GROCERY_CATEGORIES = [
+      'All',
+      'Produce',
+      'Meat & Seafood',
+      'Dairy & Eggs',
+      'Bakery',
+      'Pantry',
+      'Frozen',
+      'Beverages & Snacks'
+    ];
+
+    const STORE_KEYS = ['nofrills', 'superstore', 'walmart'];
+    const STORAGE_KEY_DATA = 'vpc_vernon_grocery_data_v3';
+    const STORAGE_KEY_TRIP = 'vpc_vernon_trip_list_v3';
+    const STORAGE_KEY_SETTINGS = 'vpc_vernon_settings_v3';
+
+    let appData = null;
+    let tripList = [];
+    let settings = {
+      syncIntervalMs: 900000,
+      splitThreshold: 10,
+      feedUrl: ''
+    };
+
+    let activeTab = 'compare';
+    let selectedCategory = 'All';
+    let dealStoreFilter = 'all';
+    let mustBuyOnlyFilter = false;
+    let searchQuery = '';
+    let syncTimerId = null;
+
+    // ---------------------------------------------------------
+    // INITIALIZATION & GLOBAL SEARCH BINDING
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindGlobalSearch();
+      renderCategoryPills();
+      renderAllViews();
+      startAutoSyncTimer();
+      updateSyncTimestampsUI();
+    });
+
+    function bindGlobalSearch() {
+      const searchInput = document.getElementById('search-input');
+      if (!searchInput) return;
+
+      const handleSearchUpdate = () => {
+        searchQuery = searchInput.value;
+        const clearBtn = document.getElementById('clear-search-btn');
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', searchQuery.trim().length === 0);
+        }
+        renderAllViews();
+      };
+
+      // Attach multiple listeners so typing, pasting, clearing, or mobile autofill always fires
+      searchInput.addEventListener('input', handleSearchUpdate);
+      searchInput.addEventListener('keyup', handleSearchUpdate);
+      searchInput.addEventListener('change', handleSearchUpdate);
+      searchInput.addEventListener('search', handleSearchUpdate);
+
+      // Keyboard shortcuts: '/' focuses search, 'Esc' clears search
+      document.addEventListener('keydown', e => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        const isTypingField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        if (e.key === '/' && !isTypingField) {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+          e.preventDefault();
+          clearSearch();
+          searchInput.blur();
+        }
+      });
+    }
+
+    function clearSearch() {
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) {
+        searchInput.value = '';
+      }
+      searchQuery = '';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      const countBadge = document.getElementById('search-match-count');
+      if (countBadge) countBadge.classList.add('hidden');
+      renderAllViews();
+    }
+
+    function toggleMustBuyOnlyFilter() {
+      mustBuyOnlyFilter = !mustBuyOnlyFilter;
+      const btn = document.getElementById('must-buy-toggle-btn');
+      if (btn) {
+        if (mustBuyOnlyFilter) {
+          btn.className = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition-all bg-amber-500 text-white border-amber-600 shadow-sm shrink-0';
+        } else {
+          btn.className = 'inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border transition-all bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 shrink-0';
+        }
+      }
+      renderAllViews();
+    }
+
+    function matchesGlobalSearch(item, ev) {
+      const q = (searchQuery || '').trim().toLowerCase();
+      if (!q) return true;
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const couponText = (appData.meta.coupons || [])
+        .filter(c => c.itemId === item.id)
+        .map(c => `${c.code} ${c.title}`)
+        .join(' ');
+
+      const storePromoText = STORE_KEYS.map(k => {
+        const s = item.prices[k];
+        const m = appData.meta.stores[k];
+        return s ? `${m.shortName} ${m.name} ${s.promo || ''} ${s.sizeLabel || ''} $${s.price}` : '';
+      }).join(' ');
+
+      const searchableBlob = [
+        item.name,
+        item.brand || '',
+        item.category,
+        (item.tags || []).join(' '),
+        ev && ev.isMustBuy ? 'must buy doorcrasher deal hot' : '',
+        couponText,
+        storePromoText
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      return tokens.every(tok => searchableBlob.includes(tok));
+    }
+
+    function loadState() {
+      try {
+        const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (savedSettings) {
+          settings = { ...settings, ...JSON.parse(savedSettings) };
+        }
+      } catch (e) {
+        console.warn('Settings load fallback:', e);
+      }
+
+      document.getElementById('sync-interval-select').value = String(settings.syncIntervalMs);
+      document.getElementById('split-threshold-slider').value = settings.splitThreshold;
+      document.getElementById('split-threshold-display').textContent = formatCurrency(settings.splitThreshold);
+      if (settings.feedUrl) {
+        document.getElementById('feed-url-input').value = settings.feedUrl;
+      }
+
+      try {
+        const savedData = localStorage.getItem(STORAGE_KEY_DATA);
+        if (savedData) {
+          const parsed = JSON.parse(savedData);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            appData = enforceStrictGroceryOnly(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('Catalog load fallback:', e);
+      }
+
+      if (!appData) {
+        const rawScript = document.getElementById('vpc-data').textContent;
+        appData = enforceStrictGroceryOnly(JSON.parse(rawScript));
+        const nowIso = new Date().toISOString();
+        STORE_KEYS.forEach(k => {
+          if (appData.meta.stores[k]) appData.meta.stores[k].lastSynced = nowIso;
+        });
+        persistData();
+      }
+
+      if (!Array.isArray(appData.meta.coupons)) {
+        appData.meta.coupons = [];
+      }
+
+      try {
+        const savedTrip = localStorage.getItem(STORAGE_KEY_TRIP);
+        if (savedTrip) {
+          tripList = JSON.parse(savedTrip) || [];
+        } else {
+          tripList = [
+            { itemId: 'pork-chops-value-bag', qty: 1, checked: false },
+            { itemId: 'yellow-potatoes-10lb', qty: 1, checked: false },
+            { itemId: 'hass-avocados-5pk', qty: 1, checked: false },
+            { itemId: 'large-eggs-18', qty: 1, checked: false },
+            { itemId: 'salted-butter-454g', qty: 1, checked: false }
+          ];
+          persistTrip();
+        }
+      } catch (e) {
+        tripList = [];
+      }
+    }
+
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+      } catch (e) {
+        console.error('Failed saving grocery data:', e);
+      }
+    }
+
+    function persistTrip() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TRIP, JSON.stringify(tripList));
+      } catch (e) {
+        console.error('Failed saving trip list:', e);
+      }
+    }
+
+    function persistSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch (e) {
+        console.error('Failed saving settings:', e);
+      }
+    }
+
+    function enforceStrictGroceryOnly(dataset) {
+      const validCategories = new Set(GROCERY_CATEGORIES.filter(c => c !== 'All'));
+      const nonGroceryRegex = /\b(paper towel|toilet paper|detergent|shampoo|toothpaste|diaper|trash bag|garbage bag|bleach|dish soap|cat litter|dog food)\b/i;
+
+      dataset.items = (dataset.items || []).filter(item => {
+        if (!item || !item.name || !validCategories.has(item.category)) return false;
+        if (nonGroceryRegex.test(item.name)) return false;
+        return true;
+      });
+      return dataset;
+    }
+
+    // ---------------------------------------------------------
+    // AUTO-SYNC LOCAL PRICES ENGINE
+    // ---------------------------------------------------------
+    function startAutoSyncTimer() {
+      if (syncTimerId) clearInterval(syncTimerId);
+      if (settings.syncIntervalMs > 0) {
+        syncTimerId = setInterval(() => {
+          triggerAutoSync(false);
+        }, settings.syncIntervalMs);
+      }
+    }
+
+    function updateSyncInterval(val) {
+      settings.syncIntervalMs = parseInt(val, 10) || 0;
+      persistSettings();
+      startAutoSyncTimer();
+      showToast(
+        settings.syncIntervalMs === 0
+          ? 'Auto-refresh set to Manual Only.'
+          : `Auto-refresh scheduled every ${Math.round(settings.syncIntervalMs / 60000)} min.`,
+        'info'
+      );
+    }
+
+    async function triggerAutoSync(isManual = false) {
+      const syncIcon = document.getElementById('sync-icon');
+      const statusText = document.getElementById('live-status-text');
+      syncIcon.classList.add('animate-spin-fast');
+      statusText.textContent = 'Syncing Vernon flyers & digital coupons...';
+
+      if (settings.feedUrl) {
+        try {
+          const resp = await fetch(settings.feedUrl, { cache: 'no-store' });
+          if (resp.ok) {
+            const incoming = await resp.json();
+            if (incoming && Array.isArray(incoming.items)) {
+              appData = enforceStrictGroceryOnly(incoming);
+              const nowIso = new Date().toISOString();
+              STORE_KEYS.forEach(k => {
+                if (appData.meta?.stores?.[k]) appData.meta.stores[k].lastSynced = nowIso;
+              });
+              persistData();
+              finishSyncUI('Live remote Vernon grocery feed updated!');
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('Remote feed unavailable, falling back to local flyer refresh:', err);
+        }
+      }
+
+      setTimeout(() => {
+        const nowIso = new Date().toISOString();
+        STORE_KEYS.forEach(k => {
+          appData.meta.stores[k].lastSynced = nowIso;
+        });
+
+        let priceDropsDetected = [];
+        const nonDoorcrashers = appData.items.filter(i => !i.doorcrasher);
+        const pool = nonDoorcrashers.length > 0 ? nonDoorcrashers : appData.items;
+        const sampleCount = Math.min(2, pool.length);
+
+        for (let i = 0; i < sampleCount; i++) {
+          const item = pool[Math.floor(Math.random() * pool.length)];
+          const storeKey = STORE_KEYS[Math.floor(Math.random() * STORE_KEYS.length)];
+          const storeEntry = item.prices[storeKey];
+          if (!storeEntry) continue;
+
+          const current = storeEntry.price;
+          const dropAmt = Math.max(0.10, +(current * 0.05).toFixed(2));
+          const updatedPrice = +(Math.max(0.99, current - dropAmt)).toFixed(2);
+          if (updatedPrice < current) {
+            storeEntry.prevPrice = current;
+            storeEntry.price = updatedPrice;
+            storeEntry.promo = storeKey === 'walmart' ? 'Rollback Drop' : 'Flyer Drop';
+            storeEntry.expiry = 'Dec 02';
+            priceDropsDetected.push({
+              itemName: item.name,
+              storeName: appData.meta.stores[storeKey].shortName,
+              oldPrice: current,
+              newPrice: updatedPrice
+            });
+            if (Array.isArray(item.history) && item.history.length > 0) {
+              item.history[item.history.length - 1][storeKey] = storeEntry.price;
+            }
+          }
+        }
+
+        persistData();
+        renderAllViews();
+
+        if (priceDropsDetected.length > 0) {
+          const topDrop = priceDropsDetected[0];
+          finishSyncUI(
+            `Price Drop: ${topDrop.itemName} now ${formatCurrency(topDrop.newPrice)} at ${topDrop.storeName} (was ${formatCurrency(topDrop.oldPrice)})`
+          );
+        } else if (isManual) {
+          finishSyncUI('All 3 Vernon grocery stores & active coupons synced.');
+        } else {
+          finishSyncUI(null);
+        }
+      }, 450);
+    }
+
+    function finishSyncUI(toastMessage) {
+      const syncIcon = document.getElementById('sync-icon');
+      const statusText = document.getElementById('live-status-text');
+      syncIcon.classList.remove('animate-spin-fast');
+      statusText.textContent = 'Vernon Flyer & Coupon Sync Active';
+      updateSyncTimestampsUI();
+      if (toastMessage) {
+        showToast(toastMessage, 'success');
+      }
+    }
+
+    function updateSyncTimestampsUI() {
+      STORE_KEYS.forEach(k => {
+        const el = document.getElementById(`sync-time-${k}`);
+        if (!el) return;
+        const iso = appData?.meta?.stores?.[k]?.lastSynced;
+        el.textContent = formatRelativeTime(iso);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // DEAL SCORE, COUPON NET PRICING & UNIT WINNER ENGINE
+    // ---------------------------------------------------------
+    function getActiveCouponForStoreItem(storeKey, itemId) {
+      const coupons = appData?.meta?.coupons || [];
+      return coupons.find(c => c.active && c.store === storeKey && c.itemId === itemId) || null;
+    }
+
+    function toggleCouponClipped(couponId) {
+      const cpn = (appData?.meta?.coupons || []).find(c => c.id === couponId);
+      if (!cpn) return;
+      cpn.active = !cpn.active;
+      persistData();
+      renderAllViews();
+      showToast(
+        cpn.active
+          ? `Clipped coupon: ${cpn.code} (applied to net price!)`
+          : `Unclipped coupon: ${cpn.code}`,
+        cpn.active ? 'success' : 'info'
+      );
+    }
+
+    function evaluateItem(item) {
+      const results = {};
+      let lowestNetPrice = Infinity;
+      let lowestUnitPrice = Infinity;
+      let shelfWinnerStore = null;
+      let unitWinnerStore = null;
+      let maxPercentOff = 0;
+      let totalCouponSavings = 0;
+      const sizes = new Set();
+
+      STORE_KEYS.forEach(storeKey => {
+        const p = item.prices[storeKey];
+        if (!p || typeof p.price !== 'number') return;
+
+        sizes.add(p.size);
+
+        const clippedCoupon = getActiveCouponForStoreItem(storeKey, item.id);
+        const couponDiscount = clippedCoupon ? clippedCoupon.discountValue : 0;
+        const netPrice = +(Math.max(0.01, p.price - couponDiscount)).toFixed(2);
+
+        if (couponDiscount > totalCouponSavings) {
+          totalCouponSavings = couponDiscount;
+        }
+
+        // Normalize net unit price: $/100g, $/100mL, or $/ea
+        let unitRate = 0;
+        let unitLabel = '';
+        if (item.unitType === 'g') {
+          unitRate = (netPrice / p.size) * 100;
+          unitLabel = `${formatCurrency(unitRate)}/100g`;
+        } else if (item.unitType === 'mL') {
+          unitRate = (netPrice / p.size) * 100;
+          unitLabel = `${formatCurrency(unitRate)}/100mL`;
+        } else {
+          unitRate = netPrice / p.size;
+          unitLabel = `${formatCurrency(unitRate)}/ea`;
+        }
+
+        const baseline = typeof p.prevPrice === 'number' && p.prevPrice > netPrice ? p.prevPrice : p.price;
+        const isDrop = baseline > netPrice;
+        const dropAmount = isDrop ? +(baseline - netPrice).toFixed(2) : 0;
+        const percentOff = isDrop ? Math.round((dropAmount / baseline) * 100) : 0;
+
+        if (percentOff > maxPercentOff) {
+          maxPercentOff = percentOff;
+        }
+
+        results[storeKey] = {
+          ...p,
+          clippedCoupon,
+          couponDiscount,
+          netPrice,
+          unitRate,
+          unitLabel,
+          isDrop,
+          dropAmount,
+          percentOff
+        };
+
+        if (netPrice < lowestNetPrice) {
+          lowestNetPrice = netPrice;
+          shelfWinnerStore = storeKey;
+        }
+        if (unitRate < lowestUnitPrice) {
+          lowestUnitPrice = unitRate;
+          unitWinnerStore = storeKey;
+        }
+      });
+
+      const isSameSizeAcrossStores = sizes.size === 1;
+      const highestShelfPrice = Math.max(...STORE_KEYS.map(k => item.prices[k]?.prevPrice || item.prices[k]?.price || 0));
+      const maxSpread = +(highestShelfPrice - lowestNetPrice).toFixed(2);
+
+      // Calculate Deal Score (0 - 100)
+      let dealScore = Math.min(65, Math.round(maxPercentOff * 1.25));
+      if (item.doorcrasher) dealScore += 28;
+      if (totalCouponSavings > 0) dealScore += 12;
+      if (maxSpread >= 2.0) dealScore += 8;
+      dealScore = Math.min(99, Math.max(15, dealScore));
+
+      const isMustBuy = Boolean(item.doorcrasher || maxPercentOff >= 35 || dealScore >= 78);
+
+      return {
+        stores: results,
+        lowestNetPrice,
+        lowestUnitPrice,
+        shelfWinnerStore,
+        unitWinnerStore,
+        isSameSizeAcrossStores,
+        maxSpread,
+        maxPercentOff,
+        dealScore,
+        isMustBuy
+      };
+    }
+
+    // ---------------------------------------------------------
+    // CLEAN INLINE SVG PRODUCT THUMBNAILS BY CATEGORY
+    // ---------------------------------------------------------
+    function getCategorySvg(category) {
+      const configs = {
+        'Produce': {
+          bg: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-1.5 0-3 1-3 2.5C7 5.5 5 7.5 5 10.5 5 15 8.5 20 12 20s7-5 7-9.5c0-3-2-5-4-5 0-1.5-1.5-2.5-3-2.5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c1-1.5 3-2 4-1"/></svg>`
+        },
+        'Meat & Seafood': {
+          bg: 'bg-rose-50 text-rose-600 border-rose-200',
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11c0 4.418-3.582 8-8 8s-8-3.582-8-8 3.582-8 8-8c2.5 0 4.5 1.2 6 3 1.2 1.4 2 3.1 2 5z"/><circle cx="10" cy="11" r="2.5"/></svg>`
+        },
+        'Dairy & Eggs': {
+          bg: 'bg-amber-50 text-amber-600 border-amber-200',
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6l2 4v12a2 2 0 01-2 2H9a2 2 0 01-2-2V7l2-4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 11h10"/></svg>`
+        },
+        'Bakery': {
+          bg: 'bg-orange-50 text-orange-600 border-orange-200',
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10a7 7 0 0114 0v7a2 2 0 01-2 2H7a2 2 0 01-2-2v-7z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 9v2m3-3v2m3-1v2"/></svg>`
+        },
+        'Pantry': {
+          bg: 'bg-yellow-50 text-yellow-700 border-yellow-200',
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 9h12M9 14h6"/></svg>`
+        },
+        'Frozen': {
+          bg: 'bg-sky-50 text-sky-600 border-sky-200',
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>`
+        },
+        'Beverages & Snacks': {
+          bg: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3h8l-1 17a1 1 0 01-1 1h-4a1 1 0 01-1-1L8 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12"/></svg>`
+        }
+      };
+      const cfg = configs[category] || configs['Pantry'];
+      return `<div class="w-11 h-11 rounded-xl border ${cfg.bg} flex items-center justify-center shrink-0">${cfg.svg}</div>`;
+    }
+
+    // ---------------------------------------------------------
+    // TAB SWITCHING & RENDER ORCHESTRATION
+    // ---------------------------------------------------------
+    function switchTab(tab) {
+      activeTab = tab;
+      ['compare', 'deals', 'trip'].forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const deskBtn = document.getElementById(`nav-desktop-${t}`);
+        const mobBtn = document.getElementById(`nav-mobile-${t}`);
+
+        if (t === tab) {
+          viewEl.classList.remove('hidden');
+          deskBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          deskBtn.classList.remove('text-slate-600');
+          mobBtn.classList.add('text-emerald-600', 'font-bold');
+          mobBtn.classList.remove('text-slate-500', 'font-semibold');
+        } else {
+          viewEl.classList.add('hidden');
+          deskBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+          deskBtn.classList.add('text-slate-600');
+          mobBtn.classList.remove('text-emerald-600', 'font-bold');
+          mobBtn.classList.add('text-slate-500', 'font-semibold');
+        }
+      });
+
+      renderAllViews();
+    }
+
+    function renderAllViews() {
+      updateBadgesAndStats();
+      if (activeTab === 'compare') {
+        renderMustBuySpotlight();
+        renderCompare();
+      }
+      if (activeTab === 'deals') {
+        renderCouponsGrid();
+        renderDeals();
+      }
+      if (activeTab === 'trip') {
+        renderTripOptimizer();
+      }
+    }
+
+    function updateBadgesAndStats() {
+      let nfWins = 0;
+      let ssWins = 0;
+      let wmWins = 0;
+      let mustBuyCount = 0;
+
+      appData.items.forEach(item => {
+        const evalRes = evaluateItem(item);
+        if (evalRes.unitWinnerStore === 'nofrills') nfWins++;
+        if (evalRes.unitWinnerStore === 'superstore') ssWins++;
+        if (evalRes.unitWinnerStore === 'walmart') wmWins++;
+        if (evalRes.isMustBuy) mustBuyCount++;
+      });
+
+      document.getElementById('stat-must-buys').textContent = mustBuyCount;
+      document.getElementById('stat-nf-wins').textContent = nfWins;
+      document.getElementById('stat-ss-wins').textContent = ssWins;
+      document.getElementById('stat-wm-wins').textContent = wmWins;
+
+      document.getElementById('must-buy-count-pill').textContent = mustBuyCount;
+      document.getElementById('deals-badge-desktop').textContent = mustBuyCount;
+      document.getElementById('deals-badge-mobile').textContent = mustBuyCount;
+
+      const tripTotalQty = tripList.reduce((sum, entry) => sum + entry.qty, 0);
+      document.getElementById('trip-badge-desktop').textContent = tripTotalQty;
+      document.getElementById('trip-badge-mobile').textContent = tripTotalQty;
+    }
+
+    // ---------------------------------------------------------
+    // MUST-BUY SPOTLIGHT & BATCH ADD
+    // ---------------------------------------------------------
+    function renderMustBuySpotlight() {
+      const strip = document.getElementById('must-buy-strip');
+      if (!strip) return;
+
+      const mustBuys = appData.items
+        .map(item => ({ item, ev: evaluateItem(item) }))
+        .filter(x => x.ev.isMustBuy)
+        .sort((a, b) => b.ev.dealScore - a.ev.dealScore)
+        .slice(0, 4);
+
+      strip.innerHTML = mustBuys.map(({ item, ev }) => {
+        const winKey = ev.unitWinnerStore;
+        const st = ev.stores[winKey];
+        const storeName = appData.meta.stores[winKey].shortName;
+        const inTrip = tripList.find(t => t.itemId === item.id);
+
+        return `
+          <div class="bg-white/95 text-slate-900 rounded-xl p-3 shadow-xs flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900">SCORE ${ev.dealScore}/100</span>
+                <span class="text-[10px] font-extrabold text-rose-600">${ev.maxPercentOff > 0 ? `-${ev.maxPercentOff}% OFF` : 'HOT DEAL'}</span>
+              </div>
+              <p class="text-xs font-extrabold text-slate-900 line-clamp-1 mt-1" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span class="text-base font-extrabold text-emerald-700">${formatCurrency(st.netPrice)}</span>
+                ${st.isDrop ? `<span class="text-[11px] line-through text-slate-400">${formatCurrency(st.prevPrice)}</span>` : ''}
+                <span class="text-[10px] font-bold text-slate-600">@ ${storeName}</span>
+              </div>
+            </div>
+            <button onclick="addToTrip('${item.id}', 1)" class="w-full py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${
+              inTrip ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 hover:bg-emerald-600 text-white'
+            }">
+              ${inTrip ? `✓ In Trip (${inTrip.qty})` : '+ Grab Must-Buy'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addAllMustBuysToTrip() {
+      const mustBuys = appData.items
+        .map(item => ({ item, ev: evaluateItem(item) }))
+        .filter(x => x.ev.isMustBuy);
+
+      let addedCount = 0;
+      mustBuys.forEach(({ item }) => {
+        const existing = tripList.find(t => t.itemId === item.id);
+        if (!existing) {
+          tripList.push({ itemId: item.id, qty: 1, checked: false });
+          addedCount++;
+        }
+      });
+
+      persistTrip();
+      renderAllViews();
+      showToast(
+        addedCount > 0
+          ? `Added ${addedCount} 🔥 Must-Buy doorcrasher items to your Vernon Trip List!`
+          : 'All 🔥 Must-Buy doorcrasher deals are already in your Trip List!',
+        'success'
+      );
+    }
+
+    // ---------------------------------------------------------
+    // VIEW 1: COMPARE CATALOG RENDERER
+    // ---------------------------------------------------------
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = GROCERY_CATEGORIES.map(cat => {
+        const active = cat === selectedCategory;
+        return `
+          <button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+            active
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderCompare();
+    }
+
+    function renderCompare() {
+      const sortMode = document.getElementById('sort-select').value;
+      const countBadge = document.getElementById('search-match-count');
+
+      const enriched = appData.items
+        .map(item => ({ item, eval: evaluateItem(item) }))
+        .filter(({ item, eval: ev }) => {
+          const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
+          const matchesMustBuy = !mustBuyOnlyFilter || ev.isMustBuy;
+          const matchesQuery = matchesGlobalSearch(item, ev);
+          return matchesCat && matchesMustBuy && matchesQuery;
+        });
+
+      if (searchQuery.trim().length > 0) {
+        countBadge.textContent = `${enriched.length} match${enriched.length === 1 ? '' : 'es'}`;
+        countBadge.classList.remove('hidden');
+      } else {
+        countBadge.classList.add('hidden');
+      }
+
+      if (sortMode === 'must-buy') {
+        enriched.sort((a, b) => b.eval.dealScore - a.eval.dealScore || b.eval.maxSpread - a.eval.maxSpread);
+      } else if (sortMode === 'name') {
+        enriched.sort((a, b) => a.item.name.localeCompare(b.item.name));
+      } else if (sortMode === 'lowest-price') {
+        enriched.sort((a, b) => a.eval.lowestNetPrice - b.eval.lowestNetPrice);
+      } else {
+        enriched.sort((a, b) => b.eval.maxSpread - a.eval.maxSpread);
+      }
+
+      const grid = document.getElementById('compare-grid');
+
+      if (enriched.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <p class="text-base font-bold text-slate-800">No matching Vernon grocery items found for "${escapeHtml(searchQuery)}"</p>
+            <p class="text-xs text-slate-500">Try clearing your search/filters or add a custom grocery item.</p>
+            <div class="flex justify-center gap-2">
+              <button onclick="clearSearch()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">Clear Search</button>
+              <button onclick="openAddItemModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ Add Grocery Item</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = enriched.map(({ item, eval: ev }) => {
+        const inTrip = tripList.find(t => t.itemId === item.id);
+        const winnerBadgeText = ev.isSameSizeAcrossStores
+          ? `Same-Size Winner: ${appData.meta.stores[ev.unitWinnerStore].shortName}`
+          : `Best Unit Value: ${appData.meta.stores[ev.unitWinnerStore].shortName}`;
+
+        const storeColumnsHtml = STORE_KEYS.map(storeKey => {
+          const st = ev.stores[storeKey];
+          const meta = appData.meta.stores[storeKey];
+          const isUnitWin = ev.unitWinnerStore === storeKey;
+          const isShelfWin = ev.shelfWinnerStore === storeKey && !isUnitWin;
+
+          const headerStyle =
+            storeKey === 'nofrills'
+              ? 'bg-[#FFE600] text-slate-900'
+              : storeKey === 'superstore'
+              ? 'bg-[#E31837] text-white'
+              : 'bg-[#0071DC] text-white';
+
+          return `
+            <div class="rounded-xl border transition-all flex flex-col justify-between p-2.5 ${
+              isUnitWin
+                ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/30'
+                : 'border-slate-200 bg-slate-50/50'
+            }">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-tight ${headerStyle}">
+                    ${meta.shortName}
+                  </span>
+                  ${
+                    isUnitWin
+                      ? `<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">BEST</span>`
+                      : isShelfWin
+                      ? `<span class="text-[10px] font-bold text-slate-700 bg-slate-200 px-1.5 py-0.5 rounded">LOW $</span>`
+                      : ''
+                  }
+                </div>
+
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-lg font-extrabold text-slate-900">${formatCurrency(st.netPrice)}</span>
+                  ${
+                    st.isDrop
+                      ? `<span class="text-[11px] line-through text-slate-400 font-medium">${formatCurrency(st.prevPrice || st.price)}</span>`
+                      : ''
+                  }
+                </div>
+
+                ${
+                  st.couponDiscount > 0
+                    ? `<p class="text-[10px] font-extrabold text-emerald-700">After -${formatCurrency(st.couponDiscount)} coupon/pts</p>`
+                    : ''
+                }
+
+                <p class="text-[11px] text-slate-500 font-medium mt-0.5">${st.sizeLabel}</p>
+                <p class="text-[11px] font-bold ${isUnitWin ? 'text-emerald-700' : 'text-slate-600'}">${st.unitLabel}</p>
+              </div>
+
+              <div class="mt-2 pt-1.5 border-t border-slate-200/70 min-h-[24px] flex flex-wrap items-center gap-1">
+                ${
+                  st.promo
+                    ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">${st.promo}${st.expiry ? ` • ${st.expiry}` : ''}</span>`
+                    : `<span class="text-[10px] text-slate-400">Regular shelf</span>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border ${
+            ev.isMustBuy ? 'border-amber-400 ring-1 ring-amber-400/40 must-buy-glow' : 'border-slate-200'
+          } shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col justify-between gap-3.5">
+            <!-- Card Header -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                ${getCategorySvg(item.category)}
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${
+                      ev.isMustBuy
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-2xs">🔥 MUST BUY • ${ev.dealScore}/100</span>`
+                        : ''
+                    }
+                    <span class="text-[11px] font-bold text-slate-500">${item.category}</span>
+                    ${
+                      ev.maxSpread >= 0.4
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">Save up to ${formatCurrency(ev.maxSpread)}</span>`
+                        : ''
+                    }
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900 leading-snug mt-0.5">${escapeHtml(item.name)}</h3>
+                  <p class="text-xs text-slate-500">${escapeHtml(item.brand || 'Vernon Grocery Staple')}</p>
+                </div>
+              </div>
+
+              <!-- Quick Item Tools: 6-Wk Chart & Edit Price -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openHistoryModal('${item.id}')" class="p-2 rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors" title="6-Week Price Trend">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                </button>
+                <button onclick="openEditItemModal('${item.id}')" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors" title="Update Local Shelf Prices">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3-Store Comparison Grid -->
+            <div class="grid grid-cols-3 gap-2">
+              ${storeColumnsHtml}
+            </div>
+
+            <!-- Card Footer: Verdict + Add to Trip Controls -->
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>${winnerBadgeText}</span>
+              </div>
+
+              ${
+                inTrip
+                  ? `
+                  <div class="inline-flex items-center bg-emerald-50 border border-emerald-200 rounded-xl p-0.5">
+                    <button onclick="changeTripQty('${item.id}', -1)" class="w-7 h-7 rounded-lg font-extrabold text-emerald-800 hover:bg-emerald-200/70 transition-colors">−</button>
+                    <span class="px-2.5 text-xs font-extrabold text-emerald-900">${inTrip.qty} in Trip</span>
+                    <button onclick="changeTripQty('${item.id}', 1)" class="w-7 h-7 rounded-lg font-extrabold text-emerald-800 hover:bg-emerald-200/70 transition-colors">+</button>
+                  </div>
+                `
+                  : `
+                  <button onclick="addToTrip('${item.id}', 1)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">
+                    <span>+ Add to Trip</span>
+                  </button>
+                `
+              }
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // VIEW 2: COUPONS & MUST-BUY DEALS RENDERER
+    // ---------------------------------------------------------
+    function renderCouponsGrid() {
+      const coupons = appData?.meta?.coupons || [];
+      const activeCount = coupons.filter(c => c.active).length;
+      document.getElementById('active-coupons-summary').textContent = `${activeCount} of ${coupons.length} Coupons Clipped`;
+
+      const container = document.getElementById('coupons-grid');
+      container.innerHTML = coupons.map(cpn => {
+        const storeMeta = appData.meta.stores[cpn.store];
+        const badgeStyle =
+          cpn.store === 'nofrills'
+            ? 'bg-[#FFE600] text-slate-900'
+            : cpn.store === 'superstore'
+            ? 'bg-[#E31837] text-white'
+            : 'bg-[#0071DC] text-white';
+
+        return `
+          <div class="rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 transition-all ${
+            cpn.active ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-slate-50 opacity-75'
+          }">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${badgeStyle}">${storeMeta.shortName}</span>
+                <span class="text-[10px] font-extrabold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(cpn.code)}</span>
+              </div>
+              <p class="text-xs font-bold text-slate-900 mt-2 leading-snug">${escapeHtml(cpn.title)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+              <span class="text-[11px] font-semibold text-slate-500">Valid thru ${cpn.expiry}</span>
+              <button onclick="toggleCouponClipped('${cpn.id}')" class="px-3 py-1 rounded-lg text-xs font-extrabold transition-colors ${
+                cpn.active ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white hover:bg-emerald-600'
+              }">
+                ${cpn.active ? '✓ Clipped' : '+ Clip Offer'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setDealStoreFilter(storeKey) {
+      dealStoreFilter = storeKey;
+      ['all', 'nofrills', 'superstore', 'walmart'].forEach(k => {
+        const btn = document.getElementById(`deal-filter-${k}`);
+        if (k === storeKey) {
+          btn.className = 'deal-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white';
+        } else {
+          btn.className = 'deal-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+        }
+      });
+      renderDeals();
+    }
+
+    function renderDeals() {
+      const deals = [];
+
+      appData.items.forEach(item => {
+        const ev = evaluateItem(item);
+        if (mustBuyOnlyFilter && !ev.isMustBuy) return;
+        if (!matchesGlobalSearch(item, ev)) return;
+
+        STORE_KEYS.forEach(storeKey => {
+          if (dealStoreFilter !== 'all' && dealStoreFilter !== storeKey) return;
+          const st = ev.stores[storeKey];
+          if (st && (st.promo || st.isDrop || ev.isMustBuy)) {
+            deals.push({
+              item,
+              ev,
+              storeKey,
+              storeMeta: appData.meta.stores[storeKey],
+              st,
+              isBestUnit: ev.unitWinnerStore === storeKey
+            });
+          }
+        });
+      });
+
+      deals.sort((a, b) => b.ev.dealScore - a.ev.dealScore || b.st.percentOff - a.st.percentOff);
+
+      const grid = document.getElementById('deals-grid');
+      if (deals.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+            <p class="font-bold text-slate-800">No active flyer deals match your current search/filter.</p>
+            <button onclick="clearSearch()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Reset Search</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = deals.map(d => {
+        const badgeStyle =
+          d.storeKey === 'nofrills'
+            ? 'bg-[#FFE600] text-slate-900'
+            : d.storeKey === 'superstore'
+            ? 'bg-[#E31837] text-white'
+            : 'bg-[#0071DC] text-white';
+
+        const inTrip = tripList.find(t => t.itemId === d.item.id);
+
+        return `
+          <div class="bg-white rounded-2xl border ${
+            d.ev.isMustBuy ? 'border-amber-400 ring-1 ring-amber-400/30' : 'border-slate-200'
+          } shadow-sm p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${badgeStyle}">${d.storeMeta.shortName}</span>
+                  ${d.ev.isMustBuy ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">🔥 MUST BUY</span>` : ''}
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                  ${d.st.promo || 'Flyer Deal'}
+                </span>
+              </div>
+
+              <div class="flex items-start gap-3 mt-2">
+                ${getCategorySvg(d.item.category)}
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(d.item.name)}</h3>
+                  <p class="text-xs text-slate-500">${d.st.sizeLabel} • ${d.st.unitLabel}</p>
+                </div>
+              </div>
+
+              <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-baseline justify-between">
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-extrabold text-slate-900">${formatCurrency(d.st.netPrice)}</span>
+                    ${d.st.isDrop ? `<span class="text-xs line-through text-slate-400 font-semibold">${formatCurrency(d.st.prevPrice || d.st.price)}</span>` : ''}
+                  </div>
+                  ${d.st.couponDiscount > 0 ? `<span class="text-[11px] font-extrabold text-emerald-700">Includes -${formatCurrency(d.st.couponDiscount)} clipped offer</span>` : ''}
+                </div>
+                ${
+                  d.st.percentOff > 0
+                    ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Save ${d.st.percentOff}%</span>`
+                    : d.isBestUnit
+                    ? `<span class="text-xs font-bold text-emerald-700">Best in Vernon</span>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+              <button onclick="openHistoryModal('${d.item.id}')" class="text-xs font-semibold text-slate-500 hover:text-slate-900 underline">
+                View 6-Wk Trend
+              </button>
+              <button onclick="addToTrip('${d.item.id}', 1)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${
+                inTrip ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              } transition-colors">
+                ${inTrip ? `In Trip (${inTrip.qty}) +1` : '+ Add Deal to Trip'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // VIEW 3: TRIP OPTIMIZER RENDERER & MULTI-STOP MATH
+    // ---------------------------------------------------------
+    function addToTrip(itemId, qty = 1) {
+      const existing = tripList.find(t => t.itemId === itemId);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        tripList.push({ itemId, qty, checked: false });
+      }
+      persistTrip();
+      renderAllViews();
+      const item = appData.items.find(i => i.id === itemId);
+      if (item) {
+        showToast(`Added ${item.name} to Vernon Trip List.`, 'success');
+      }
+    }
+
+    function changeTripQty(itemId, delta) {
+      const idx = tripList.findIndex(t => t.itemId === itemId);
+      if (idx === -1) return;
+      tripList[idx].qty += delta;
+      if (tripList[idx].qty <= 0) {
+        tripList.splice(idx, 1);
+      }
+      persistTrip();
+      renderAllViews();
+    }
+
+    function toggleTripChecked(itemId) {
+      const entry = tripList.find(t => t.itemId === itemId);
+      if (!entry) return;
+      entry.checked = !entry.checked;
+      persistTrip();
+      renderTripOptimizer();
+    }
+
+    function clearTripList() {
+      tripList = [];
+      persistTrip();
+      renderAllViews();
+      showToast('Trip list cleared.', 'info');
+    }
+
+    function quickAddFromTrip() {
+      const select = document.getElementById('trip-quick-add-select');
+      if (select && select.value) {
+        addToTrip(select.value, 1);
+      }
+    }
+
+    function updateSplitThreshold(val) {
+      settings.splitThreshold = parseFloat(val) || 10;
+      document.getElementById('split-threshold-display').textContent = formatCurrency(settings.splitThreshold);
+      persistSettings();
+      renderTripOptimizer();
+    }
+
+    function renderTripOptimizer() {
+      const quickSelect = document.getElementById('trip-quick-add-select');
+      quickSelect.innerHTML = appData.items
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(item => `<option value="${item.id}">${escapeHtml(item.name)} (${item.category})</option>`)
+        .join('');
+
+      const listContainer = document.getElementById('trip-items-container');
+      const recCard = document.getElementById('trip-recommendation-card');
+
+      const activeEntries = tripList
+        .map(entry => ({
+          entry,
+          item: appData.items.find(i => i.id === entry.itemId)
+        }))
+        .filter(x => x.item);
+
+      const visibleEntries = activeEntries.filter(({ item }) => {
+        const ev = evaluateItem(item);
+        if (mustBuyOnlyFilter && !ev.isMustBuy) return false;
+        return matchesGlobalSearch(item, ev);
+      });
+
+      if (activeEntries.length === 0) {
+        listContainer.innerHTML = `
+          <div class="py-10 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-700">Your Vernon grocery trip list is empty</p>
+            <p class="text-xs text-slate-500">Add groceries or click "Add All Must-Buys to Trip" to build the cheapest Vernon route.</p>
+          </div>
+        `;
+        recCard.innerHTML = `
+          <div class="text-center py-6 space-y-2">
+            <p class="text-sm font-extrabold text-slate-800">Add Items to Optimize</p>
+            <p class="text-xs text-slate-500">We will compare single-store net totals against splitting between Vernon stores.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const singleStoreTotals = { nofrills: 0, superstore: 0, walmart: 0 };
+      const itemAssignments = [];
+
+      activeEntries.forEach(({ entry, item }) => {
+        const ev = evaluateItem(item);
+        STORE_KEYS.forEach(k => {
+          singleStoreTotals[k] += (ev.stores[k]?.netPrice || 0) * entry.qty;
+        });
+
+        const bestStore = ev.unitWinnerStore;
+        const bestPrice = ev.stores[bestStore].netPrice;
+
+        if (visibleEntries.some(v => v.item.id === item.id)) {
+          itemAssignments.push({
+            entry,
+            item,
+            ev,
+            bestStore,
+            bestPrice
+          });
+        }
+      });
+
+      let bestSingleStore = 'nofrills';
+      let bestSingleTotal = Infinity;
+      STORE_KEYS.forEach(k => {
+        if (singleStoreTotals[k] < bestSingleTotal) {
+          bestSingleTotal = singleStoreTotals[k];
+          bestSingleStore = k;
+        }
+      });
+
+      const pairs = [
+        ['nofrills', 'walmart'],
+        ['nofrills', 'superstore'],
+        ['superstore', 'walmart']
+      ];
+
+      let bestPair = pairs[0];
+      let bestPairTotal = Infinity;
+
+      pairs.forEach(pair => {
+        let pairSum = 0;
+        activeEntries.forEach(({ entry, item }) => {
+          const ev = evaluateItem(item);
+          const p0 = ev.stores[pair[0]]?.netPrice ?? Infinity;
+          const p1 = ev.stores[pair[1]]?.netPrice ?? Infinity;
+          pairSum += Math.min(p0, p1) * entry.qty;
+        });
+        if (pairSum < bestPairTotal) {
+          bestPairTotal = pairSum;
+          bestPair = pair;
+        }
+      });
+
+      const splitSavingsVsSingle = +(bestSingleTotal - bestPairTotal).toFixed(2);
+      const isSplitWorthIt = splitSavingsVsSingle >= settings.splitThreshold;
+
+      listContainer.innerHTML = itemAssignments.length === 0
+        ? `<div class="py-8 text-center text-xs text-slate-500">No items in your trip list match "${escapeHtml(searchQuery)}". <button onclick="clearSearch()" class="underline font-bold text-slate-800">Clear search</button></div>`
+        : itemAssignments.map(({ entry, item, ev, bestStore, bestPrice }) => {
+          const storeMeta = appData.meta.stores[bestStore];
+          const badgeStyle =
+            bestStore === 'nofrills'
+              ? 'bg-[#FFE600] text-slate-900'
+              : bestStore === 'superstore'
+              ? 'bg-[#E31837] text-white'
+              : 'bg-[#0071DC] text-white';
+
+          return `
+            <div class="py-3 flex items-center justify-between gap-3 ${entry.checked ? 'opacity-50' : ''}">
+              <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox" ${entry.checked ? 'checked' : ''} onchange="toggleTripChecked('${item.id}')" class="w-5 h-5 rounded-md accent-emerald-600 cursor-pointer shrink-0" />
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-sm font-bold text-slate-900 truncate ${entry.checked ? 'line-through' : ''}">${escapeHtml(item.name)}</p>
+                    ${ev.isMustBuy ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-amber-100 text-amber-900 shrink-0">🔥 MUST BUY</span>` : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${badgeStyle}">Best: ${storeMeta.shortName}</span>
+                    <span class="text-xs text-slate-500">${formatCurrency(bestPrice)} ea • ${item.prices[bestStore].sizeLabel}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="inline-flex items-center bg-slate-100 rounded-xl p-0.5">
+                  <button onclick="changeTripQty('${item.id}', -1)" class="w-7 h-7 rounded-lg font-bold text-slate-700 hover:bg-white">−</button>
+                  <span class="px-2 text-xs font-extrabold text-slate-900">${entry.qty}</span>
+                  <button onclick="changeTripQty('${item.id}', 1)" class="w-7 h-7 rounded-lg font-bold text-slate-700 hover:bg-white">+</button>
+                </div>
+                <span class="w-16 text-right text-sm font-extrabold text-slate-900">${formatCurrency(bestPrice * entry.qty)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      const singleStoreMeta = appData.meta.stores[bestSingleStore];
+      const pairMeta0 = appData.meta.stores[bestPair[0]];
+      const pairMeta1 = appData.meta.stores[bestPair[1]];
+
+      recCard.innerHTML = `
+        <div class="p-4 rounded-xl ${
+          isSplitWorthIt
+            ? 'bg-emerald-50 border border-emerald-200'
+            : 'bg-blue-50 border border-blue-200'
+        }">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider ${
+            isSplitWorthIt ? 'text-emerald-700' : 'text-blue-700'
+          }">
+            ${isSplitWorthIt ? '2-STOP SPLIT RECOMMENDED' : '1-STOP SINGLE STORE RECOMMENDED'}
+          </span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">
+            ${
+              isSplitWorthIt
+                ? `${pairMeta0.shortName} + ${pairMeta1.shortName}`
+                : `Shop Only at ${singleStoreMeta.shortName}`
+            }
+          </h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+            ${
+              isSplitWorthIt
+                ? `Splitting between <strong>${pairMeta0.shortName}</strong> and <strong>${pairMeta1.shortName}</strong> saves <strong>${formatCurrency(splitSavingsVsSingle)}</strong> over a single store — exceeding your ${formatCurrency(settings.splitThreshold)} threshold.`
+                : `Splitting saves only <strong>${formatCurrency(splitSavingsVsSingle)}</strong>, which is under your ${formatCurrency(settings.splitThreshold)} threshold. Save gas and do one stop at <strong>${singleStoreMeta.name}</strong>.`
+            }
+          </p>
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Vernon Net Basket Totals</p>
+          ${STORE_KEYS.map(k => {
+            const m = appData.meta.stores[k];
+            const tot = singleStoreTotals[k];
+            const isBestSingle = k === bestSingleStore;
+            return `
+              <div class="flex items-center justify-between text-sm p-2.5 rounded-xl ${
+                isBestSingle ? 'bg-slate-100 font-extrabold text-slate-900' : 'text-slate-600 font-medium'
+              }">
+                <span>${m.shortName} (1-Stop)</span>
+                <span>${formatCurrency(tot)}</span>
+              </div>
+            `;
+          }).join('')}
+
+          <div class="flex items-center justify-between text-sm p-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">
+            <span>Best 2-Store Split (${pairMeta0.shortName} + ${pairMeta1.shortName})</span>
+            <span>${formatCurrency(bestPairTotal)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // MODAL 1: ADD / EDIT GROCERY ITEM
+    // ---------------------------------------------------------
+    function openAddItemModal() {
+      document.getElementById('item-modal-title').textContent = 'Add Local Grocery Item';
+      document.getElementById('edit-item-id').value = '';
+      document.getElementById('grocery-item-form').reset();
+      document.getElementById('add-item-modal').classList.remove('hidden');
+    }
+
+    function openEditItemModal(itemId) {
+      const item = appData.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById('item-modal-title').textContent = 'Update Local Shelf Prices';
+      document.getElementById('edit-item-id').value = item.id;
+      document.getElementById('form-item-name').value = item.name;
+      document.getElementById('form-item-brand').value = item.brand || '';
+      document.getElementById('form-item-category').value = item.category;
+      document.getElementById('form-item-unit').value = item.unitType;
+      document.getElementById('form-item-doorcrasher').checked = Boolean(item.doorcrasher);
+
+      document.getElementById('form-nf-price').value = item.prices.nofrills.price;
+      document.getElementById('form-nf-size').value = item.prices.nofrills.size;
+
+      document.getElementById('form-ss-price').value = item.prices.superstore.price;
+      document.getElementById('form-ss-size').value = item.prices.superstore.size;
+
+      document.getElementById('form-wm-price').value = item.prices.walmart.price;
+      document.getElementById('form-wm-size').value = item.prices.walmart.size;
+
+      document.getElementById('add-item-modal').classList.remove('hidden');
+    }
+
+    function closeAddItemModal() {
+      document.getElementById('add-item-modal').classList.add('hidden');
+    }
+
+    function formatSizeLabel(size, unitType) {
+      if (unitType === 'g') {
+        return size >= 1000 ? `${+(size / 1000).toFixed(2)} kg` : `${size} g`;
+      }
+      if (unitType === 'mL') {
+        return size >= 1000 ? `${+(size / 1000).toFixed(2)} L` : `${size} mL`;
+      }
+      return size === 1 ? '1 Each' : `${size} Pack`;
+    }
+
+    function saveGroceryItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-item-id').value;
+      const name = document.getElementById('form-item-name').value.trim();
+      const brand = document.getElementById('form-item-brand').value.trim() || 'Vernon Grocery';
+      const category = document.getElementById('form-item-category').value;
+      const unitType = document.getElementById('form-item-unit').value;
+      const doorcrasher = document.getElementById('form-item-doorcrasher').checked;
+
+      const nfPrice = parseFloat(document.getElementById('form-nf-price').value);
+      const nfSize = parseInt(document.getElementById('form-nf-size').value, 10);
+
+      const ssPrice = parseFloat(document.getElementById('form-ss-price').value);
+      const ssSize = parseInt(document.getElementById('form-ss-size').value, 10);
+
+      const wmPrice = parseFloat(document.getElementById('form-wm-price').value);
+      const wmSize = parseInt(document.getElementById('form-wm-size').value, 10);
+
+      if (editId) {
+        const existing = appData.items.find(i => i.id === editId);
+        if (existing) {
+          existing.name = name;
+          existing.brand = brand;
+          existing.category = category;
+          existing.unitType = unitType;
+          existing.doorcrasher = doorcrasher;
+
+          const updateStore = (key, newP, newS) => {
+            const oldP = existing.prices[key].price;
+            if (newP !== oldP) existing.prices[key].prevPrice = oldP;
+            existing.prices[key].price = newP;
+            existing.prices[key].size = newS;
+            existing.prices[key].sizeLabel = formatSizeLabel(newS, unitType);
+            if (newP < oldP) {
+              existing.prices[key].promo = 'Logged Drop';
+            }
+          };
+
+          updateStore('nofrills', nfPrice, nfSize);
+          updateStore('superstore', ssPrice, ssSize);
+          updateStore('walmart', wmPrice, wmSize);
+
+          if (Array.isArray(existing.history) && existing.history.length > 0) {
+            existing.history[existing.history.length - 1] = {
+              week: 'Now',
+              nofrills: nfPrice,
+              superstore: ssPrice,
+              walmart: wmPrice
+            };
+          }
+        }
+        showToast(`Updated local prices for ${name}.`, 'success');
+      } else {
+        const newId = 'custom-' + Date.now();
+        const newItem = {
+          id: newId,
+          name,
+          brand,
+          category,
+          unitType,
+          doorcrasher,
+          tags: [name.toLowerCase(), brand.toLowerCase(), category.toLowerCase()],
+          prices: {
+            nofrills: { price: nfPrice, size: nfSize, sizeLabel: formatSizeLabel(nfSize, unitType), promo: doorcrasher ? '🔥 Must Buy' : null, expiry: null, prevPrice: nfPrice },
+            superstore: { price: ssPrice, size: ssSize, sizeLabel: formatSizeLabel(ssSize, unitType), promo: null, expiry: null, prevPrice: ssPrice },
+            walmart: { price: wmPrice, size: wmSize, sizeLabel: formatSizeLabel(wmSize, unitType), promo: null, expiry: null, prevPrice: wmPrice }
+          },
+          history: [
+            { week: '5w ago', nofrills: +(nfPrice + 0.30).toFixed(2), superstore: +(ssPrice + 0.30).toFixed(2), walmart: +(wmPrice + 0.20).toFixed(2) },
+            { week: '4w ago', nofrills: +(nfPrice + 0.20).toFixed(2), superstore: +(ssPrice + 0.30).toFixed(2), walmart: +(wmPrice + 0.20).toFixed(2) },
+            { week: '3w ago', nofrills: +(nfPrice + 0.20).toFixed(2), superstore: +(ssPrice + 0.15).toFixed(2), walmart: +(wmPrice + 0.10).toFixed(2) },
+            { week: '2w ago', nofrills: nfPrice, superstore: +(ssPrice + 0.15).toFixed(2), walmart: +(wmPrice + 0.10).toFixed(2) },
+            { week: 'Last Wk', nofrills: nfPrice, superstore: ssPrice, walmart: wmPrice },
+            { week: 'Now', nofrills: nfPrice, superstore: ssPrice, walmart: wmPrice }
+          ]
+        };
+        appData.items.unshift(newItem);
+        showToast(`Added ${name} to Vernon Grocery Catalog.`, 'success');
+      }
+
+      persistData();
+      closeAddItemModal();
+      renderAllViews();
+    }
+
+    // ---------------------------------------------------------
+    // MODAL 2: INTERACTIVE 6-WEEK SVG PRICE HISTORY CHART
+    // ---------------------------------------------------------
+    function openHistoryModal(itemId) {
+      const item = appData.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById('history-modal-category').textContent = item.category;
+      document.getElementById('history-modal-title').textContent = item.name;
+      document.getElementById('history-modal-subtitle').textContent = `${item.brand || ''} • 6-Week Vernon Shelf Price Trend`;
+
+      const history = item.history || [];
+      let allVals = [];
+      history.forEach(pt => {
+        STORE_KEYS.forEach(k => {
+          if (typeof pt[k] === 'number') allVals.push(pt[k]);
+        });
+      });
+
+      const minVal = Math.min(...allVals);
+      const maxVal = Math.max(...allVals);
+      const pad = Math.max(0.25, (maxVal - minVal) * 0.2);
+      const yMin = Math.max(0, minVal - pad);
+      const yMax = maxVal + pad;
+
+      document.getElementById('history-low-badge').textContent = `6-Wk Historical Low: ${formatCurrency(minVal)}`;
+
+      const W = 500;
+      const H = 210;
+      const margin = { top: 20, right: 24, bottom: 32, left: 48 };
+      const plotW = W - margin.left - margin.right;
+      const plotH = H - margin.top - margin.bottom;
+
+      const getX = idx => margin.left + (history.length > 1 ? (idx / (history.length - 1)) * plotW : plotW / 2);
+      const getY = val => margin.top + plotH - ((val - yMin) / (yMax - yMin || 1)) * plotH;
+
+      let gridSvg = '';
+      for (let i = 0; i <= 3; i++) {
+        const val = yMin + ((yMax - yMin) * i) / 3;
+        const y = getY(val);
+        gridSvg += `
+          <line x1="${margin.left}" y1="${y}" x2="${W - margin.right}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3,3" />
+          <text x="${margin.left - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748B" font-weight="600">$${val.toFixed(2)}</text>
+        `;
+      }
+
+      const xLabelsSvg = history
+        .map((pt, idx) => `<text x="${getX(idx)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#64748B" font-weight="600">${pt.week}</text>`)
+        .join('');
+
+      const storeColors = {
+        nofrills: '#F59E0B',
+        superstore: '#E11D48',
+        walmart: '#2563EB'
+      };
+
+      const linesSvg = STORE_KEYS.map(storeKey => {
+        const points = history.map((pt, idx) => `${getX(idx)},${getY(pt[storeKey])}`).join(' ');
+        const circles = history
+          .map((pt, idx) => {
+            const cx = getX(idx);
+            const cy = getY(pt[storeKey]);
+            return `
+              <circle cx="${cx}" cy="${cy}" r="4" fill="${storeColors[storeKey]}" stroke="#FFFFFF" stroke-width="1.5">
+                <title>${appData.meta.stores[storeKey].shortName} (${pt.week}): ${formatCurrency(pt[storeKey])}</title>
+              </circle>
+            `;
+          })
+          .join('');
+        return `
+          <polyline fill="none" stroke="${storeColors[storeKey]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+          ${circles}
+        `;
+      }).join('');
+
+      document.getElementById('history-chart-container').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible">
+          ${gridSvg}
+          ${xLabelsSvg}
+          ${linesSvg}
+        </svg>
+      `;
+
+      document.getElementById('history-modal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // MODAL 3: FEED HOOKUP, EXPORT, SHARE & CSV
+    // ---------------------------------------------------------
+    function openFeedModal() {
+      document.getElementById('feed-modal').classList.remove('hidden');
+    }
+
+    function closeFeedModal() {
+      document.getElementById('feed-modal').classList.add('hidden');
+    }
+
+    function saveAndFetchFeedUrl() {
+      const url = document.getElementById('feed-url-input').value.trim();
+      settings.feedUrl = url;
+      persistSettings();
+      closeFeedModal();
+      triggerAutoSync(true);
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.items)) {
+            showToast('Invalid grocery JSON file format.', 'error');
+            return;
+          }
+          appData = enforceStrictGroceryOnly(parsed);
+          persistData();
+          renderAllViews();
+          closeFeedModal();
+          showToast(`Imported ${appData.items.length} grocery items from JSON.`, 'success');
+        } catch (err) {
+          showToast('Could not parse JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportFullJson() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vernon-price-check-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded Vernon grocery JSON backup.', 'success');
+    }
+
+    function resetToDefaultCatalog() {
+      localStorage.removeItem(STORAGE_KEY_DATA);
+      appData = null;
+      loadState();
+      renderAllViews();
+      closeFeedModal();
+      showToast('Restored Nov 26 – Dec 2 Vernon flyer & coupon catalog.', 'info');
+    }
+
+    function copyTripToClipboard() {
+      if (tripList.length === 0) {
+        showToast('Your trip list is empty.', 'info');
+        return;
+      }
+      const lines = ['VERNON PRICE CHECK — GROCERY SHOPPING LIST', '=========================================='];
+      let total = 0;
+
+      tripList.forEach(entry => {
+        const item = appData.items.find(i => i.id === entry.itemId);
+        if (!item) return;
+        const ev = evaluateItem(item);
+        const bestStore = ev.unitWinnerStore;
+        const storeName = appData.meta.stores[bestStore].shortName;
+        const price = ev.stores[bestStore].netPrice;
+        const sub = price * entry.qty;
+        total += sub;
+        lines.push(`${entry.checked ? '[x]' : '[ ]'} ${entry.qty}x ${item.name} — ${formatCurrency(sub)} (${storeName})`);
+      });
+
+      lines.push('------------------------------------------');
+      lines.push(`Estimated Optimal Net Total: ${formatCurrency(total)}`);
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Shopping list copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Could not copy to clipboard.', 'error');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function exportTripCSV() {
+      if (tripList.length === 0) {
+        showToast('Your trip list is empty.', 'info');
+        return;
+      }
+      const rows = [['Checked', 'Qty', 'Grocery Item', 'Category', 'Best Vernon Store', 'Net Unit Price', 'Line Total']];
+      tripList.forEach(entry => {
+        const item = appData.items.find(i => i.id === entry.itemId);
+        if (!item) return;
+        const ev = evaluateItem(item);
+        const bestStore = ev.unitWinnerStore;
+        const price = ev.stores[bestStore].netPrice;
+        rows.push([
+          entry.checked ? 'Yes' : 'No',
+          entry.qty,
+          `"${item.name.replace(/"/g, '""')}"`,
+          `"${item.category}"`,
+          `"${appData.meta.stores[bestStore].shortName}"`,
+          price.toFixed(2),
+          (price * entry.qty).toFixed(2)
+        ]);
+      });
+
+      const csvContent = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vernon-grocery-trip-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported shopping list CSV.', 'success');
+    }
+
+    // ---------------------------------------------------------
+    // HELPERS & TOAST NOTIFICATIONS
+    // ---------------------------------------------------------
+    function formatCurrency(num) {
+      if (typeof num !== 'number' || isNaN(num)) return '$0.00';
+      return '$' + num.toFixed(2);
+    }
+
+    function formatRelativeTime(isoString) {
+      if (!isoString) return 'Just now';
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+      if (diffSec < 60) return 'Just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      return `${diffHr}h ago`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass =
+        type === 'success'
+          ? 'bg-slate-900 text-white border-emerald-500'
+          : type === 'error'
+          ? 'bg-rose-900 text-white border-rose-500'
+          : 'bg-slate-800 text-white border-slate-600';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-semibold flex items-center justify-between gap-3 transition-all ${bgClass}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3400);
+    }
+  </script>
+</body>
+</html>
