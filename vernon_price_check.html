@@ -173,7 +173,7 @@ button.plan.sel{border-color:var(--wm);box-shadow:0 0 0 2px var(--wm) inset;back
 @media(max-width:900px){#list.only .row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.sname{font-size:14px}.sbtnf{flex-direction:column;align-items:flex-start;gap:4px}}
 .barr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#xBtn{min-height:40px;font-size:14px}#xBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.xrow{display:grid;grid-template-columns:6px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;min-height:58px}
+.xrow{display:grid;grid-template-columns:6px minmax(0,1fr) auto 34px 44px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;min-height:58px}
 .xrow:active{background:var(--card)}.xbar{align-self:stretch;border-radius:3px;background:var(--line)}.xbar.nf{background:var(--nf)}.xbar.ss{background:var(--ss)}.xbar.wm{background:var(--wm)}
 .xmain{display:flex;flex-direction:column;min-width:0}.xmain b{font-size:16px;line-height:1.2;font-weight:800}.xmain small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xfly{color:light-dark(#137a3f,#6fe0a0);font-weight:700}.xp{font:900 19px Archivo,sans-serif;white-space:nowrap;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
@@ -221,6 +221,8 @@ body.shopping{overflow:hidden}
 .feedbox{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card);border-left:4px solid var(--ink);display:flex;flex-direction:column;gap:6px;font-size:15px}.feedbox .av{font-size:20px;margin-right:6px}.feedbox button{align-self:flex-start;min-height:36px}
 .addby{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .routepick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:13px;font-weight:700;color:var(--mute);border-bottom:1px solid var(--line)}.routepick button{min-height:36px;font-size:13px;padding:0 10px}.routepick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xfav{min-height:44px;min-width:34px;padding:0;font-size:20px;border:0;background:none;color:var(--mute)}.xfav.on{color:#e0a100}
+.what .acts button.favon{background:#fff4d1;color:#7a5600;border-color:#e0a100}.xbought{font-weight:700;color:var(--ink)}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -279,7 +281,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
    <div id="onlyBar"></div>
    <div class="summary" id="summary"></div>
    <div class="bar"><h2 id="count"></h2>
-    <span class="barr"><button type="button" id="xBtn" aria-pressed="false">⚡ Express</button><select id="sort" aria-label="Sort"><option value="sale" selected>Sort: biggest sales</option><option value="cat">Sort: aisle</option><option value="save">Sort: biggest difference</option><option value="name">Sort: A–Z</option></select></span></div>
+    <span class="barr"><button type="button" id="xBtn" aria-pressed="false">⚡ Express</button><select id="sort" aria-label="Sort"><option value="mine" selected>Sort: favourites & most bought</option><option value="sale">Sort: biggest sales</option><option value="cat">Sort: aisle</option><option value="save">Sort: biggest difference</option><option value="name">Sort: A–Z</option></select></span></div>
    <div id="list"></div>
   </section>
   <section id="dealsView" hidden><div id="deals"></div></section>
@@ -461,7 +463,8 @@ function toggleAlt(id, k, i){
   saveVar(); saveList(); $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length;
 }
 function matches(it){
-  if(cat && cat !== '__track' && it.cat !== cat) return false;
+  if(cat === '__fav' && !isFav(it.id)) return false;
+  if(cat && cat !== '__track' && cat !== '__fav' && it.cat !== cat) return false;
   if(!q) return true;
   const hay = ' ' + [it.t, it.kw || '', ...KEYS.flatMap(k => [stdOf(it,k)?.b, stdOf(it,k)?.n, ...((side(it,k)?.alts || []).map(a => (a.b || '') + ' ' + a.n))])].join(' ').toLowerCase();
   return qWords().every(w => wordStart(hay, w));
@@ -480,13 +483,14 @@ function renderCompare(){
   const sort = $('sort').value;
   const dsc = x => Math.max(saleScore(x.it), flyDeal(x.it)?.save || 0) + (flyDeal(x.it) && ESS.has(x.it.id) ? 0.5 : 0);
   const own = x => { const s2 = stdOf(x.it, storeOnly); return s2 ? Math.max(saleOf(s2), ((FLY[x.it.id] || []).find(f => f.k === storeOnly) ? 0.01 : 0)) : 0; };
-  if(storeOnly && sort === 'sale') items.sort((a,b) => (own(b) - own(a)) || a.it.cat.localeCompare(b.it.cat));
+  if(sort === 'mine') items.sort((a,b) => (favScore(b.it) - favScore(a.it)) || (dsc(b) - dsc(a)) || a.it.t.localeCompare(b.it.t));
+  else if(storeOnly && sort === 'sale') items.sort((a,b) => (own(b) - own(a)) || a.it.cat.localeCompare(b.it.cat));
   else if(sort === 'sale') items.sort((a,b) => (dsc(b) - dsc(a)) || ((b.cmp.pct || 0) - (a.cmp.pct || 0)));
   else if(sort === 'save') items.sort((a,b) => (b.cmp.pct || 0) - (a.cmp.pct || 0));
   else if(sort === 'name') items.sort((a,b) => a.it.t.localeCompare(b.it.t));
   if(q){ const tier = new Map(items.map(x => [x.it.id, qTier(x.it)])); items.sort((a,b) => tier.get(a.it.id) - tier.get(b.it.id)); }
   renderAlerts();
-  $('count').innerHTML = showHidden ? `${items.length} never-buy product${items.length === 1 ? '' : 's'} <button type="button" class="linkb" id="hidBtn">Back to all</button>` : (hiddenN ? '' : '') + esc((q || cat) ? `${items.length} product${items.length === 1 ? '' : 's'}${q ? ' for “' + q + '”' : ''}${cat ? (cat === '__track' ? ' you track' : ' in ' + cat) : ''}` : `All ${items.length} products`) + (hiddenN ? ` <button type="button" class="linkb" id="hidBtn">${hiddenN} hidden</button>` : '');
+  $('count').innerHTML = showHidden ? `${items.length} never-buy product${items.length === 1 ? '' : 's'} <button type="button" class="linkb" id="hidBtn">Back to all</button>` : (hiddenN ? '' : '') + esc((q || cat) ? `${items.length} product${items.length === 1 ? '' : 's'}${q ? ' for “' + q + '”' : ''}${cat ? (cat === '__track' ? ' you track' : cat === '__fav' ? ' in favourites' : ' in ' + cat) : ''}` : `All ${items.length} products`) + (hiddenN ? ` <button type="button" class="linkb" id="hidBtn">${hiddenN} hidden</button>` : '');
   const wins = {nf:0, ss:0, wm:0}; for(const {cmp} of items) if(cmp.win) wins[cmp.win]++;
   const onSale = items.filter(x => saleScore(x.it) >= 0.05).length, glow = items.filter(x => flyDeal(x.it)).length;
   $('summary').innerHTML = items.length ? `<div class="sum"><b style="color:#d62b1f">${onSale}</b><span>on sale now</span></div><div class="sum"><b>${glow}</b><span>flyer deals that beat the other stores</span></div>` + KEYS.map(k => `<div class="sum"><b class="w-${k}">${wins[k]}</b><span>cheapest at ${NAMES[k]}</span></div>`).join('') : '';
@@ -495,7 +499,7 @@ function renderCompare(){
     const dl = flyDeal(it), ess = ESS.has(it.id);
     if(express && !expanded.has(it.id)) return xRow(it, cmp, dl);
     return `<div class="row"><div class="what"><h3>${esc(it.t)}${ess ? ' <span class="essb">Essential</span>' : ''}</h3><div class="cat">${esc(it.cat)}</div>${dl ? dealBanner(it, dl, false) : ''}
-     <div class="acts"><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓ On list' : '+ Add to trip'}</button><button type="button" data-track="${esc(it.id)}" class="${TRACK[it.id] ? 'on' : ''}">${TRACK[it.id] ? '🔔 Tracking' : '🔔 Track price'}</button><button type="button" data-never="${esc(it.id)}">${NEVER.has(it.id) ? '↩ Show again' : '🚫 Never buy'}</button>${express ? `<button type="button" data-collapse="${esc(it.id)}">▲ Less</button>` : ''}</div>
+     <div class="acts"><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓ On list' : '+ Add to trip'}</button><button type="button" data-fav="${esc(it.id)}" class="${isFav(it.id) ? 'on favon' : ''}">${isFav(it.id) ? '★ Favourite' : '☆ Favourite'}</button><button type="button" data-track="${esc(it.id)}" class="${TRACK[it.id] ? 'on' : ''}">${TRACK[it.id] ? '🔔 Tracking' : '🔔 Track price'}</button><button type="button" data-never="${esc(it.id)}">${NEVER.has(it.id) ? '↩ Show again' : '🚫 Never buy'}</button>${express ? `<button type="button" data-collapse="${esc(it.id)}">▲ Less</button>` : ''}</div>
      ${tr.map(t => `<div class="trend${t.up ? ' up' : ''}">${esc(t.t)}</div>`).join('')}${verdict(it,cmp)}${otherFly(it)}</div>
      ${KEYS.map(k => tag(it,k,cmp)).join('')}${altsHtml(it)}</div>`;
   }).join('') || `<div class="empty">“${esc(q)}” isn't one of the products this app tracks yet.</div>`;
@@ -503,7 +507,7 @@ function renderCompare(){
 }
 function renderChips(){
   const cats = [...new Set(D.items.map(i => i.cat))];
-  $('chips').innerHTML = ['All', ...cats].map(c => `<button type="button" data-cat="${esc(c === 'All' ? '' : c)}" aria-pressed="${(c === 'All' ? '' : c) === cat}">${esc(c)}</button>`).join('').replace('</button>', `</button><button type="button" data-cat="__track" aria-pressed="${cat === '__track'}">🔔 Tracked (${Object.keys(TRACK).length})</button>`);
+  $('chips').innerHTML = ['All', ...cats].map(c => `<button type="button" data-cat="${esc(c === 'All' ? '' : c)}" aria-pressed="${(c === 'All' ? '' : c) === cat}">${esc(c)}</button>`).join('').replace('</button>', `</button><button type="button" data-cat="__fav" aria-pressed="${cat === '__fav'}">★ Favourites (${Object.keys(FAV).filter(isFav).length})</button><button type="button" data-cat="__track" aria-pressed="${cat === '__track'}">🔔 Tracked (${Object.keys(TRACK).length})</button>`);
 }
 
 function otherFly(it){
@@ -874,6 +878,7 @@ $('alerts').addEventListener('click', e => {
 $('onlyBar').addEventListener('click', e => { if(e.target.closest('[data-only]')){ storeOnly = ''; renderStores(); renderCompare(); } });
 $('list').addEventListener('click', e => { const qb = e.target.closest('[data-qfly]'); if(qb){ e.stopPropagation(); addQueryFly(qb.dataset.qfly, +qb.dataset.qi); } }, true);
 $('list').addEventListener('click', e => {
+  const fv = e.target.closest('[data-fav]'); if(fv){ toggleFav(fv.dataset.fav); renderChips(); renderCompare(); return; }
   const tk = e.target.closest('[data-track]'); if(tk){ toggleTrack(tk.dataset.track); renderChips(); renderCompare(); return; }
   const nv = e.target.closest('[data-never]'); if(nv){ toggleNever(nv.dataset.never); expanded.delete(nv.dataset.never); renderCompare(); $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length; return; }
   const cl = e.target.closest('[data-collapse]'); if(cl){ expanded.delete(cl.dataset.collapse); renderCompare(); return; }
@@ -1595,6 +1600,17 @@ function renderAlerts(){
   if(!a.length){ el.innerHTML = ''; return; }
   el.innerHTML = `<details class="alerts" ${a.length <= 3 ? 'open' : ''}><summary>🔔 <b>${a.length} tracked item${a.length > 1 ? 's' : ''}</b> on sale or cheaper</summary><ul>${a.map(x => `<li><span><b>${esc(x.it.t)}</b><small>${money(x.l.p)} at ${esc(FNAMES[x.l.k] || NAMES[x.l.k])}${x.l.fly ? ' (flyer)' : ''}${x.drop ? ` · down from ${money(x.t.p)} when you started tracking` : ''}${x.sale >= 0.05 ? ` · ${Math.round(x.sale * 100)}% off` : ''}</small></span><button type="button" data-add="${esc(x.it.id)}" class="${list[x.it.id] ? 'on' : ''}">${list[x.it.id] ? '✓' : '+ Trip'}</button><button type="button" data-seen="${esc(x.it.id)}" title="Reset: alert again only if it gets cheaper than this">Got it</button></li>`).join('')}</ul></details>`;
 }
+
+/* ---------- favourites + most bought ---------- */
+let FAV = (() => { try { return JSON.parse(localStorage.getItem('vpc-fav') || '{}') || {}; } catch(e){ return {}; } })(); // id -> {on, at}
+const isFav = id => !!(FAV[id] && FAV[id].on);
+function toggleFav(id){ FAV[id] = {on: !isFav(id), at: Date.now()}; try { localStorage.setItem('vpc-fav', JSON.stringify(FAV)); } catch(e){} if(typeof syncMeta === 'function') syncMeta(); }
+function boughtCount(id){
+  let n = 0;
+  for(const [k, ds] of Object.entries(typeof BUYS !== 'undefined' ? BUYS : {})){ if(k === id || VAR[k]?.id === id) n += ds.length; }
+  return n;
+}
+const favScore = it => (isFav(it.id) ? 1000 : 0) + boughtCount(it.id) * 10 + Math.min(9, (typeof ADDS !== 'undefined' ? ADDS[it.id] : 0) || 0);
 /* ---------- express mode: one tidy line per product, tap to expand ---------- */
 let express = (() => { try { const v = localStorage.getItem('vpc-express'); return v === null ? matchMedia('(max-width:700px)').matches : v === '1'; } catch(e){ return false; } })();
 const expanded = new Set();
@@ -1606,8 +1622,9 @@ function xRow(it, cmp, dl){
   const sub = best ? `${esc(NAMES[best.k])} · ${esc(sizeLabel(it.dim, best.s))}${cmp.win && !storeOnly && cmp.pct >= 1 ? ` · ${Math.round(cmp.pct)}% less` : ''}` : (it.nf === undefined && it.ss === undefined ? 'Prices at next refresh' : 'Not in stock');
   return `<div class="xrow" data-x="${esc(it.id)}" role="button" tabindex="0" aria-label="${esc(it.t)}, tap for details">
    <span class="xbar ${best ? best.k : ''}"></span>
-   <span class="xmain"><b>${TRACK[it.id] ? '🔔 ' : ''}${esc(it.t)}</b><small>${sub}${fl ? ` · <span class="xfly">flyer ${money(fl.p)} at ${esc(FNAMES[fl.k])}</span>` : ''}</small></span>
+   <span class="xmain"><b>${TRACK[it.id] ? '🔔 ' : ''}${esc(it.t)}</b><small>${boughtCount(it.id) ? `<span class="xbought">bought ${boughtCount(it.id)}×</span> · ` : ''}${sub}${fl ? ` · <span class="xfly">flyer ${money(fl.p)} at ${esc(FNAMES[fl.k])}</span>` : ''}</small></span>
    <span class="xp">${best ? money(best.s.p) : '—'}${sale}</span>
+   <button type="button" class="xfav${isFav(it.id) ? ' on' : ''}" data-fav="${esc(it.id)}" aria-label="${isFav(it.id) ? 'Remove from favourites' : 'Add to favourites'}">${isFav(it.id) ? '★' : '☆'}</button>
    <button type="button" class="xadd${list[it.id] ? ' on' : ''}" data-add="${esc(it.id)}" aria-label="${list[it.id] ? 'On trip list' : 'Add to trip'}">${list[it.id] ? '✓' : '+'}</button></div>`;
 }
 function setExpress(v){ express = v; try { localStorage.setItem('vpc-express', v ? '1' : '0'); } catch(e){} expanded.clear(); $('xBtn').setAttribute('aria-pressed', v); $('xBtn').textContent = v ? '⚡ Express: on' : '⚡ Express: off'; renderCompare(); }
@@ -1786,7 +1803,7 @@ function noteListChange(prev){
 function syncMeta(){ if(SYNC.id){ syncDirty = true; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 500); } }
 function payload(){
   const vars = {}; for(const id of Object.keys(META)) if(VAR[id]) vars[id] = VAR[id];
-  return {v:1, meta:META, vars, feed:FEED.slice(-60), av:AV, routes:ROUTE, spots:SPOT, at:Date.now()};
+  return {v:1, meta:META, vars, feed:FEED.slice(-60), av:AV, routes:ROUTE, spots:SPOT, fav:FAV, at:Date.now()};
 }
 function mergeRemote(r){
   if(!r || typeof r !== 'object') return false;
@@ -1797,6 +1814,7 @@ function mergeRemote(r){
   FEED.sort((a,b) => a.at - b.at);
   for(const [w, a] of Object.entries(r.av || {})) if(w !== WHO && AV[w] !== a){ AV[w] = a; changed = true; }
   for(const [w, rs] of Object.entries(r.routes || {})){ if(w === meW()) continue; for(const [k, rt] of Object.entries(rs || {})){ const mine = (ROUTE[w] || {})[k]; if(rt && (!mine || (rt.at || 0) > (mine.at || 0))){ (ROUTE[w] = ROUTE[w] || {})[k] = rt; saveJ(RKEY, ROUTE); } } }
+  for(const [id, f] of Object.entries(r.fav || {})) if(!FAV[id] || f.at > FAV[id].at){ FAV[id] = f; changed = true; try { localStorage.setItem('vpc-fav', JSON.stringify(FAV)); } catch(e){} }
   for(const [k, sp] of Object.entries(r.spots || {})) for(const [id, v] of Object.entries(sp || {})) if(!(SPOT[k] || {})[id]){ (SPOT[k] = SPOT[k] || {})[id] = v; saveJ(SPOTKEY, SPOT); }
   if(changed){
     const nl = {}; for(const [id, m] of Object.entries(META)) if(!m.del && m.n > 0 && getItem(id)) nl[id] = m.n;
