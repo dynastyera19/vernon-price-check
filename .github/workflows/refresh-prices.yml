@@ -154,10 +154,18 @@ jobs:
           const sleep = ms => new Promise(r => setTimeout(r, ms));
 
           async function collect(s) {
-            const page = await fetch(`https://${s.host}/en/search?search-bar=butter&storeId=${s.storeId}`, { headers: { ...H, accept: 'text/html' } });
-            const html = await page.text();
-            const buildId = (html.match(/"buildId":"([^"]+)"/) || [])[1];
-            if (!buildId) throw new Error(`${s.name}: no site code (HTTP ${page.status})`);
+            // the store sites sometimes turn away a request; try the page a few times, a little slower each time
+            let page = null, html = '', buildId = null;
+            for (let attempt = 1; attempt <= 5 && !buildId; attempt++) {
+              try {
+                page = await fetch(`https://${s.host}/en/search?search-bar=${attempt % 2 ? 'butter' : 'milk'}&storeId=${s.storeId}`, { headers: { ...H, accept: 'text/html' } });
+                html = await page.text();
+                buildId = (html.match(/"buildId":"([^"]+)"/) || [])[1];
+                console.log(`${s.name}: page try ${attempt}: HTTP ${page.status}, ${html.length} bytes, ${buildId ? 'site code found' : 'no site code'}`);
+              } catch (e) { console.log(`${s.name}: page try ${attempt}: ${e.message}`); }
+              if (!buildId) await sleep(15000 * attempt);
+            }
+            if (!buildId) throw new Error(`${s.name}: no site code after 5 tries (last HTTP ${page ? page.status : 'none'})`);
             const cookie = (page.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
             const raw = {};
             let fails = 0;
@@ -223,4 +231,5 @@ jobs:
           git config user.email "price-bot@users.noreply.github.com"
           git add vernon_price_check.html
           git commit -m "Refresh prices $(TZ=America/Vancouver date '+%a %b %d %H:%M')"
+          git pull --rebase --autostash || { echo "Someone changed the app while prices were updating; try the refresh again."; exit 1; }
           git push
