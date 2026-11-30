@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chips button{min-height:36px;padding:0 13px;border-radius:999px;font-size:14px;white-space:nowrap;flex:none}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .note{color:var(--mute);font-size:13px;margin:10px 0 0}
-.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .sum{background:var(--card);border-radius:12px;padding:12px 14px}
 .sum b{display:block;font-size:clamp(19px,4.4vw,28px);font-weight:900;line-height:1.1;white-space:nowrap}
 .sum span{color:var(--mute);font-size:13px}
@@ -152,6 +152,13 @@ button.plan.sel{border-color:var(--wm);box-shadow:0 0 0 2px var(--wm) inset;back
 .ctrow.skip{opacity:.5}.srct{font-size:11px;font-weight:700;color:var(--mute);margin-left:4px}.srct.rc{color:var(--good)}
 .ctadd{margin-top:12px}.ctadd input{font:16px Archivo,sans-serif;width:100%}
 .sugg{display:flex;flex-direction:column;gap:6px;margin-top:6px}.sugg button{min-height:40px;text-align:left;font-size:14px;font-weight:600}
+.row.glow{border:2px solid #1fa35a;border-radius:14px;padding:14px 12px;margin:6px 0;background:light-dark(#effbf3,#0e2618);box-shadow:0 0 16px #1fa35a55}
+.row.glow.ess{box-shadow:0 0 22px #1fa35a99;border-width:3px}
+@media(prefers-reduced-motion:no-preference){.row.glow{animation:glowp 2.6s ease-in-out infinite}@keyframes glowp{50%{box-shadow:0 0 26px #1fa35a88}}}
+.flydeal{display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:#1fa35a;color:#fff;font-size:13px;line-height:1.35;text-decoration:none}.flydeal b{font-weight:800}.flydeal i{opacity:.85}
+.essb{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:#1fa35a;color:#fff;vertical-align:middle;margin-right:4px}.flydeal .essb{background:#fff;color:#1a7a44}
+.dl li.glow,.lists li.glow{background:light-dark(#effbf3,#0e2618);box-shadow:inset 4px 0 0 #1fa35a;padding-left:8px;border-radius:6px}.dl li.glow.ess{box-shadow:inset 6px 0 0 #1fa35a,0 0 12px #1fa35a55}
+.gtxt{color:light-dark(#137a3f,#6fe0a0) !important;font-weight:800}.glowsum b{color:#1fa35a}.dl a.p{color:inherit;text-decoration:none}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -331,7 +338,7 @@ function tag(it, k, cmp){
   const sd = side(it,k);
   const editBtn = k === 'wm' ? `<button type="button" class="edit" data-edit="${esc(it.id)}">${sd?.std ? 'Update' : 'Add Walmart price'}</button>` : '';
   const fl = (FLY[it.id] || []).find(x => x.k === k);
-  const flyTxt = fl ? `<a class="fly" href="${esc(searchUrl(k, fl.n))}" target="_blank" rel="noopener">Flyer: <b>${money(fl.p)}</b>${fl.post ? ' ' + esc(fl.post) : ''} · ${esc(fl.n)} <span>until ${esc(day(fl.to.slice(0,10)))}</span></a>` : '';
+  const flyTxt = fl ? `<a class="fly" href="${esc(flyHref(k, fl))}" target="_blank" rel="noopener">Flyer: ${flyLine(it, fl)} <span>until ${esc(day(fl.to.slice(0,10)))}</span></a>` : '';
   if(!sd || !sd.std) return `<div class="tag none ${k}"><span>${k === 'wm' ? 'No Walmart shelf price yet' : it[k] === undefined ? 'Price check at next refresh' : 'Not in stock at ' + NAMES[k]}</span>${flyTxt}${editBtn}</div>`;
   const s = sd.std, win = cmp && cmp.win === k;
   const badges = [win ? '<span class="badge b-low">Lowest</span>' : '', s.deal ? `<span class="badge b-sale">${esc(s.deal)}</span>` : '', s.pc ? `<span class="badge b-pc">${esc(s.pc)}</span>` : '', s.low ? '<span class="badge b-stock">Low stock</span>' : ''].join('');
@@ -371,18 +378,21 @@ function matches(it){
 }
 function renderCompare(){
   if(!D) return;
+  const ESS = ESSENTIAL_IDS();
   let items = D.items.filter(matches).map(it => ({it, cmp:compare(it)}));
   const sort = $('sort').value;
-  if(sort === 'sale') items.sort((a,b) => (saleScore(b.it) - saleScore(a.it)) || ((b.cmp.pct || 0) - (a.cmp.pct || 0)));
+  const dsc = x => Math.max(saleScore(x.it), flyDeal(x.it)?.save || 0) + (flyDeal(x.it) && ESS.has(x.it.id) ? 0.5 : 0);
+  if(sort === 'sale') items.sort((a,b) => (dsc(b) - dsc(a)) || ((b.cmp.pct || 0) - (a.cmp.pct || 0)));
   else if(sort === 'save') items.sort((a,b) => (b.cmp.pct || 0) - (a.cmp.pct || 0));
   else if(sort === 'name') items.sort((a,b) => a.it.t.localeCompare(b.it.t));
   $('count').textContent = (q || cat) ? `${items.length} product${items.length === 1 ? '' : 's'}${q ? ' for “' + q + '”' : ''}${cat ? ' in ' + cat : ''}` : `All ${items.length} products`;
   const wins = {nf:0, ss:0, wm:0}; for(const {cmp} of items) if(cmp.win) wins[cmp.win]++;
-  const onSale = items.filter(x => saleScore(x.it) >= 0.05).length;
-  $('summary').innerHTML = items.length ? `<div class="sum"><b style="color:#d62b1f">${onSale}</b><span>on sale now</span></div>` + KEYS.map(k => `<div class="sum"><b class="w-${k}">${wins[k]}</b><span>cheapest at ${NAMES[k]}</span></div>`).join('') : '';
+  const onSale = items.filter(x => saleScore(x.it) >= 0.05).length, glow = items.filter(x => flyDeal(x.it)).length;
+  $('summary').innerHTML = items.length ? `<div class="sum"><b style="color:#d62b1f">${onSale}</b><span>on sale now</span></div><div class="sum glowsum"><b>${glow}</b><span>flyer deals that beat the other stores</span></div>` + KEYS.map(k => `<div class="sum"><b class="w-${k}">${wins[k]}</b><span>cheapest at ${NAMES[k]}</span></div>`).join('') : '';
   $('list').innerHTML = items.map(({it, cmp}) => {
     const tr = trend(it);
-    return `<div class="row"><div class="what"><h3>${esc(it.t)}</h3><div class="cat">${esc(it.cat)}</div>
+    const dl = flyDeal(it), ess = ESS.has(it.id);
+    return `<div class="row${dl ? ' glow' + (ess ? ' ess' : '') : ''}"><div class="what"><h3>${esc(it.t)}${ess ? ' <span class="essb">Essential</span>' : ''}</h3><div class="cat">${esc(it.cat)}</div>${dl ? dealBanner(it, dl, false) : ''}
      <div class="acts"><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓ On list' : '+ Add to trip'}</button></div>
      ${tr.map(t => `<div class="trend${t.up ? ' up' : ''}">${esc(t.t)}</div>`).join('')}${verdict(it,cmp)}${otherFly(it)}</div>
      ${KEYS.map(k => tag(it,k,cmp)).join('')}${altsHtml(it)}</div>`;
@@ -403,9 +413,14 @@ function renderDeals(){
   for(const it of D.items) for(const x of (FLY[it.id] || [])) rows.push({it, x});
   if(!flyMeta){ $('deals').innerHTML = '<div class="empty">Loading this week\'s flyers…</div>'; return; }
   if(flyMeta.error){ $('deals').innerHTML = '<div class="empty">Couldn\'t load flyers right now. Try again later.</div>'; return; }
+  const ESS = ESSENTIAL_IDS();
+  const beat = D.items.map(it => ({it, dl:flyDeal(it)})).filter(x => x.dl).sort((a,b) => (ESS.has(b.it.id) - ESS.has(a.it.id)) || (b.dl.save - a.dl.save));
   const by = {}; for(const r of rows) (by[r.x.k] = by[r.x.k] || []).push(r);
   const order = ['nf','ss','wm','sw','so'].filter(k => by[k]);
-  $('deals').innerHTML = `<p class="note" style="margin-top:0">This week's flyer prices in Vernon for products on this page, from reebee/Flipp. Flyer items can be a different size or brand than the shelf prices on the Compare tab.</p>` + (order.map(k => `<h2 style="font-size:19px;margin:18px 0 6px">${FNAMES[k]} <span style="color:var(--mute);font-weight:600;font-size:14px">${by[k].length} deals</span></h2><ul class="dl">${by[k].sort((a,b) => a.it.cat.localeCompare(b.it.cat)).map(({it, x}) => `<li>${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : '<span></span>'}<span><b>${esc(it.t)}</b><small>${esc(x.n)}${x.b ? ' · ' + esc(x.b) : ''} · until ${esc(day(x.to.slice(0,10)))}</small></span><span class="p">${x.pre ? esc(x.pre) + ' ' : ''}${money(x.p)}${x.post ? ' <small>' + esc(x.post) + '</small>' : ''}</span><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓' : '+'}</button></li>`).join('')}</ul>`).join('') || '<div class="empty">No flyer deals matched this week.</div>');
+  const li = (it, x, glow) => `<li class="${glow ? 'glow' + (ESS.has(it.id) ? ' ess' : '') : ''}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : '<span></span>'}<span><b>${esc(it.t)}</b>${ESS.has(it.id) ? ' <span class="essb">Essential</span>' : ''}<small>${flyLine(it, x)} · until ${esc(day(x.to.slice(0,10)))}${glow ? ` · <b class="gtxt">${Math.round(glow.save * 100)}% less than ${esc(NAMES[glow.vs])}</b>` : ''}</small></span><a class="p" href="${esc(flyHref(x.k, x))}" target="_blank" rel="noopener">${money(x.p)}${x.post ? ' <small>' + esc(x.post) + '</small>' : ''}</a><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓' : '+'}</button></li>`;
+  $('deals').innerHTML = `<p class="note" style="margin-top:0">This week's flyer prices in Vernon for products on this page, from reebee/Flipp. Green means the flyer price beats the shelf price at the other stores. Flyer items can be a different size or brand, so check the size.</p>`
+   + (beat.length ? `<h2 style="font-size:19px;margin:18px 0 6px">Beats the other stores <span style="color:var(--mute);font-weight:600;font-size:14px">${beat.length} deals, essentials first</span></h2><ul class="dl">${beat.map(({it, dl}) => li(it, dl.f, dl)).join('')}</ul>` : '')
+   + (order.map(k => `<h2 style="font-size:19px;margin:18px 0 6px">${FNAMES[k]} <span style="color:var(--mute);font-weight:600;font-size:14px">${by[k].length} deals</span></h2><ul class="dl">${by[k].sort((a,b) => a.it.cat.localeCompare(b.it.cat)).map(({it, x}) => { const dl = flyDeal(it); return li(it, x, dl && dl.f === x ? dl : null); }).join('')}</ul>`).join('') || '<div class="empty">No flyer deals matched this week.</div>');
 }
 
 /* ---------- search beyond the tracked list: store search links + live flyer matches ---------- */
@@ -460,7 +475,7 @@ function renderTrip(){
   const singles = plans.filter(p => p.S.length === 1).sort((x,y) => rank(x) - rank(y));
   const shown = [rec, ...[...singles, bestOf(2), bestOf(3)].filter(p => p !== rec && (p.S.length === 1 || uses(p)))];
   const cur = shown.find(p => p.S.join('+') === tripPick) || rec;
-  const li = l => { const s = stdOf(l.it, l.k); return `<li>${imgUrl(l.k, s) ? `<img src="${esc(imgUrl(l.k, s))}" alt="" loading="lazy">` : '<span></span>'}<span>${esc(l.it.t)}<small>${esc(s.b || '')} ${esc(s.n)} · ${esc(sizeLabel(l.it.dim,s))}</small>
+  const li = l => { const s = stdOf(l.it, l.k); const dl = flyDeal(l.it); const g = dl && dl.f.k !== l.k ? dl : null; return `<li${g ? ' class="glow"' : ''}>${imgUrl(l.k, s) ? `<img src="${esc(imgUrl(l.k, s))}" alt="" loading="lazy">` : '<span></span>'}<span>${esc(l.it.t)}<small>${esc(s.b || '')} ${esc(s.n)} · ${esc(sizeLabel(l.it.dim,s))}</small>${g ? `<small class="gtxt">Flyer at ${esc(FNAMES[g.f.k])}: ${money(g.f.p)}${flySize(l.it, g.f) ? ' ' + esc(flySize(l.it, g.f)) : ''}, ${Math.round(g.save * 100)}% less</small>` : ''}
     <span class="qty"><button type="button" data-q="${esc(l.it.id)}" data-d="-1" aria-label="Less">−</button>${l.n}<button type="button" data-q="${esc(l.it.id)}" data-d="1" aria-label="More">+</button></span></span><span class="p">${money(l.cost)}</span></li>`; };
   tripRec = cur;
   $('trip').innerHTML = `${vsLastHtml(lines)}<div class="plans">${shown.map(p => card(p, p === rec)).join('')}</div>
@@ -1274,29 +1289,110 @@ const FLYER_STORES = {'Walmart':'wm', 'No Frills':'nf', 'Real Canadian Superstor
 const FNAMES = {...NAMES, sw:'Safeway', so:'Save-On-Foods'};
 let FLY = {}, flyMeta = null;
 const POSTAL = 'V1T9Z0';
+/* flyer names are short and span the whole store, so match words, not fragments ("egg" must not hit "Eggo") */
+const FLYREQ = {'chocolate-chips':['chocolate chip|chipits|baking chip|semi-sweet|semisweet'], 'whipping':['whipping|35%'], 'cream-10':['10%|half and half|half & half'], 'tea':['tea bag|orange pekoe|green tea|black tea|tea, '], 'salt':['table salt|iodized|sea salt'], 'garlic':['garlic bulb|fresh garlic|garlic, '], 'oats':['oats|oatmeal'], 'ice-cream':['ice cream'], 'tuna':['tuna'], 'lemons':['lemon'], 'celery':['celery']};
+const reEscF = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const wordHit = (t, term) => { term = term.toLowerCase().trim(); if(!term) return false; if(/[^a-z' ]/.test(term)) return t.includes(term); return new RegExp('(^|[^a-z])' + reEscF(term) + (term.length <= 4 ? "(s|es)?([^a-z]|$)" : '')).test(t); };
 function flyerRelevant(name, it){
-  const t = name.toLowerCase();
-  for(const g of it.req || []) if(!g.toLowerCase().split('|').some(a => t.includes(a))) return false;
-  for(const e of it.ex || []) if(t.includes(e.toLowerCase())) return false;
+  const t = ' ' + name.toLowerCase().replace(/[®™†]/g,'') + ' ';
+  for(const g of FLYREQ[it.id] || it.req || []) if(!g.split('|').some(a => wordHit(t, a))) return false;
+  for(const e of it.ex || []) if(wordHit(t, e) || (/[^a-z' ]/.test(e) && t.includes(e.toLowerCase()))) return false;
   return true;
 }
+function parseSize(t, post){
+  t = String(t || '').toLowerCase().replace(/,/g, '.');
+  const pp = String(post || '').toLowerCase();
+  if(/\/\s*lb|per lb|\blb\b/.test(pp)) return {q:453.6, dim:'g', per:1};
+  if(/\/\s*kg|per kg/.test(pp)) return {q:1000, dim:'g', per:1};
+  const cv = (n, u) => u === 'kg' ? {q:n*1000, dim:'g'} : u === 'g' ? {q:n, dim:'g'} : u === 'l' ? {q:n*1000, dim:'ml'} : u === 'ml' ? {q:n, dim:'ml'} : u === 'lb' ? {q:n*453.6, dim:'g'} : null;
+  let m = t.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|l|lb)\b/); if(m) return cv(+m[1] * +m[2], m[3]);
+  m = t.match(/(\d+(?:\.\d+)?)(?:\s*[-\/]\s*\d+(?:\.\d+)?)?\s*(kg|g|ml|l|lb)\b/); if(m) return cv(+m[1], m[2]);
+  m = t.match(/\b(\d+)\s*(?:-|\s)?(?:pk|pack|ct|count|rolls|eggs|bags|pods)\b/); if(m) return {q:+m[1], dim:'ea'};
+  return null;
+}
+const GENERIC_W = new Set(['cereal','chip','cracker','cookie','pasta','yogurt','juice','pop','soda','coffee','k-cup','tea','ice','cream','cheese','bread','waffle','pizza','perogy','nugget','soup','sauce','dressing','frozen','vegetable','fry','fries','detergent','diaper','wipe','bar','granola','tissue','towel','food']);
+const FWORD = w => w.replace(/[®™†]/g,'').replace(/(ies)$/,'y').replace(/s$/,'');
+function flyerGeneric(x, it){
+  const brand = String(x.b || '').toLowerCase().replace(/[®™]/g,'').trim(); if(!brand) return false;
+  let rest = x.n.toLowerCase().replace(/[®™†]/g,''); for(const w of brand.split(/\s+/)) rest = rest.replace(w, ' ');
+  const words = rest.split(/[^a-z']+/).filter(w => w.length > 2 && !['selected','assorted','varieties','or','and','the'].includes(w));
+  if(!words.length || words.length > 2 || !words.some(w => GENERIC_W.has(FWORD(w)))) return false;
+  const hay = (it.t + ' ' + (it.kw || '')).toLowerCase();
+  if(!words.every(w => hay.split(/[^a-z']+/).some(h => FWORD(h) === FWORD(w)))) return false;
+  for(const e of it.ex || []) if(x.n.toLowerCase().includes(e.toLowerCase())) return false;
+  const b1 = brand.split(/\s+/)[0];
+  return KEYS.some(k => { const sd = side(it,k); return sd && [sd.std, sd.bulk, ...(sd.alts || [])].some(o => o && (String(o.b || '') + ' ' + o.n).toLowerCase().includes(b1)); });
+}
+let FLYDET = {};
 async function loadFlyers(){
   try {
     const d = await (await fetch(`https://backflipp.wishabi.com/flipp/data?locale=en-ca&postal_code=${POSTAL}`)).json();
     const now = Date.now();
     const fl = (d.flyers || []).filter(f => FLYER_STORES[f.merchant] && (f.categories || []).includes('Groceries') && new Date(f.valid_to) > now && new Date(f.valid_from) <= now + 864e5);
-    const items = [];
+    const items = [], seen = new Set();
     await Promise.all(fl.map(async f => {
       try { const j = await (await fetch(`https://backflipp.wishabi.com/flipp/flyers/${encodeURIComponent(f.id)}?locale=en-ca`)).json();
-        for(const x of j.items || []){ const p = parseFloat(x.price); if(!x.name || !(p > 0)) continue;
-          items.push({k:FLYER_STORES[f.merchant], n:String(x.name).slice(0,120), b:String(x.brand || '').slice(0,60), p, pre:String(x.pre_price_text || '').slice(0,20), post:String(x.post_price_text || '').slice(0,30), to:String(x.valid_to || f.valid_to), img:/^https?:\/\/f\.wishabi\.net\//.test(x.cutout_image_url || '') ? x.cutout_image_url.replace(/^http:/,'https:') : ''}); }
+        for(const x of j.items || []){ const p = parseFloat(x.price); if(!x.name || !(p > 0) || /^banner/i.test(x.name)) continue;
+          const k = FLYER_STORES[f.merchant], key = k + '|' + x.name + '|' + p; if(seen.has(key)) continue; seen.add(key);
+          const post = String(x.post_price_text || '').slice(0,30);
+          items.push({id:x.id, k, n:String(x.name).replace(/[®™†]/g,'').slice(0,120), b:String(x.brand || '').slice(0,60), p, pre:String(x.pre_price_text || '').slice(0,20), post, to:String(x.valid_to || f.valid_to), size:parseSize(x.name, post), img:/^https?:\/\/f\.wishabi\.net\//.test(x.cutout_image_url || '') ? x.cutout_image_url.replace(/^http:/,'https:') : ''}); }
       } catch(e){}
     }));
     const map = {};
-    if(D) for(const it of D.items){ const hits = items.filter(x => flyerRelevant(x.b + ' ' + x.n, it)); if(hits.length){ const best = {}; for(const h of hits){ if(!best[h.k] || h.p < best[h.k].p) best[h.k] = h; } map[it.id] = Object.values(best); } }
+    const better = (a, b, it) => { const ua = a.size && a.size.dim === it.dim ? a.p / a.size.q : null, ub = b.size && b.size.dim === it.dim ? b.p / b.size.q : null; if(a.generic !== b.generic) return !a.generic; if(ua != null && ub != null) return ua < ub; return a.p < b.p; };
+    if(D) for(const it of D.items){
+      const hits = [];
+      for(const x of items){ if(flyerRelevant(x.b + ' ' + x.n, it)) hits.push(x); else if(flyerGeneric(x, it)) hits.push({...x, generic:1}); }
+      if(hits.length){ const best = {}; for(const h of hits){ if(!best[h.k] || better(h, best[h.k], it)) best[h.k] = h; } map[it.id] = Object.values(best); }
+    }
     FLY = map; flyMeta = {n:fl.length, at:new Date().toISOString()};
     rerender();
+    loadFlyerDetails();
   } catch(e){ flyMeta = {error:true}; }
+}
+/* item details: Walmart flyer names carry no size or savings, so read them from each matched item's detail page */
+async function loadFlyerDetails(){
+  const todo = [...new Map(Object.values(FLY).flat().filter(x => x.id && !FLYDET[x.id]).map(x => [x.id, x])).values()].sort((a,b) => (a.k === 'wm' ? 0 : 1) - (b.k === 'wm' ? 0 : 1)).slice(0, 160);
+  let i = 0;
+  const worker = async () => { while(i < todo.length){ const x = todo[i++]; try {
+      const j = (await (await fetch(`https://backflipp.wishabi.com/flipp/items/${encodeURIComponent(x.id)}`)).json()).item || {};
+      const desc = String(j.description || '').split('\n')[0].slice(0,120);
+      const off = parseFloat(j.dollars_off), pct = parseFloat(j.percent_off), orig = parseFloat(j.original_price);
+      FLYDET[x.id] = {desc, size: parseSize(desc + ' ' + x.n, x.post), was: orig > x.p ? orig : off > 0 ? Math.round((x.p + off) * 100) / 100 : null, pct: pct > 0 ? pct : null, story:String(j.sale_story || '').slice(0,30), url: /^https:\/\/www\.walmart\.ca\//.test(j.ttm_url || '') ? j.ttm_url.split('?')[0] : ''};
+    } catch(e){ FLYDET[x.id] = {}; } } };
+  await Promise.all(Array.from({length:6}, worker));
+  for(const arr of Object.values(FLY)) for(const x of arr){ const dt = FLYDET[x.id]; if(!dt) continue; Object.assign(x, {desc:dt.desc, was:dt.was, pct:dt.pct, story:dt.story, url:dt.url}); if(dt.size) x.size = dt.size; }
+  for(const [id, arr] of Object.entries(FLY)){ const it = itemById(id); if(!it) continue; FLY[id] = arr.map(x => ({...x, off: x.size && !x.size.per && x.size.dim === it.dim ? (x.size.q > it.stdq * 2.2 ? 'bulk size' : x.size.q < it.stdq * 0.4 ? 'smaller size' : '') : ''})); }
+  rerender();
+}
+const flySize = (it, f) => f.size && f.size.dim === it.dim ? (f.size.per ? (it.dim === 'g' ? (f.size.q > 1000 ? 'per lb' : 'per kg') : '') : amt(it.dim, f.size.q)) : '';
+function flyLine(it, f){
+  const sz = flySize(it, f);
+  return `<b>${f.pre ? esc(f.pre) + ' ' : ''}${money(f.p)}</b>${f.post ? ' ' + esc(f.post) : ''} · ${esc(f.n)}${sz && !f.size.per && !/\d\s*(g|kg|ml|l|lb)\b/i.test(f.n) ? ', ' + esc(sz) : ''}${f.generic ? ' <i>(selected items)</i>' : ''}${f.off ? ` <i>(${esc(f.off)})</i>` : ''}${f.was ? ` · was ${money(f.was)}` : ''}${f.pct ? ` (${Math.round(f.pct)}% off)` : f.story ? ` · ${esc(f.story)}` : ''}`;
+}
+const flyHref = (k, f) => f.url || searchUrl(k, f.n);
+/* a flyer price at one store that beats the shelf price at the other stores */
+function flyDeal(it){
+  let best = null;
+  for(const f of FLY[it.id] || []){
+    if(!KEYS.includes(f.k) || f.off) continue;
+    const others = KEYS.filter(k => k !== f.k).map(k => ({k, s:stdOf(it,k)})).filter(o => o.s);
+    if(!others.length) continue;
+    let save = 0, vs = null;
+    if(f.size && f.size.dim === it.dim){
+      const fu = f.p / f.size.q; const o = others.slice().sort((a,b) => unit(a.s) - unit(b.s))[0];
+      if(fu < unit(o.s) * 0.97){ save = 1 - fu / unit(o.s); vs = o.k; }
+    } else if(!f.size && !others.some(o => o.s.perkg) && !f.generic){
+      const o = others.slice().sort((a,b) => a.s.p - b.s.p)[0];
+      if(f.p < o.s.p - 0.05 && f.p > o.s.p * 0.35){ save = 1 - f.p / o.s.p; vs = o.k; }
+    }
+    if(vs && (!best || save > best.save)) best = {f, save, vs, sized: !!(f.size && f.size.dim === it.dim)};
+  }
+  return best;
+}
+const ESSENTIAL_IDS = () => new Set([...ESSENTIALS.map(e => e[0]), ...regulars().map(r => r.it.id)]);
+function dealBanner(it, dl, ess){
+  return `<a class="flydeal" href="${esc(flyHref(dl.f.k, dl.f))}" target="_blank" rel="noopener">${ess ? '<span class="essb">Essential</span>' : ''}<b>Flyer deal at ${esc(FNAMES[dl.f.k])}:</b> ${flyLine(it, dl.f)} · <b>${Math.round(dl.save * 100)}% less</b> than the ${esc(NAMES[dl.vs])} shelf price${dl.sized ? '' : ' (check the size)'} · until ${esc(day(dl.f.to.slice(0,10)))}</a>`;
 }
 
 
