@@ -159,6 +159,23 @@ button.plan.sel{border-color:var(--wm);box-shadow:0 0 0 2px var(--wm) inset;back
 .essb{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:#1fa35a;color:#fff;vertical-align:middle;margin-right:4px}.flydeal .essb{background:#fff;color:#1a7a44}
 .dl li.glow,.lists li.glow{background:light-dark(#effbf3,#0e2618);box-shadow:inset 4px 0 0 #1fa35a;padding-left:8px;border-radius:6px}.dl li.glow.ess{box-shadow:inset 6px 0 0 #1fa35a,0 0 12px #1fa35a55}
 .gtxt{color:light-dark(#137a3f,#6fe0a0) !important;font-weight:800}.glowsum b{color:#1fa35a}.dl a.p{color:inherit;text-decoration:none}
+.altr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.altadd{min-height:32px;padding:0 10px;font-size:12px}.altadd.on{background:var(--nf);color:var(--nfink);border-color:var(--nf)}
+.stores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:640px}
+.scard{border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;border:3px solid transparent}
+.scard.nf{background:var(--nf);color:var(--nfink)}.scard.ss{background:var(--ss);color:#fff}.scard.wm{background:var(--wm);color:#fff}
+.scard.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.sbtnf{display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;padding:0;min-height:52px;text-align:left;font:inherit}
+.sbtnf img,.slogo{width:34px;height:34px;border-radius:8px;background:#fff;padding:3px;flex:none}.slogo{display:grid;place-items:center;color:#111;font-weight:900}
+.sname{font-weight:900;font-size:16px;line-height:1.15;display:flex;flex-direction:column}.sname small{font-size:11.5px;font-weight:600;opacity:.95}
+.opn{color:inherit;background:#ffffff38;padding:0 4px;border-radius:4px}.cls{opacity:.85}
+.smaps{display:flex;gap:6px;flex-wrap:wrap}.smaps a{font-size:11.5px;font-weight:800;color:inherit;text-decoration:none;background:#ffffff33;border-radius:999px;padding:3px 8px}.scard.nf .smaps a{background:#0000001a}
+.onlybar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:15px}
+.onlybar.nf{background:var(--nf2)}.onlybar.ss{background:var(--ss2)}.onlybar.wm{background:var(--wm2)}.onlybar button{min-height:38px}
+#list.only .row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+#list.only-nf .tag:not(.nf),#list.only-ss .tag:not(.ss),#list.only-wm .tag:not(.wm){display:none}
+#list.only-nf .alts>div:not(.altc-nf),#list.only-ss .alts>div:not(.altc-ss),#list.only-wm .alts>div:not(.altc-wm){display:none}
+@media(max-width:900px){#list.only .row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.sname{font-size:14px}.sbtnf{flex-direction:column;align-items:flex-start;gap:4px}}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -192,9 +209,9 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
  <div class="wrap">
   <div class="top">
    <h1>Vernon grocery price check</h1>
-   <div class="stores"><span class="pill nf">No Frills</span><span class="pill ss">Superstore</span><span class="pill wm">Walmart</span></div>
+   <div class="stores" id="stores"></div>
   </div>
-  <div class="fresh" id="fresh"><span class="msg" id="freshMsg">Loading prices…</span><button type="button" id="updBtn">Update prices</button></div>
+  <div class="fresh" id="fresh"><span class="msg" id="freshMsg">Loading prices…</span></div>
   <div class="tabs" role="tablist">
    <button type="button" role="tab" id="tabCompare" aria-selected="true">Compare</button>
    <button type="button" role="tab" id="tabDeals" aria-selected="false">Deals</button>
@@ -209,8 +226,9 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
   <section id="compareView">
    <form class="search" id="sf" role="search"><input id="q" type="search" placeholder="Search, e.g. rice, butter, Kraft" autocomplete="off" aria-label="Search products"></form>
    <div class="chips" id="chips"></div>
-   <p class="note">No Frills and Superstore: in-stock items at their Vernon stores, from their websites. Walmart: from Muse updates (tap “Update prices”) or typed in by hand (tap “Update” on a Walmart price). Updates are saved on this phone. Orange boxes are this week's flyer prices from reebee/Flipp, loaded fresh each time you open the page. “Same size” compares stores at the same amount; “per $1” is how much you get for a dollar.</p>
+   <p class="note">No Frills and Superstore: in-stock items at their Vernon stores, from their websites, refreshed every few hours. Walmart: weekly prices from Muse, your receipts, or typed in by hand (tap “Update” on a Walmart price). Orange boxes are this week's flyer prices from reebee/Flipp; green means a flyer beats the other stores. Tap a store at the top to see only that store. “Same size” compares stores at the same amount; “per $1” is how much you get for a dollar.</p>
    <div style="height:14px"></div>
+   <div id="onlyBar"></div>
    <div class="summary" id="summary"></div>
    <div class="bar"><h2 id="count"></h2>
     <select id="sort" aria-label="Sort"><option value="sale" selected>Sort: biggest sales</option><option value="cat">Sort: aisle</option><option value="save">Sort: biggest difference</option><option value="name">Sort: A–Z</option></select></div>
@@ -364,27 +382,56 @@ function verdict(it, cmp){
   if(!cmp.win) return `<div class="verdict"><span class="big">Tie</span>${line}${bestTxt}</div>`;
   return `<div class="verdict"><span class="big w-${cmp.win}">${NAMES[cmp.win]} ${cmp.pct < 1 ? '<1' : Math.round(cmp.pct)}% less</span>${line}<span class="same">Saves ${money(cmp.diff)} vs ${NAMES[cmp.next]}</span>${bestTxt}</div>`;
 }
+/* specific products picked from "More options" go on the trip as their own lines: key "v|<item>|<store>|<name>" */
+let VAR = {}; try { VAR = JSON.parse(localStorage.getItem('vpc-var') || '{}') || {}; } catch(e){ VAR = {}; }
+const saveVar = () => { try { localStorage.setItem('vpc-var', JSON.stringify(VAR)); } catch(e){} };
+const varKey = (id, k, s) => 'v|' + id + '|' + k + '|' + ((s.b || '') + ' ' + s.n + ' ' + s.q).trim().slice(0, 120);
+function getItem(id){
+  const base = D.items.find(i => i.id === id); if(base) return base;
+  const v = VAR[id]; if(!v) return null; const b = D.items.find(i => i.id === v.id); if(!b) return null;
+  return {id, t:((v.s.b ? v.s.b + ' ' : '') + v.s.n).slice(0, 80), cat:b.cat, dim:b.dim, stdq:b.stdq, kw:b.kw, req:b.req, ex:b.ex, h:[], variantOf:b.id, [v.k]:{std:v.s, bulk:null, alts:[], at:v.at}};
+}
+const altFresh = (it, k) => { const sd = side(it,k); if(!sd) return false; const at = String(sd.at || D.asOf).slice(0,10); return (Date.now() - new Date(at + 'T12:00')) / 864e5 <= 14; };
 function altsHtml(it){
-  const col = k => { const a = side(it,k)?.alts || []; if(!a.length) return '';
-    return `<div><h4>${NAMES[k]}</h4><ul>${a.map(s => `<li><span><a class="plink" href="${esc(productUrl(k, s))}" target="_blank" rel="noopener">${esc(s.b ? s.b + ' ' : '')}${esc(s.n)}</a> · ${esc(sizeLabel(it.dim,s))}${s.deal ? ' · <b style="color:#d62b1f">' + esc(s.deal) + '</b>' : ''}</span><span>${money(s.p)} <small style="color:var(--mute);font-weight:400">${esc(it.dim === 'ea' ? money(unit(s)) + ' each' : perDollar(it.dim,s))}</small></span></li>`).join('')}</ul></div>`; };
-  const n = KEYS.reduce((t,k) => t + (side(it,k)?.alts?.length || 0), 0);
-  return n ? `<details class="more"><summary>More options (${n})</summary><div class="alts">${KEYS.map(col).join('')}</div></details>` : '';
+  const avail = k => altFresh(it, k) ? (side(it,k)?.alts || []).filter(s => s && s.p > 0 && !s.gone && !s.oos) : [];
+  const col = k => { const a = avail(k); if(!a.length) return '';
+    return `<div class="altc-${k}"><h4>${NAMES[k]}</h4><ul>${a.map(s => { const key = varKey(it.id, k, s); const on = !!list[key];
+      return `<li><span><a class="plink" href="${esc(productUrl(k, s))}" target="_blank" rel="noopener">${esc(s.b ? s.b + ' ' : '')}${esc(s.n)}</a> · ${esc(sizeLabel(it.dim,s))}${s.deal ? ' · <b style="color:#d62b1f">' + esc(s.deal) + '</b>' : ''}${s.low ? ' · <b style="color:var(--warn)">Low stock</b>' : ''}</span><span class="altr">${money(s.p)} <small style="color:var(--mute);font-weight:400">${esc(it.dim === 'ea' ? money(unit(s)) + ' each' : perDollar(it.dim,s))}</small>
+        <button type="button" class="altadd${on ? ' on' : ''}" data-alt="${esc(it.id)}" data-k="${k}" data-ai="${(side(it,k).alts || []).indexOf(s)}">${on ? '✓ On trip' : '+ Trip'}</button></span></li>`; }).join('')}</ul></div>`; };
+  const n = KEYS.reduce((t,k) => t + avail(k).length, 0);
+  return n ? `<details class="more" data-more="${esc(it.id)}"${openMore.has(it.id) ? ' open' : ''}><summary>More options (${n})</summary><p class="note" style="margin:2px 0 6px">In stock at the Vernon store as of the last price check.</p><div class="alts">${KEYS.map(col).join('')}</div></details>` : '';
+}
+const openMore = new Set();
+function toggleAlt(id, k, i){
+  const it = D.items.find(x => x.id === id); const s = (side(it,k)?.alts || [])[i]; if(!s) return;
+  const key = varKey(id, k, s);
+  if(list[key]){ delete list[key]; } else { VAR[key] = {id, k, s:{...s}, at:side(it,k).at || D.asOf}; list[key] = 1; }
+  saveVar(); saveList(); $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length;
 }
 function matches(it){
   if(cat && it.cat !== cat) return false;
   if(!q) return true;
   const hay = ' ' + [it.t, it.kw || '', ...KEYS.flatMap(k => [stdOf(it,k)?.b, stdOf(it,k)?.n, ...((side(it,k)?.alts || []).map(a => (a.b || '') + ' ' + a.n))])].join(' ').toLowerCase();
-  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+  return qWords().every(w => wordStart(hay, w));
 }
+/* search matches the start of words, so "ice" doesn't hit "President's Choice" */
+const qWords = () => q.toLowerCase().split(/\s+/).filter(Boolean);
+const wordStart = (hay, w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(hay);
+const qTier = it => { if(!q) return 0; const own = ' ' + (it.t + ' ' + (it.kw || '')).toLowerCase(); return qWords().every(w => wordStart(own, w)) ? 0 : 1; };
 function renderCompare(){
   if(!D) return;
   const ESS = ESSENTIAL_IDS();
-  let items = D.items.filter(matches).map(it => ({it, cmp:compare(it)}));
+  let items = D.items.filter(matches).filter(it => !storeOnly || stdOf(it, storeOnly) || (FLY[it.id] || []).some(f => f.k === storeOnly)).map(it => ({it, cmp:compare(it)}));
+  $('list').className = storeOnly ? 'only only-' + storeOnly : '';
+  $('onlyBar').innerHTML = storeOnly ? `<div class="onlybar ${storeOnly}"><span>Showing <b>${esc(NAMES[storeOnly])}</b> only · ${items.length} products. Tap the store again to see all.</span><button type="button" data-only="${storeOnly}">Show all stores</button></div>` : '';
   const sort = $('sort').value;
   const dsc = x => Math.max(saleScore(x.it), flyDeal(x.it)?.save || 0) + (flyDeal(x.it) && ESS.has(x.it.id) ? 0.5 : 0);
-  if(sort === 'sale') items.sort((a,b) => (dsc(b) - dsc(a)) || ((b.cmp.pct || 0) - (a.cmp.pct || 0)));
+  const own = x => { const s2 = stdOf(x.it, storeOnly); return s2 ? Math.max(saleOf(s2), ((FLY[x.it.id] || []).find(f => f.k === storeOnly) ? 0.01 : 0)) : 0; };
+  if(storeOnly && sort === 'sale') items.sort((a,b) => (own(b) - own(a)) || a.it.cat.localeCompare(b.it.cat));
+  else if(sort === 'sale') items.sort((a,b) => (dsc(b) - dsc(a)) || ((b.cmp.pct || 0) - (a.cmp.pct || 0)));
   else if(sort === 'save') items.sort((a,b) => (b.cmp.pct || 0) - (a.cmp.pct || 0));
   else if(sort === 'name') items.sort((a,b) => a.it.t.localeCompare(b.it.t));
+  if(q){ const tier = new Map(items.map(x => [x.it.id, qTier(x.it)])); items.sort((a,b) => tier.get(a.it.id) - tier.get(b.it.id)); }
   $('count').textContent = (q || cat) ? `${items.length} product${items.length === 1 ? '' : 's'}${q ? ' for “' + q + '”' : ''}${cat ? ' in ' + cat : ''}` : `All ${items.length} products`;
   const wins = {nf:0, ss:0, wm:0}; for(const {cmp} of items) if(cmp.win) wins[cmp.win]++;
   const onSale = items.filter(x => saleScore(x.it) >= 0.05).length, glow = items.filter(x => flyDeal(x.it)).length;
@@ -458,10 +505,10 @@ function planFor(lines, S){
 }
 let tripPick = '';
 function renderTrip(){
-  const ids = Object.keys(list).filter(id => D.items.some(i => i.id === id));
+  const ids = Object.keys(list).filter(id => getItem(id));
   $('listCount').textContent = ids.length;
   if(!ids.length){ $('trip').innerHTML = lastTripHtml() + '<div class="empty">Your trip list is empty. On the Compare tab, tap “+ Add to trip” on what you need' + (TRIPS.length ? ', or repeat your last trip.' : '.') + '</div>'; return; }
-  const lines = ids.map(id => ({it:D.items.find(i => i.id === id), n:list[id] || 1}));
+  const lines = ids.map(id => ({it:getItem(id), n:list[id] || 1}));
   const plans = SUBSETS.map(S => planFor(lines, S));
   const rank = p => p.miss.length * 1e6 + p.total;
   const bestOf = n => plans.filter(p => p.S.length === n).sort((a,b) => rank(a) - rank(b))[0];
@@ -532,7 +579,7 @@ function renderFresh(){
   const dates = Object.values(UPD).flatMap(o => Object.values(o).map(r => r.d)).sort();
   const last = dates.length && dates[dates.length-1] > D.asOf.slice(0,10) ? dates[dates.length-1] : null;
   const age = (Date.now() - new Date(last ? last + 'T12:00' : D.asOf).getTime())/864e5;
-  $('freshMsg').innerHTML = (last ? `Prices last updated <b>${esc(day(last))}</b>.` : `Prices from <b>${esc(when(D.asOf))}</b>${/\.$/.test(when(D.asOf)) ? '' : '.'}`) + (age > 7 ? ' <b>Getting old: tap Update prices.</b>' : '') + ' Flyer deals load fresh each time.';
+  $('freshMsg').innerHTML = (last ? `Prices last updated <b>${esc(day(last))}</b>.` : `Prices from <b>${esc(when(D.asOf))}</b>${/\.$/.test(when(D.asOf)) ? '' : '.'}`) + (age > 7 ? ' <b>Getting old.</b>' : '') + ' Flyer deals load fresh each time.';
 }
 
 
@@ -622,7 +669,7 @@ function openUpdate(){
   };
   dlg.showModal();
 }
-$('updBtn').addEventListener('click', openUpdate);
+/* Walmart prices now arrive from Muse through walmart.csv, so there's no Update prices button */
 
 /* ---------- Walmart receipt scanner (reads the photo on the phone, nothing is uploaded) ---------- */
 let RMAP = {}; try { RMAP = JSON.parse(localStorage.getItem('vpc-rmap') || '{}') || {}; } catch(e){ RMAP = {}; }
@@ -744,8 +791,11 @@ $('sf').addEventListener('submit', e => e.preventDefault());
 $('sort').addEventListener('change', renderCompare);
 $('thresh').addEventListener('input', renderTrip);
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if(!b) return; cat = b.dataset.cat; renderChips(); renderCompare(); });
+$('list').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-more]'); if(d){ if(d.open) openMore.add(d.dataset.more); else openMore.delete(d.dataset.more); } }, true);
+$('onlyBar').addEventListener('click', e => { if(e.target.closest('[data-only]')){ storeOnly = ''; renderStores(); renderCompare(); } });
 $('list').addEventListener('click', e => {
   const ed = e.target.closest('[data-edit]'); if(ed){ openEdit(ed.dataset.edit); return; }
+  const al = e.target.closest('[data-alt]'); if(al){ openMore.add(al.dataset.alt); toggleAlt(al.dataset.alt, al.dataset.k, +al.dataset.ai); renderCompare(); return; }
   const b = e.target.closest('[data-add]'); if(!b) return; const id = b.dataset.add; if(list[id]) delete list[id]; else list[id] = 1; saveList(); renderCompare(); $('listCount').textContent = Object.keys(list).length; });
 $('trip').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if(b){ const id = b.dataset.q; list[id] = (list[id] || 1) + (+b.dataset.d); if(list[id] < 1) delete list[id]; saveList(); renderTrip(); return; }
@@ -816,7 +866,7 @@ const RECIPES = [
  {id:'teriyaki', n:'Salmon teriyaki rice bowls', s:'special', m:30, ap:[['oven','air','stove']], i:[['salmon','4 fillets'],['rice-jasmine','1½ cups'],['soy-sauce','¼ cup'],['honey','2 tbsp'],['cucumber','1'],['avocados','2'],['green-onions','2']], st:['Start the rice.','Brush salmon with soy sauce and honey; bake at 400°F about 12 minutes.','Build bowls with rice, salmon, sliced cucumber and avocado.']}
 ];
 
-const itemById = id => D.items.find(i => i.id === id);
+const itemById = id => getItem(id);
 const minPrice = (it, S = KEYS) => { let b = null; for(const k of S){ const s = stdOf(it,k); if(s && (!b || s.p < b.p)) b = {k, p:s.p, s}; } return b; };
 function bestPlan(lines){
   const thresh = Math.max(0, +$('thresh').value || 0);
@@ -1281,7 +1331,7 @@ function applyState(s){
 }
 let lastState = '';
 async function pollState(){
-  try { const r = await fetch('/api/state', {cache:'no-store'}); const t = await r.text(); if(t !== lastState){ lastState = t; applyState(JSON.parse(t)); renderFresh(); rerender(); if(D) $('listCount').textContent = Object.keys(list).filter(id => D.items.some(i => i.id === id)).length; } } catch(e){}
+  try { const r = await fetch('/api/state', {cache:'no-store'}); const t = await r.text(); if(t !== lastState){ lastState = t; applyState(JSON.parse(t)); renderFresh(); rerender(); if(D) $('listCount').textContent = Object.keys(list).filter(id => getItem(id)).length; } } catch(e){}
 }
 
 /* ---------- flyer deals (Flipp / reebee data, loaded live) ---------- */
@@ -1408,14 +1458,42 @@ async function loadMuseFile(){
     if(res.counts.wm){ try { localStorage.setItem('vpc-musefile', JSON.stringify({n:res.counts.wm, at:new Date().toISOString(), d:lines.map(l => (l.match(/\d{4}-\d\d-\d\d/) || [''])[0]).sort().pop()})); } catch(e){} rerender(); renderFresh(); }
   } catch(e){}
 }
+
+/* ---------- store cards: logo, hours, maps, tap to show one store only ---------- */
+const STORES = {
+  nf:{name:"Paul's No Frills", addr:'400-1601 15 St, Vernon, BC V1T 0E8', site:'www.nofrills.ca', hours:[[7,21],[7,21],[7,21],[7,21],[7,21],[7,21],[7,21]]},
+  ss:{name:'Real Canadian Superstore', addr:'5001 Anderson Way, Vernon, BC V1T 9V1', site:'www.realcanadiansuperstore.ca', hours:[[7,22],[7,22],[7,22],[7,22],[7,22],[7,22],[7,22]]},
+  wm:{name:'Walmart Supercentre', addr:'2200 58 Ave, Vernon, BC V1T 9T2', site:'www.walmart.ca', hours:[[7,23],[7,23],[7,23],[7,23],[7,23],[7,23],[7,23]]}
+};
+let storeOnly = '';
+const hh = h => (h % 12 || 12) + (h < 12 || h === 24 ? ' AM' : ' PM');
+function openTxt(k){
+  const st = STORES[k], now = new Date(), d = now.getDay(), [o, c] = st.hours[d], t = now.getHours() + now.getMinutes() / 60;
+  if(t >= o && t < c) return `<b class="opn">Open</b> until ${hh(c)}`;
+  return `<b class="cls">Closed</b> · opens ${hh(t < o ? o : st.hours[(d + 1) % 7][0])}${t < o ? '' : ' tomorrow'}`;
+}
+const allSame = h => h.every(x => x[0] === h[0][0] && x[1] === h[0][1]);
+function renderStores(){
+  $('stores').innerHTML = KEYS.map(k => { const st = STORES[k], q = encodeURIComponent(st.name + ', ' + st.addr);
+    return `<div class="scard ${k}${storeOnly === k ? ' on' : ''}">
+     <button type="button" class="sbtnf" data-only="${k}" aria-pressed="${storeOnly === k}" title="Show ${esc(NAMES[k])} prices only">
+      <img src="https://www.google.com/s2/favicons?domain=${st.site}&sz=64" alt="" width="34" height="34" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'slogo',textContent:'${NAMES[k][0]}'}))">
+      <span class="sname">${esc(NAMES[k])}<small>${openTxt(k)}</small><small>${allSame(st.hours) ? 'Daily ' + hh(st.hours[0][0]) + '–' + hh(st.hours[0][1]) : ''}</small></span></button>
+     <div class="smaps"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a href="https://maps.apple.com/?q=${encodeURIComponent(st.name)}&address=${encodeURIComponent(st.addr)}" target="_blank" rel="noopener">Apple Maps</a></div></div>`; }).join('');
+}
+$('stores').addEventListener('click', e => {
+  const b = e.target.closest('[data-only]'); if(!b) return;
+  storeOnly = storeOnly === b.dataset.only ? '' : b.dataset.only; renderStores(); show('c');
+});
 /* ---------- load ---------- */
 const rerender = () => { if(!D) return; if(!$('planView').hidden) renderPlan(); else if(!$('tripView').hidden) renderTrip(); else if(!$('dealsView').hidden) renderDeals(); else renderCompare(); };
 try { manual = JSON.parse(localStorage.getItem('vpc-wm') || '{}') || {}; } catch(e){ manual = {}; }
 D = JSON.parse(document.getElementById('vpc-data').textContent);
 for(const it of D.items) if(HIST[it.id] && HIST[it.id].length >= (it.h || []).length) it.h = HIST[it.id];
-renderChips(); renderCompare(); renderFresh(); $('listCount').textContent = Object.keys(list).filter(id => D.items.some(i => i.id === id)).length;
+renderChips(); renderCompare(); renderFresh(); $('listCount').textContent = Object.keys(list).filter(id => getItem(id)).length;
 loadFlyers();
 loadMuseFile();
+renderStores(); setInterval(renderStores, 60000);
 
 }
 
