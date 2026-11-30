@@ -1,0 +1,55 @@
+name: Store test
+on: workflow_dispatch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try the Vernon store websites from GitHub
+        run: |
+          cat > test.mjs <<'EOF'
+          const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+          const H = { 'user-agent': UA, 'accept-language': 'en-CA,en;q=0.9' };
+          const blocked = t => /Site Under Maintenance|Access Denied|Verify Your Identity|captcha/i.test(t);
+
+          async function loblaw(name, host, storeId) {
+            try {
+              const r = await fetch(`https://${host}/en/search?search-bar=butter&storeId=${storeId}`, { headers: { ...H, accept: 'text/html' } });
+              const t = await r.text();
+              const id = (t.match(/"buildId":"([^"]+)"/) || [])[1];
+              console.log(`${name} page: HTTP ${r.status}, ${t.length} bytes, ${id ? 'site code found' : 'no site code'}${blocked(t) ? ', BLOCKED' : ''}`);
+              if (!id) return;
+              const cookie = (r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
+              const r2 = await fetch(`https://${host}/_next/data/${id}/en/search.json?search-bar=butter&storeId=${storeId}`, { headers: { ...H, accept: 'application/json', cookie } });
+              const t2 = await r2.text();
+              if (t2[0] !== '{') { console.log(`${name} prices: HTTP ${r2.status}, NOT DATA${blocked(t2) ? ' (BLOCKED)' : ''}`); return; }
+              const j = JSON.parse(t2);
+              const tiles = (j.pageProps?.initialSearchData?.layout?.sections?.mainContentCollection?.components || []).flatMap(c => c.data?.productTiles || []);
+              console.log(`${name} prices: OK, ${tiles.length} products`);
+              for (const x of tiles.filter(x => !x.isSponsored).slice(0, 4)) console.log(`   ${x.brand || ''} ${x.title} | ${x.packageSizing} | $${x.pricing?.price}`);
+            } catch (e) { console.log(`${name}: ERROR ${e.message}`); }
+          }
+
+          async function walmart() {
+            try {
+              const r = await fetch('https://www.walmart.ca/en/search?q=butter', { headers: { ...H, accept: 'text/html' } });
+              const t = await r.text();
+              console.log(`Walmart page: HTTP ${r.status}, ${t.length} bytes, ${t.includes('__NEXT_DATA__') ? 'product data found' : 'no product data'}${blocked(t) ? ', BLOCKED' : ''}`);
+            } catch (e) { console.log(`Walmart: ERROR ${e.message}`); }
+          }
+
+          async function flipp() {
+            try {
+              const r = await fetch('https://backflipp.wishabi.com/flipp/items/search?locale=en-ca&postal_code=V1T9Z0&q=butter', { headers: H });
+              const j = await r.json();
+              console.log(`Flyers: HTTP ${r.status}, ${(j.items || []).length} butter deals`);
+            } catch (e) { console.log(`Flyers: ERROR ${e.message}`); }
+          }
+
+          await loblaw('No Frills', 'www.nofrills.ca', '8182');
+          await loblaw('Superstore', 'www.realcanadiansuperstore.ca', '1531');
+          await walmart();
+          await flipp();
+          console.log('Reference (checked tonight in Vernon): No Frills "No Name Salted Butter 454 g" = $6.00');
+          EOF
+          node test.mjs
