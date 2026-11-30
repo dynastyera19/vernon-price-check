@@ -212,6 +212,14 @@ body.shopping{overflow:hidden}
 .arrive{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-top:12px;padding:12px;border-radius:14px}
 .arrive.nf{background:var(--nf);color:var(--nfink)}.arrive.ss{background:var(--ss);color:#fff}.arrive.wm{background:var(--wm);color:#fff}.arrive div{display:flex;gap:6px;flex-wrap:wrap}.arrive button{min-height:46px}
 .arrck{margin-bottom:10px;border:0;padding:0;font-size:14px;color:var(--mute)}
+.qadd{min-height:38px;padding:0 10px;font-size:13px}.qadd.on{background:var(--nf);color:var(--nfink);border-color:var(--nf)}
+.ttl{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%}.who{min-height:40px;font-size:14px;flex:none;border-radius:999px}
+.whogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dirgrid{display:flex;flex-direction:column;gap:8px}.dirgrid .sbtn{min-height:50px;justify-content:center;font-size:16px}
+.dirbtn{min-height:0;font-size:11.5px;font-weight:800;color:inherit;background:#ffffff33;border:0;border-radius:999px;padding:4px 10px}.scard.nf .dirbtn{background:#0000001a}
+.whob{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;font-size:18px;font-weight:800;border-width:2px}.whob.on{border-color:var(--ink);background:var(--nf2,var(--card))}.whob .av{font-size:38px}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}.avgrid button{min-height:48px;font-size:26px;padding:0}.avgrid button.on{border:3px solid var(--ink)}
+.feedbox{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card);border-left:4px solid var(--ink);display:flex;flex-direction:column;gap:6px;font-size:15px}.feedbox .av{font-size:20px;margin-right:6px}.feedbox button{align-self:flex-start;min-height:36px}
+.addby{display:block;font-size:12px;color:var(--mute);font-weight:600}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -244,11 +252,12 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
 <header class="band">
  <div class="wrap">
   <div class="top">
-   <h1>Vernon grocery price check</h1>
+   <div class="ttl"><h1>Vernon grocery price check</h1><button type="button" id="whoBtn" class="who" aria-label="Switch person">👤 …</button></div>
    <div class="stores" id="stores"></div>
   </div>
   <div class="fresh" id="fresh"><span class="msg" id="freshMsg">Loading prices…</span></div>
   <div id="arrive"></div>
+  <div id="feed"></div>
   <div class="tabs" role="tablist">
    <button type="button" role="tab" id="tabCompare" aria-selected="true">Compare</button>
    <button type="button" role="tab" id="tabDeals" aria-selected="false">Deals</button>
@@ -428,7 +437,9 @@ const saveVar = () => { try { localStorage.setItem('vpc-var', JSON.stringify(VAR
 const varKey = (id, k, s) => 'v|' + id + '|' + k + '|' + ((s.b || '') + ' ' + s.n + ' ' + s.q).trim().slice(0, 120);
 function getItem(id){
   const base = D.items.find(i => i.id === id); if(base) return base;
-  const v = VAR[id]; if(!v) return null; const b = D.items.find(i => i.id === v.id); if(!b) return null;
+  const v = VAR[id]; if(!v) return null;
+  if(v.custom){ if(v.s.to && new Date(v.s.to) < Date.now() - 864e5) return null; return {id, t:v.t.slice(0, 80), cat:'Flyer finds', dim:'ea', stdq:1, kw:'', req:[], ex:[], h:[], custom:1, [v.k]:{std:v.s, bulk:null, alts:[], at:v.at}}; }
+  const b = D.items.find(i => i.id === v.id); if(!b) return null;
   return {id, t:((v.s.b ? v.s.b + ' ' : '') + v.s.n).slice(0, 80), cat:b.cat, dim:b.dim, stdq:b.stdq, kw:b.kw, req:b.req, ex:b.ex, h:[], variantOf:b.id, [v.k]:{std:v.s, bulk:null, alts:[], at:v.at}};
 }
 const altFresh = (it, k) => { const sd = side(it,k); if(!sd) return false; const at = String(sd.at || D.asOf).slice(0,10); return (Date.now() - new Date(at + 'T12:00')) / 864e5 <= 14; };
@@ -516,10 +527,19 @@ function renderDeals(){
 
 /* ---------- search beyond the tracked list: store search links + live flyer matches ---------- */
 const QFLY = {};
+const flyKey = x => ('f|' + x.k + '|' + x.n + '|' + x.p).slice(0, 160);
+function addQueryFly(term, i){
+  const x = (QFLY[term] || {}).items?.[i]; if(!x) return;
+  const key = flyKey(x);
+  if(list[key]) delete list[key];
+  else { VAR[key] = {custom:1, k:x.k, s:{b:'', n:x.n, p:x.p, q:1, fly:1, flyImg:x.img, to:x.to}, at:today(), t:x.n}; saveVar(); list[key] = 1; }
+  saveList(); $('listCount').textContent = Object.keys(list).filter(z => getItem(z)).length;
+  if($('more')) $('more').innerHTML = moreHtml(q);
+}
 function moreHtml(term){
   const links = ['nf','ss','wm'].map(k => `<a class="sbtn ${k}" href="${esc(searchUrl(k, term))}" target="_blank" rel="noopener">${NAMES[k]} ↗</a>`).join('');
   const f = QFLY[term.toLowerCase()];
-  const fl = !f ? '<p class="note">Checking this week\'s flyers…</p>' : f.error ? '' : f.items.length ? `<ul class="dl">${f.items.map(x => `<li>${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : '<span></span>'}<span><b>${esc(x.n)}</b><small>${esc(FNAMES[x.k])} · until ${esc(day(x.to.slice(0,10)))}</small></span><span class="p">${x.pre ? esc(x.pre) + ' ' : ''}${money(x.p)}${x.post ? ' <small>' + esc(x.post) + '</small>' : ''}</span>${STORE_SITE[x.k] || x.k === 'wm' ? `<a class="sbtn" href="${esc(searchUrl(x.k, x.n))}" target="_blank" rel="noopener">↗</a>` : '<span></span>'}</li>`).join('')}</ul>` : `<p class="note">No flyer deals for “${esc(term)}” in Vernon this week.</p>`;
+  const fl = !f ? '<p class="note">Checking this week\'s flyers…</p>' : f.error ? '' : f.items.length ? `<ul class="dl">${f.items.map(x => `<li>${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : '<span></span>'}<span><b>${esc(x.n)}</b><small>${esc(FNAMES[x.k])} · until ${esc(day(x.to.slice(0,10)))}</small></span><span class="p">${x.pre ? esc(x.pre) + ' ' : ''}${money(x.p)}${x.post ? ' <small>' + esc(x.post) + '</small>' : ''}</span>${KEYS.includes(x.k) ? (() => { const key = flyKey(x); return `<button type="button" class="qadd${list[key] ? ' on' : ''}" data-qfly="${esc(term.toLowerCase())}" data-qi="${f.items.indexOf(x)}">${list[key] ? '✓' : '+ Trip'}</button>`; })() : '<span></span>'}</li>`).join('')}</ul>` : `<p class="note">No flyer deals for “${esc(term)}” in Vernon this week.</p>`;
   return `<h3>More for “${esc(term)}”</h3><p class="note" style="margin-top:0">Search each store's website:</p><div class="sbtns">${links}</div><h4 style="margin:14px 0 4px">On sale in this week's Vernon flyers</h4>${fl}`;
 }
 let qflyT = null;
@@ -573,7 +593,7 @@ function renderTrip(){
   const singles = plans.filter(p => p.S.length === 1).sort((x,y) => rank(x) - rank(y));
   const shown = [rec, ...[...singles, bestOf(2), bestOf(3)].filter(p => p !== rec && (p.S.length === 1 || uses(p)))];
   const cur = shown.find(p => p.S.join('+') === tripPick) || rec;
-  const li = l => { const s = tripS(l.it, l.k); const dl = flyDeal(l.it); const g = dl && dl.f.k !== l.k ? dl : null; const im = s.fly ? s.flyImg : imgUrl(l.k, s); return `<li${g ? ' class="glow"' : ''}>${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : '<span></span>'}<span>${esc(l.it.t)}<small>${esc(s.b || '')} ${esc(s.n)}${s.fly && !(FLY[l.it.id] || []).find(x => x.k === l.k)?.size ? '' : ' · ' + esc(sizeLabel(l.it.dim,s))}</small>${s.fly ? `<small class="tfly">Flyer price${s.generic ? ' (selected items)' : ''} until ${esc(day(String(s.to).slice(0,10)))}</small>` : ''}${g ? `<small class="gtxt">Flyer at ${esc(FNAMES[g.f.k])}: ${money(g.f.p)}${flySize(l.it, g.f) ? ' ' + esc(flySize(l.it, g.f)) : ''}, ${Math.round(g.save * 100)}% less</small>` : ''}
+  const li = l => { const s = tripS(l.it, l.k); const dl = flyDeal(l.it); const g = dl && dl.f.k !== l.k ? dl : null; const im = s.fly ? s.flyImg : imgUrl(l.k, s); return `<li${g ? ' class="glow"' : ''}>${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : '<span></span>'}<span>${esc(l.it.t)}${addedBy(l.it.id)}${l.it.custom ? '' : `<small>${esc(s.b || '')} ${esc(s.n)}${s.fly && !(FLY[l.it.id] || []).find(x => x.k === l.k)?.size ? '' : ' · ' + esc(sizeLabel(l.it.dim,s))}</small>`}${s.fly ? `<small class="tfly">Flyer price${s.generic ? ' (selected items)' : ''} until ${esc(day(String(s.to).slice(0,10)))}</small>` : ''}${g ? `<small class="gtxt">Flyer at ${esc(FNAMES[g.f.k])}: ${money(g.f.p)}${flySize(l.it, g.f) ? ' ' + esc(flySize(l.it, g.f)) : ''}, ${Math.round(g.save * 100)}% less</small>` : ''}
     <span class="qty"><button type="button" data-q="${esc(l.it.id)}" data-d="-1" aria-label="Less">−</button>${l.n}<button type="button" data-q="${esc(l.it.id)}" data-d="1" aria-label="More">+</button></span></span><span class="p">${money(l.cost)}</span></li>`; };
   tripRec = cur;
   $('trip').innerHTML = `${vsLastHtml(lines)}<div class="plans">${shown.map(p => card(p, p === rec)).join('')}</div>
@@ -623,6 +643,7 @@ function saveList(){
     for(const id of Object.keys(list)) if(!prev[id]) adds[id] = (adds[id] || 0) + 1;
     localStorage.setItem('vpc-adds', JSON.stringify(adds)); if(typeof ADDS !== 'undefined') ADDS = adds;
     localStorage.setItem('vpc-list', JSON.stringify(list)); _prevList = {...list};
+    if(typeof noteListChange === 'function') noteListChange(prev);
   } catch(e) {}
 }
 function renderFresh(){
@@ -850,6 +871,7 @@ $('alerts').addEventListener('click', e => {
   const b = e.target.closest('[data-add]'); if(b){ const id = b.dataset.add; if(list[id]) delete list[id]; else list[id] = 1; saveList(); renderAlerts(); renderCompare(); $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length; }
 });
 $('onlyBar').addEventListener('click', e => { if(e.target.closest('[data-only]')){ storeOnly = ''; renderStores(); renderCompare(); } });
+$('list').addEventListener('click', e => { const qb = e.target.closest('[data-qfly]'); if(qb){ e.stopPropagation(); addQueryFly(qb.dataset.qfly, +qb.dataset.qi); } }, true);
 $('list').addEventListener('click', e => {
   const tk = e.target.closest('[data-track]'); if(tk){ toggleTrack(tk.dataset.track); renderChips(); renderCompare(); return; }
   const nv = e.target.closest('[data-never]'); if(nv){ toggleNever(nv.dataset.never); expanded.delete(nv.dataset.never); renderCompare(); $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length; return; }
@@ -1542,7 +1564,7 @@ function renderStores(){
      <button type="button" class="sbtnf" data-only="${k}" aria-pressed="${storeOnly === k}" title="Show ${esc(NAMES[k])} prices only">
       <img src="https://www.google.com/s2/favicons?domain=${st.site}&sz=64" alt="" width="34" height="34" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'slogo',textContent:'${NAMES[k][0]}'}))">
       <span class="sname">${esc(NAMES[k])}<small>${openTxt(k)}</small><small>${allSame(st.hours) ? 'Daily ' + hh(st.hours[0][0]) + '–' + hh(st.hours[0][1]) : ''}</small></span></button>
-     <div class="smaps"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a href="https://maps.apple.com/?q=${encodeURIComponent(st.name)}&address=${encodeURIComponent(st.addr)}" target="_blank" rel="noopener">Apple Maps</a></div></div>`; }).join('');
+     <div class="smaps">${WHO === 'devon' ? `<button type="button" class="dirbtn" data-dir="${k}">🧭 Directions</button>` : `<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a href="https://maps.apple.com/?q=${encodeURIComponent(st.name)}&address=${encodeURIComponent(st.addr)}" target="_blank" rel="noopener">Apple Maps</a>`}</div></div>`; }).join('');
 }
 $('stores').addEventListener('click', e => {
   const b = e.target.closest('[data-only]'); if(!b) return;
@@ -1649,7 +1671,7 @@ function renderShop(){
   const id = rem[0], {it, s2, spot, im} = shopItemInfo(id), nx = rem[1] ? getItem(rem[1]) : null;
   $('shopView').innerHTML = head + `<div class="shopcard">
     <div class="sc-pic">${im ? `<img src="${esc(im)}" alt="">` : ''}</div>
-    <h2>${esc(it.t)}${shop.qty[id] > 1 ? ` <span class="sc-q">×${shop.qty[id]}</span>` : ''}</h2>
+    <h2>${esc(it.t)}${shop.qty[id] > 1 ? ` <span class="sc-q">×${shop.qty[id]}</span>` : ''}</h2>${addedBy(id)}
     ${s2 ? `<p class="sc-p">${esc(((s2.b || '') + ' ' + s2.n).trim())} · ${esc(sizeLabel(it.dim, s2))}</p><p class="sc-price">${money(s2.p)}${s2.fly ? ' <small>flyer price</small>' : saleOf(s2) >= 0.05 ? ` <small>was ${money(s2.w)}</small>` : ''}</p>` : ''}
     <button type="button" class="sc-spot" data-sh="spot">📍 ${spot ? esc(spot) : 'Where is it? Add the aisle'}</button>
     <button type="button" class="primary bigbtn" data-got="${esc(id)}">✓ Got it</button>
@@ -1705,6 +1727,148 @@ $('arrive').addEventListener('click', e => {
   const x = e.target.closest('[data-arr-x]'); if(x){ arriveDismiss[x.dataset.arrX] = 1; $('arrive').innerHTML = ''; }
 });
 document.addEventListener('visibilitychange', () => { if(!document.hidden && arriveOn) checkArrival(); });
+
+/* ---------- who's shopping: Alyssa or Devon ---------- */
+let WHO = (() => { try { return localStorage.getItem('vpc-who') || ''; } catch(e){ return ''; } })();
+const WHO_NAME = {alyssa:'Alyssa', devon:'Devon'};
+function setWho(w){ WHO = w; try { localStorage.setItem('vpc-who', w); } catch(e){} $('whoBtn').textContent = avOf(w) + ' ' + WHO_NAME[w]; renderStores(); }
+const AVATARS = ['🧔','👨','🧑‍🔧','🧑‍🍳','🦸‍♂️','🐻','🦊','🐺','🏒','🎮','🚗','👩','👩‍🦰','👱‍♀️','🧑‍🎨','👸','🦄','🐱','🌸','🌻','💐','☕','🍕','🛒'];
+let AV = (() => { try { return JSON.parse(localStorage.getItem('vpc-av') || '{}') || {}; } catch(e){ return {}; } })();
+const avOf = w => AV[w] || (w === 'devon' ? '🧔' : w === 'alyssa' ? '👩' : '🙂');
+function askWho(){
+  df.innerHTML = `<h3>Who's shopping?</h3><div class="whogrid">${Object.entries(WHO_NAME).map(([k, n]) => `<button type="button" class="whob${WHO === k ? ' on' : ''}" data-who="${k}"><span class="av">${avOf(k)}</span>${n}</button>`).join('')}</div>
+   <h4 style="margin:16px 0 6px">Pick ${WHO ? 'your' : 'an'} avatar${WHO ? ' (' + WHO_NAME[WHO] + ')' : ''}</h4><div class="avgrid">${AVATARS.map(a => `<button type="button" data-av="${a}" class="${WHO && avOf(WHO) === a ? 'on' : ''}">${a}</button>`).join('')}</div>
+   <p class="note">Your avatar shows next to things you add to the shared list.</p>
+   <div class="dacts"><button type="button" id="syncSet">${SYNC.id ? '🔗 Shared list: on' : '🔗 Share the list'}</button><button type="button" class="primary" id="whoOk">Done</button></div>`;
+  df.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { setWho(b.dataset.who); askWho(); });
+  df.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { if(!WHO){ alert('Pick Alyssa or Devon first.'); return; } AV[WHO] = b.dataset.av; try { localStorage.setItem('vpc-av', JSON.stringify(AV)); } catch(e){} syncMeta(); askWho(); setWho(WHO); });
+  $('whoOk').onclick = () => { if(!WHO){ alert('Pick Alyssa or Devon.'); return; } dlg.close(); };
+  $('syncSet').onclick = openSync;
+  if(!dlg.open) dlg.showModal();
+}
+function openDirections(k){
+  const st = STORES[k], q = encodeURIComponent(st.name + ', ' + st.addr), L = STORELOC[k];
+  const ll = L ? `${L.lat},${L.lng}` : '';
+  df.innerHTML = `<h3>Directions to ${esc(NAMES[k])}</h3><p class="note" style="margin-top:0">${esc(st.addr)}</p><div class="dirgrid">
+    <a class="sbtn" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">Google Maps</a>
+    <a class="sbtn" href="https://waze.com/ul?${ll ? 'll=' + ll : 'q=' + q}&navigate=yes" target="_blank" rel="noopener">Waze</a>
+    <a class="sbtn" href="geo:${ll || '0,0'}?q=${q}">Other map app (Android asks which)</a>
+    <a class="sbtn" href="https://maps.apple.com/?daddr=${q}" target="_blank" rel="noopener">Apple Maps</a></div>
+    <div class="dacts"><button type="button" id="dirX">Cancel</button></div>`;
+  $('dirX').onclick = () => dlg.close(); df.querySelectorAll('.dirgrid a').forEach(a => a.addEventListener('click', () => setTimeout(() => dlg.close(), 300)));
+  dlg.showModal();
+}
+$('whoBtn').onclick = askWho;
+$('stores').addEventListener('click', e => { const d = e.target.closest('[data-dir]'); if(d){ e.stopPropagation(); openDirections(d.dataset.dir); } }, true);
+
+/* ---------- shared list through jsonblob.com (free public JSON storage; anyone with the link can see it) ---------- */
+const BLOB = 'https://jsonblob.com/api/jsonBlob';
+let SYNC = (() => { try { return JSON.parse(localStorage.getItem('vpc-sync') || '{}') || {}; } catch(e){ return {}; } })();
+let META = (() => { try { return JSON.parse(localStorage.getItem('vpc-meta') || '{}') || {}; } catch(e){ return {}; } })(); // id -> {n, who, at, del}
+let FEED = (() => { try { return JSON.parse(localStorage.getItem('vpc-feed') || '[]') || []; } catch(e){ return []; } })();
+let syncBusy = false, syncTimer = null, syncDirty = false, syncErr = '';
+const saveSyncState = () => { try { localStorage.setItem('vpc-sync', JSON.stringify(SYNC)); localStorage.setItem('vpc-meta', JSON.stringify(META)); localStorage.setItem('vpc-feed', JSON.stringify(FEED.slice(-60))); } catch(e){} };
+function noteListChange(prev){
+  const now = Date.now(), ids = new Set([...Object.keys(prev || {}), ...Object.keys(list)]);
+  for(const id of ids){ const a = prev?.[id] || 0, b2 = list[id] || 0; if(a === b2) continue;
+    META[id] = {n:b2, who:WHO || '', at:now, del: !b2};
+    if(!a && b2 || a && !b2) FEED.push({id, t:(getItem(id) || {}).t || id, who:WHO || '', act: b2 ? 'add' : 'remove', at:now}); }
+  saveSyncState(); if(SYNC.id){ syncDirty = true; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 800); }
+}
+function syncMeta(){ if(SYNC.id){ syncDirty = true; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 500); } }
+function payload(){
+  const vars = {}; for(const id of Object.keys(META)) if(VAR[id]) vars[id] = VAR[id];
+  return {v:1, meta:META, vars, feed:FEED.slice(-60), av:AV, at:Date.now()};
+}
+function mergeRemote(r){
+  if(!r || typeof r !== 'object') return false;
+  let changed = false;
+  for(const [id, m] of Object.entries(r.meta || {})){ const mine = META[id]; if(!mine || m.at > mine.at){ META[id] = m; changed = true; } }
+  for(const [id, v] of Object.entries(r.vars || {})) if(!VAR[id]){ VAR[id] = v; changed = true; }
+  const seen = new Set(FEED.map(f => f.at + f.id + f.act)); for(const f of r.feed || []) if(!seen.has(f.at + f.id + f.act)){ FEED.push(f); changed = true; }
+  FEED.sort((a,b) => a.at - b.at);
+  for(const [w, a] of Object.entries(r.av || {})) if(w !== WHO && AV[w] !== a){ AV[w] = a; changed = true; }
+  if(changed){
+    const nl = {}; for(const [id, m] of Object.entries(META)) if(!m.del && m.n > 0 && getItem(id)) nl[id] = m.n;
+    list = nl; try { localStorage.setItem('vpc-list', JSON.stringify(list)); localStorage.setItem('vpc-av', JSON.stringify(AV)); } catch(e){} _prevList = {...list};
+    saveVar(); saveSyncState();
+  }
+  return changed;
+}
+async function syncNow(){
+  if(!SYNC.id || syncBusy) return; syncBusy = true;
+  try {
+    const r = await fetch(`${BLOB}/${encodeURIComponent(SYNC.id)}`, {headers:{Accept:'application/json'}, cache:'no-store'});
+    if(r.status === 404){ syncErr = 'The shared list was not found. It may have expired; create a new one.'; }
+    else if(r.ok){
+      const changed = mergeRemote(await r.json());
+      if(syncDirty || changed){
+        const w = await fetch(`${BLOB}/${encodeURIComponent(SYNC.id)}`, {method:'PUT', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify(payload())});
+        if(w.ok){ syncDirty = false; syncErr = ''; SYNC.last = Date.now(); saveSyncState(); } else syncErr = 'Could not save to the shared list (' + w.status + ').';
+      } else { syncErr = ''; SYNC.last = Date.now(); saveSyncState(); }
+      if(changed){ $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length; rerender(); }
+      renderFeed();
+    } else syncErr = 'Shared list error (' + r.status + ').';
+  } catch(e){ syncErr = 'Offline or the shared-list service is down. Changes will sync later.'; }
+  syncBusy = false;
+}
+async function createShared(){
+  const r = await fetch(BLOB, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify(payload())});
+  if(!r.ok) throw new Error('status ' + r.status);
+  const loc = r.headers.get('Location') || r.headers.get('location') || r.headers.get('X-jsonblob') || r.headers.get('x-jsonblob-id') || '';
+  const id = (loc.match(/([A-Za-z0-9-]{8,})\/?$/) || [])[1];
+  if(!id) throw new Error('no-id');
+  return id;
+}
+const shareLink = () => location.href.split('#')[0] + '#share=' + SYNC.id;
+function openSync(){
+  df.innerHTML = `<h3>🔗 Shared list</h3>
+   ${SYNC.id ? `<p>This phone is sharing the trip list. ${SYNC.last ? 'Last synced ' + esc(ago(new Date(SYNC.last).toISOString())) + '.' : ''}</p>${syncErr ? `<p class="note" style="color:var(--warn)">${esc(syncErr)}</p>` : ''}
+     <label>Link for the other phone<input id="shLink" readonly value="${esc(shareLink())}"></label>
+     <div class="dacts" style="justify-content:flex-start"><button type="button" class="primary" id="shCopy">Copy link</button>${navigator.share ? '<button type="button" id="shShare">Send…</button>' : ''}<button type="button" id="shNow">Sync now</button><button type="button" id="shOff">Stop sharing on this phone</button></div>`
+   : `<p>Share one trip list between your phones. When one of you adds something, the other sees it (with who added it) within a minute.</p>
+     <p class="note">Uses jsonblob.com, a free public storage site, so there's no account to set up. Anyone who has the link could see or change the list, so only send it to each other.</p>
+     <div class="dacts" style="justify-content:flex-start"><button type="button" class="primary" id="shNew">Start a shared list</button></div>
+     <label style="margin-top:12px">Or paste the link or code from the other phone<input id="shJoin" placeholder="…#share=abc123 or abc123"></label>
+     <div class="dacts" style="justify-content:flex-start"><button type="button" id="shJoinBtn">Join</button></div>
+     <details class="note" style="margin-top:10px"><summary>If “Start a shared list” doesn't work</summary>Open jsonblob.com, replace the text in the editor with {} and press Save. Copy the web address it goes to and paste it in the box above, then tap Join.</details>`}
+   <p class="note" id="shMsg"></p><div class="dacts"><button type="button" id="shX">Close</button></div>`;
+  $('shX').onclick = () => dlg.close();
+  if(SYNC.id){
+    $('shCopy').onclick = async () => { try { await navigator.clipboard.writeText(shareLink()); $('shMsg').textContent = 'Copied. Send it to the other phone and open it there.'; } catch(e){ $('shLink').select(); $('shMsg').textContent = 'Press and hold the link to copy it.'; } };
+    if($('shShare')) $('shShare').onclick = () => navigator.share({title:'Our grocery list', url:shareLink()}).catch(() => {});
+    $('shNow').onclick = async () => { $('shMsg').textContent = 'Syncing…'; syncDirty = true; await syncNow(); $('shMsg').textContent = syncErr || 'Up to date.'; };
+    $('shOff').onclick = () => { if(confirm('Stop sharing on this phone? Your list stays here.')){ SYNC = {}; saveSyncState(); openSync(); } };
+  } else {
+    $('shNew').onclick = async () => { $('shMsg').textContent = 'Creating…'; try { SYNC = {id: await createShared(), last:Date.now()}; for(const id of Object.keys(list)) if(!META[id]) META[id] = {n:list[id], who:WHO, at:Date.now()}; saveSyncState(); syncDirty = true; await syncNow(); openSync(); } catch(e){ $('shMsg').textContent = "Couldn't create it automatically. Use the steps below instead."; } };
+    $('shJoinBtn').onclick = async () => { const v = $('shJoin').value.trim(); const id = (v.match(/share=([A-Za-z0-9-]+)/) || v.match(/jsonBlob\/([A-Za-z0-9-]+)/i) || v.match(/jsonblob\.com\/([A-Za-z0-9-]+)/i) || v.match(/^([A-Za-z0-9-]{8,})$/) || [])[1]; if(!id){ $('shMsg').textContent = "That doesn't look like a shared-list link."; return; } await joinShared(id); openSync(); };
+  }
+  if(!dlg.open) dlg.showModal();
+}
+async function joinShared(id){
+  SYNC = {id}; for(const k of Object.keys(list)) if(!META[k]) META[k] = {n:list[k], who:WHO, at:Date.now()};
+  saveSyncState(); syncDirty = true; await syncNow();
+}
+/* "Devon added bread": news since this phone last looked, and who added each trip item */
+function renderFeed(){
+  const el = $('feed'); if(!el) return;
+  const seenAt = +(localStorage.getItem('vpc-feedseen') || 0);
+  const news = FEED.filter(f => f.at > seenAt && f.who && f.who !== WHO && f.act === 'add');
+  if(!news.length){ el.innerHTML = ''; return; }
+  const by = {}; for(const f of news) (by[f.who] = by[f.who] || []).push(f.t);
+  el.innerHTML = `<div class="feedbox">${Object.entries(by).map(([w, ts]) => `<div><span class="av">${avOf(w)}</span><b>${esc(WHO_NAME[w] || w)}</b> added ${esc(ts.slice(0, 6).join(', '))}${ts.length > 6 ? ` and ${ts.length - 6} more` : ''} to the shopping list</div>`).join('')}<button type="button" id="feedOk">Got it</button></div>`;
+  $('feedOk').onclick = () => { try { localStorage.setItem('vpc-feedseen', String(Date.now())); } catch(e){} renderFeed(); };
+}
+const addedBy = id => { const m = META[id]; return m && m.who && !m.del ? `<small class="addby">${avOf(m.who)} ${esc(WHO_NAME[m.who] || m.who)} added ${esc(ago(new Date(m.at).toISOString()))}</small>` : ''; };
+function syncBoot(){
+  const hm = location.hash.match(/share=([A-Za-z0-9-]+)/);
+  if(hm && hm[1] !== SYNC.id){ joinShared(hm[1]).then(() => { history.replaceState(null, '', location.pathname + location.search); rerender(); }); }
+  else if(SYNC.id) syncNow();
+  renderFeed();
+  window.addEventListener('hashchange', () => { const m = location.hash.match(/share=([A-Za-z0-9-]+)/); if(m && m[1] !== SYNC.id) joinShared(m[1]).then(() => { history.replaceState(null, '', location.pathname + location.search); rerender(); }); });
+  setInterval(() => { if(!document.hidden && SYNC.id) syncNow(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden && SYNC.id) syncNow(); });
+}
 /* ---------- load ---------- */
 const rerender = () => { if(!D) return; if(!$('planView').hidden) renderPlan(); else if(!$('tripView').hidden) renderTrip(); else if(!$('dealsView').hidden) renderDeals(); else renderCompare(); };
 try { manual = JSON.parse(localStorage.getItem('vpc-wm') || '{}') || {}; } catch(e){ manual = {}; }
@@ -1714,6 +1878,8 @@ renderChips(); renderCompare(); renderFresh(); $('listCount').textContent = Obje
 loadFlyers();
 loadMuseFile();
 renderStores(); setInterval(renderStores, 60000);
+if(WHO) $('whoBtn').textContent = avOf(WHO) + ' ' + WHO_NAME[WHO]; else setTimeout(askWho, 300);
+syncBoot();
 if(arriveOn) setArrive(true);
 $('xBtn').onclick = () => setExpress(!express); $('xBtn').setAttribute('aria-pressed', express); $('xBtn').textContent = express ? '⚡ Express: on' : '⚡ Express: off'; renderCompare();
 
