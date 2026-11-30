@@ -152,12 +152,8 @@ button.plan.sel{border-color:var(--wm);box-shadow:0 0 0 2px var(--wm) inset;back
 .ctrow.skip{opacity:.5}.srct{font-size:11px;font-weight:700;color:var(--mute);margin-left:4px}.srct.rc{color:var(--good)}
 .ctadd{margin-top:12px}.ctadd input{font:16px Archivo,sans-serif;width:100%}
 .sugg{display:flex;flex-direction:column;gap:6px;margin-top:6px}.sugg button{min-height:40px;text-align:left;font-size:14px;font-weight:600}
-.row.glow{border:2px solid #1fa35a;border-radius:14px;padding:14px 12px;margin:6px 0;background:light-dark(#effbf3,#0e2618);box-shadow:0 0 16px #1fa35a55}
-.row.glow.ess{box-shadow:0 0 22px #1fa35a99;border-width:3px}
-@media(prefers-reduced-motion:no-preference){.row.glow{animation:glowp 2.6s ease-in-out infinite}@keyframes glowp{50%{box-shadow:0 0 26px #1fa35a88}}}
-.flydeal{display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:#1fa35a;color:#fff;font-size:13px;line-height:1.35;text-decoration:none}.flydeal b{font-weight:800}.flydeal i{opacity:.85}
-.essb{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:#1fa35a;color:#fff;vertical-align:middle;margin-right:4px}.flydeal .essb{background:#fff;color:#1a7a44}
-.dl li.glow,.lists li.glow{background:light-dark(#effbf3,#0e2618);box-shadow:inset 4px 0 0 #1fa35a;padding-left:8px;border-radius:6px}.dl li.glow.ess{box-shadow:inset 6px 0 0 #1fa35a,0 0 12px #1fa35a55}
+.flydeal{display:block;margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--card);border-left:4px solid #1a7a44;color:var(--ink);font-size:13px;line-height:1.35;text-decoration:none}.flydeal b{font-weight:800}.flydeal i{opacity:.85}
+.essb{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;border:1px solid var(--line);color:var(--mute);vertical-align:middle;margin-right:4px}
 .gtxt{color:light-dark(#137a3f,#6fe0a0) !important;font-weight:800}.glowsum b{color:#1fa35a}.dl a.p{color:inherit;text-decoration:none}
 .altr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.altadd{min-height:32px;padding:0 10px;font-size:12px}.altadd.on{background:var(--nf);color:var(--nfink);border-color:var(--nf)}
 .stores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:640px}
@@ -176,6 +172,13 @@ button.plan.sel{border-color:var(--wm);box-shadow:0 0 0 2px var(--wm) inset;back
 #list.only-nf .alts>div:not(.altc-nf),#list.only-ss .alts>div:not(.altc-ss),#list.only-wm .alts>div:not(.altc-wm){display:none}
 @media(max-width:900px){#list.only .row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.sname{font-size:14px}.sbtnf{flex-direction:column;align-items:flex-start;gap:4px}}
+.barr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#xBtn{min-height:40px;font-size:14px}#xBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xrow{display:grid;grid-template-columns:6px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;min-height:58px}
+.xrow:active{background:var(--card)}.xbar{align-self:stretch;border-radius:3px;background:var(--line)}.xbar.nf{background:var(--nf)}.xbar.ss{background:var(--ss)}.xbar.wm{background:var(--wm)}
+.xmain{display:flex;flex-direction:column;min-width:0}.xmain b{font-size:16px;line-height:1.2;font-weight:800}.xmain small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xfly{color:light-dark(#137a3f,#6fe0a0);font-weight:700}.xp{font:900 19px Archivo,sans-serif;white-space:nowrap;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.xsale{font-size:11px;font-weight:800;color:#fff;background:#d62b1f;border-radius:5px;padding:0 5px}
+.xadd{min-height:44px;min-width:44px;padding:0;font-size:22px;border-radius:12px}.xadd.on{background:var(--nf);color:var(--nfink);border-color:var(--nf)}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -226,12 +229,12 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
   <section id="compareView">
    <form class="search" id="sf" role="search"><input id="q" type="search" placeholder="Search, e.g. rice, butter, Kraft" autocomplete="off" aria-label="Search products"></form>
    <div class="chips" id="chips"></div>
-   <p class="note">No Frills and Superstore: in-stock items at their Vernon stores, from their websites, refreshed every few hours. Walmart: weekly prices from Muse, your receipts, or typed in by hand (tap “Update” on a Walmart price). Orange boxes are this week's flyer prices from reebee/Flipp; green means a flyer beats the other stores. Tap a store at the top to see only that store. “Same size” compares stores at the same amount; “per $1” is how much you get for a dollar.</p>
+   <p class="note">No Frills and Superstore: in-stock items at their Vernon stores, from their websites, refreshed every few hours. Walmart: weekly prices from Muse, your receipts, or typed in by hand (tap “Update” on a Walmart price). Orange boxes are this week's flyer prices from reebee/Flipp. Tap ⚡ Express for a quick one-line list; tap a product to see everything. Tap a store at the top to see only that store. “Same size” compares stores at the same amount; “per $1” is how much you get for a dollar.</p>
    <div style="height:14px"></div>
    <div id="onlyBar"></div>
    <div class="summary" id="summary"></div>
    <div class="bar"><h2 id="count"></h2>
-    <select id="sort" aria-label="Sort"><option value="sale" selected>Sort: biggest sales</option><option value="cat">Sort: aisle</option><option value="save">Sort: biggest difference</option><option value="name">Sort: A–Z</option></select></div>
+    <span class="barr"><button type="button" id="xBtn" aria-pressed="false">⚡ Express</button><select id="sort" aria-label="Sort"><option value="sale" selected>Sort: biggest sales</option><option value="cat">Sort: aisle</option><option value="save">Sort: biggest difference</option><option value="name">Sort: A–Z</option></select></span></div>
    <div id="list"></div>
   </section>
   <section id="dealsView" hidden><div id="deals"></div></section>
@@ -435,12 +438,13 @@ function renderCompare(){
   $('count').textContent = (q || cat) ? `${items.length} product${items.length === 1 ? '' : 's'}${q ? ' for “' + q + '”' : ''}${cat ? ' in ' + cat : ''}` : `All ${items.length} products`;
   const wins = {nf:0, ss:0, wm:0}; for(const {cmp} of items) if(cmp.win) wins[cmp.win]++;
   const onSale = items.filter(x => saleScore(x.it) >= 0.05).length, glow = items.filter(x => flyDeal(x.it)).length;
-  $('summary').innerHTML = items.length ? `<div class="sum"><b style="color:#d62b1f">${onSale}</b><span>on sale now</span></div><div class="sum glowsum"><b>${glow}</b><span>flyer deals that beat the other stores</span></div>` + KEYS.map(k => `<div class="sum"><b class="w-${k}">${wins[k]}</b><span>cheapest at ${NAMES[k]}</span></div>`).join('') : '';
+  $('summary').innerHTML = items.length ? `<div class="sum"><b style="color:#d62b1f">${onSale}</b><span>on sale now</span></div><div class="sum"><b>${glow}</b><span>flyer deals that beat the other stores</span></div>` + KEYS.map(k => `<div class="sum"><b class="w-${k}">${wins[k]}</b><span>cheapest at ${NAMES[k]}</span></div>`).join('') : '';
   $('list').innerHTML = items.map(({it, cmp}) => {
     const tr = trend(it);
     const dl = flyDeal(it), ess = ESS.has(it.id);
-    return `<div class="row${dl ? ' glow' + (ess ? ' ess' : '') : ''}"><div class="what"><h3>${esc(it.t)}${ess ? ' <span class="essb">Essential</span>' : ''}</h3><div class="cat">${esc(it.cat)}</div>${dl ? dealBanner(it, dl, false) : ''}
-     <div class="acts"><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓ On list' : '+ Add to trip'}</button></div>
+    if(express && !expanded.has(it.id)) return xRow(it, cmp, dl);
+    return `<div class="row"><div class="what"><h3>${esc(it.t)}${ess ? ' <span class="essb">Essential</span>' : ''}</h3><div class="cat">${esc(it.cat)}</div>${dl ? dealBanner(it, dl, false) : ''}
+     <div class="acts"><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓ On list' : '+ Add to trip'}</button>${express ? `<button type="button" data-collapse="${esc(it.id)}">▲ Less</button>` : ''}</div>
      ${tr.map(t => `<div class="trend${t.up ? ' up' : ''}">${esc(t.t)}</div>`).join('')}${verdict(it,cmp)}${otherFly(it)}</div>
      ${KEYS.map(k => tag(it,k,cmp)).join('')}${altsHtml(it)}</div>`;
   }).join('') || `<div class="empty">“${esc(q)}” isn't one of the products this app tracks yet.</div>`;
@@ -465,7 +469,7 @@ function renderDeals(){
   const by = {}; for(const r of rows) (by[r.x.k] = by[r.x.k] || []).push(r);
   const order = ['nf','ss','wm','sw','so'].filter(k => by[k]);
   const li = (it, x, glow) => `<li class="${glow ? 'glow' + (ESS.has(it.id) ? ' ess' : '') : ''}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : '<span></span>'}<span><b>${esc(it.t)}</b>${ESS.has(it.id) ? ' <span class="essb">Essential</span>' : ''}<small>${flyLine(it, x)} · until ${esc(day(x.to.slice(0,10)))}${glow ? ` · <b class="gtxt">${Math.round(glow.save * 100)}% less than ${esc(NAMES[glow.vs])}</b>` : ''}</small></span><a class="p" href="${esc(flyHref(x.k, x))}" target="_blank" rel="noopener">${money(x.p)}${x.post ? ' <small>' + esc(x.post) + '</small>' : ''}</a><button type="button" data-add="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}">${list[it.id] ? '✓' : '+'}</button></li>`;
-  $('deals').innerHTML = `<p class="note" style="margin-top:0">This week's flyer prices in Vernon for products on this page, from reebee/Flipp. Green means the flyer price beats the shelf price at the other stores. Flyer items can be a different size or brand, so check the size.</p>`
+  $('deals').innerHTML = `<p class="note" style="margin-top:0">This week's flyer prices in Vernon for products on this page, from reebee/Flipp. The first section lists flyer prices that beat the shelf price at the other stores. Flyer items can be a different size or brand, so check the size.</p>`
    + (beat.length ? `<h2 style="font-size:19px;margin:18px 0 6px">Beats the other stores <span style="color:var(--mute);font-weight:600;font-size:14px">${beat.length} deals, essentials first</span></h2><ul class="dl">${beat.map(({it, dl}) => li(it, dl.f, dl)).join('')}</ul>` : '')
    + (order.map(k => `<h2 style="font-size:19px;margin:18px 0 6px">${FNAMES[k]} <span style="color:var(--mute);font-weight:600;font-size:14px">${by[k].length} deals</span></h2><ul class="dl">${by[k].sort((a,b) => a.it.cat.localeCompare(b.it.cat)).map(({it, x}) => { const dl = flyDeal(it); return li(it, x, dl && dl.f === x ? dl : null); }).join('')}</ul>`).join('') || '<div class="empty">No flyer deals matched this week.</div>');
 }
@@ -791,9 +795,12 @@ $('sf').addEventListener('submit', e => e.preventDefault());
 $('sort').addEventListener('change', renderCompare);
 $('thresh').addEventListener('input', renderTrip);
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if(!b) return; cat = b.dataset.cat; renderChips(); renderCompare(); });
+$('list').addEventListener('keydown', e => { const xr = e.target.closest && e.target.closest('.xrow'); if(xr && (e.key === 'Enter' || e.key === ' ') && e.target === xr){ e.preventDefault(); expanded.add(xr.dataset.x); renderCompare(); } });
 $('list').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-more]'); if(d){ if(d.open) openMore.add(d.dataset.more); else openMore.delete(d.dataset.more); } }, true);
 $('onlyBar').addEventListener('click', e => { if(e.target.closest('[data-only]')){ storeOnly = ''; renderStores(); renderCompare(); } });
 $('list').addEventListener('click', e => {
+  const cl = e.target.closest('[data-collapse]'); if(cl){ expanded.delete(cl.dataset.collapse); renderCompare(); return; }
+  const xr = e.target.closest('.xrow'); if(xr && !e.target.closest('[data-add]')){ expanded.add(xr.dataset.x); renderCompare(); return; }
   const ed = e.target.closest('[data-edit]'); if(ed){ openEdit(ed.dataset.edit); return; }
   const al = e.target.closest('[data-alt]'); if(al){ openMore.add(al.dataset.alt); toggleAlt(al.dataset.alt, al.dataset.k, +al.dataset.ai); renderCompare(); return; }
   const b = e.target.closest('[data-add]'); if(!b) return; const id = b.dataset.add; if(list[id]) delete list[id]; else list[id] = 1; saveList(); renderCompare(); $('listCount').textContent = Object.keys(list).length; });
@@ -1485,6 +1492,23 @@ $('stores').addEventListener('click', e => {
   const b = e.target.closest('[data-only]'); if(!b) return;
   storeOnly = storeOnly === b.dataset.only ? '' : b.dataset.only; renderStores(); show('c');
 });
+
+/* ---------- express mode: one tidy line per product, tap to expand ---------- */
+let express = (() => { try { const v = localStorage.getItem('vpc-express'); return v === null ? matchMedia('(max-width:700px)').matches : v === '1'; } catch(e){ return false; } })();
+const expanded = new Set();
+function xRow(it, cmp, dl){
+  const ks = storeOnly ? [storeOnly] : KEYS;
+  let best = null; for(const k of ks){ const s2 = stdOf(it,k); if(s2 && (!best || unit(s2) < unit(best.s))) best = {k, s:s2}; }
+  const fl = dl && (!storeOnly || dl.f.k === storeOnly) ? dl.f : null;
+  const sale = best && saleOf(best.s) >= 0.05 ? `<span class="xsale">${Math.round(saleOf(best.s) * 100)}% off</span>` : '';
+  const sub = best ? `${esc(NAMES[best.k])} · ${esc(sizeLabel(it.dim, best.s))}${cmp.win && !storeOnly && cmp.pct >= 1 ? ` · ${Math.round(cmp.pct)}% less` : ''}` : (it.nf === undefined && it.ss === undefined ? 'Prices at next refresh' : 'Not in stock');
+  return `<div class="xrow" data-x="${esc(it.id)}" role="button" tabindex="0" aria-label="${esc(it.t)}, tap for details">
+   <span class="xbar ${best ? best.k : ''}"></span>
+   <span class="xmain"><b>${esc(it.t)}</b><small>${sub}${fl ? ` · <span class="xfly">flyer ${money(fl.p)} at ${esc(FNAMES[fl.k])}</span>` : ''}</small></span>
+   <span class="xp">${best ? money(best.s.p) : '—'}${sale}</span>
+   <button type="button" class="xadd${list[it.id] ? ' on' : ''}" data-add="${esc(it.id)}" aria-label="${list[it.id] ? 'On trip list' : 'Add to trip'}">${list[it.id] ? '✓' : '+'}</button></div>`;
+}
+function setExpress(v){ express = v; try { localStorage.setItem('vpc-express', v ? '1' : '0'); } catch(e){} expanded.clear(); $('xBtn').setAttribute('aria-pressed', v); $('xBtn').textContent = v ? '⚡ Express: on' : '⚡ Express: off'; renderCompare(); }
 /* ---------- load ---------- */
 const rerender = () => { if(!D) return; if(!$('planView').hidden) renderPlan(); else if(!$('tripView').hidden) renderTrip(); else if(!$('dealsView').hidden) renderDeals(); else renderCompare(); };
 try { manual = JSON.parse(localStorage.getItem('vpc-wm') || '{}') || {}; } catch(e){ manual = {}; }
@@ -1494,6 +1518,7 @@ renderChips(); renderCompare(); renderFresh(); $('listCount').textContent = Obje
 loadFlyers();
 loadMuseFile();
 renderStores(); setInterval(renderStores, 60000);
+$('xBtn').onclick = () => setExpress(!express); $('xBtn').setAttribute('aria-pressed', express); $('xBtn').textContent = express ? '⚡ Express: on' : '⚡ Express: off'; renderCompare();
 
 }
 
