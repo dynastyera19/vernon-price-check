@@ -247,6 +247,7 @@ body.shopping{overflow:hidden}
 .xd-list li small{grid-column:1/3;color:var(--mute);font-size:12.5px}.xd-p{font-weight:800}
 .xd-acts button[data-track].on{background:var(--ink);color:var(--bg)}.xd-acts button[data-fav]{font-size:20px;color:#e0a100}
 .xd-acts{display:grid;grid-template-columns:1fr 48px auto auto;gap:8px;margin-top:12px}.xd-acts button{min-height:46px}
+.cfbox{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--card)}.cfbox summary{cursor:pointer;min-height:36px}.cfbox label{margin-top:8px}.cfbox input{width:100%;font:16px Archivo,sans-serif}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -1492,9 +1493,7 @@ function applyState(s){
   try { localStorage.setItem('vpc-list', JSON.stringify(list)); } catch(e){}
 }
 let lastState = '';
-async function pollState(){
-  try { const r = await fetch('/api/state', {cache:'no-store'}); const t = await r.text(); if(t !== lastState){ lastState = t; applyState(JSON.parse(t)); renderFresh(); rerender(); if(D) $('listCount').textContent = Object.keys(list).filter(id => getItem(id)).length; } } catch(e){}
-}
+async function pollState(){ /* old Cloudflare Pages backend, no longer used */ }
 
 /* ---------- flyer deals (Flipp / reebee data, loaded live) ---------- */
 const FLYER_STORES = {'Walmart':'wm', 'No Frills':'nf', 'Real Canadian Superstore':'ss', 'Safeway':'sw', 'Save-On-Foods':'so'};
@@ -2028,13 +2027,17 @@ function mergeRemote(r){
 async function syncNow(){
   if(!SYNC.id || syncBusy) return; syncBusy = true;
   try {
-    const r = await fetch(`${BLOB}/${encodeURIComponent(SYNC.id)}`, {headers:{Accept:'application/json'}, cache:'no-store'});
-    if(r.status === 404){ syncErr = 'The shared list was not found. It may have expired; create a new one.'; }
+    const E = syncEndpoint();
+    const r = await fetch(E.url, {headers:{Accept:'application/json', ...E.h}, cache:'no-store'});
+    if(r.status === 401){ syncErr = 'Wrong family PIN. Check it under Shared list.'; }
+    else if(r.status === 404){ syncErr = 'The shared list was not found. It may have expired; create a new one.'; }
     else if(r.ok){
       const changed = mergeRemote(await r.json());
       if(syncDirty || changed){
-        const w = await fetch(`${BLOB}/${encodeURIComponent(SYNC.id)}`, {method:'PUT', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify(payload())});
-        if(w.ok){ syncDirty = false; syncErr = ''; SYNC.last = Date.now(); saveSyncState(); } else syncErr = 'Could not save to the shared list (' + w.status + ').';
+        const w = await fetch(E.url, {method:'PUT', headers:{'Content-Type':'application/json', Accept:'application/json', ...E.h}, body:JSON.stringify(payload())});
+        if(w.ok){ syncDirty = false; syncErr = ''; SYNC.last = Date.now(); saveSyncState(); }
+        else if(w.status === 429){ syncErr = ''; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 3000); }
+        else syncErr = 'Could not save to the shared list (' + w.status + ').';
       } else { syncErr = ''; SYNC.last = Date.now(); saveSyncState(); }
       if(changed){ $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length; rerender(); }
       renderFeed();
@@ -2050,28 +2053,42 @@ async function createShared(){
   if(!id) throw new Error('no-id');
   return id;
 }
-const shareLink = () => location.href.split('#')[0] + '#share=' + SYNC.id;
+const syncEndpoint = () => SYNC.cf ? {url:SYNC.cf.replace(/\/+$/, '') + '/state', h:{'X-Family-Pin':SYNC.pin || ''}} : {url:`${BLOB}/${encodeURIComponent(SYNC.id)}`, h:{}};
+const shareLink = () => location.href.split('#')[0] + (SYNC.cf ? '#cf=' + encodeURIComponent(SYNC.cf) + '&pin=' + encodeURIComponent(SYNC.pin || '') : '#share=' + SYNC.id);
+async function connectCF(url, pin){
+  url = String(url || '').trim().replace(/\/+$/, ''); if(!/^https:\/\/[^\s/]+\.[^\s/]+/.test(url)) return 'That should be your worker address, like https://vernon-sync.yourname.workers.dev';
+  if(!pin) return 'Enter the family PIN.';
+  try { const r = await fetch(url + '/state', {headers:{'X-Family-Pin':pin, Accept:'application/json'}, cache:'no-store'});
+    if(r.status === 401) return 'The worker answered, but that PIN is wrong.';
+    if(!r.ok) return 'The worker answered with an error (' + r.status + '). Check the KV binding is named FAMILY.';
+    await r.json();
+  } catch(e){ return "Couldn't reach that address. Check it's typed exactly and the worker is deployed."; }
+  for(const k of Object.keys(list)) if(!META[k]) META[k] = {n:list[k], who:WHO, at:Date.now()};
+  SYNC = {id:'cf', cf:url, pin, last:Date.now()}; saveSyncState(); syncDirty = true; await syncNow(); return '';
+}
 function openSync(){
   df.innerHTML = `<h3>🔗 Shared list</h3>
+   ${SYNC.cf ? `<p class="note" style="margin-top:0">☁️ Using your own Cloudflare: <b>${esc(SYNC.cf.replace(/^https:\/\//, ''))}</b></p>` : SYNC.id ? `<p class="note" style="margin-top:0">Using the free public storage site.</p>` : ''}
    ${SYNC.id ? `<p>This phone is sharing the trip list. ${SYNC.last ? 'Last synced ' + esc(ago(new Date(SYNC.last).toISOString())) + '.' : ''}</p>${syncErr ? `<p class="note" style="color:var(--warn)">${esc(syncErr)}</p>` : ''}
      <label>Link for the other phone<input id="shLink" readonly value="${esc(shareLink())}"></label>
      <div class="dacts" style="justify-content:flex-start"><button type="button" class="primary" id="shCopy">Copy link</button>${navigator.share ? '<button type="button" id="shShare">Send…</button>' : ''}<button type="button" id="shNow">Sync now</button><button type="button" id="shOff">Stop sharing on this phone</button></div>`
-   : `<p>Share one trip list between your phones. When one of you adds something, the other sees it (with who added it) within a minute.</p>
-     <p class="note">Uses jsonblob.com, a free public storage site, so there's no account to set up. Anyone who has the link could see or change the list, so only send it to each other.</p>
-     <div class="dacts" style="justify-content:flex-start"><button type="button" class="primary" id="shNew">Start a shared list</button></div>
-     <label style="margin-top:12px">Or paste the link or code from the other phone<input id="shJoin" placeholder="…#share=abc123 or abc123"></label>
-     <div class="dacts" style="justify-content:flex-start"><button type="button" id="shJoinBtn">Join</button></div>
-     <details class="note" style="margin-top:10px"><summary>If “Start a shared list” doesn't work</summary>Open jsonblob.com, replace the text in the editor with {} and press Save. Copy the web address it goes to and paste it in the box above, then tap Join.</details>`}
+   : `<p>Not connected yet. The app connects to your family Cloudflare automatically; if it didn't, enter the details below.</p>`}
+   ${SYNC.cf ? '' : `<details class="cfbox" ${SYNC.id ? '' : 'open'}><summary><b>☁️ Use our Cloudflare</b> (private, with a family PIN)</summary>
+     <label>Worker address<input id="cfUrl" placeholder="https://vernon-sync.yourname.workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+     <label>Family PIN<input id="cfPin" type="password" autocomplete="off"></label>
+     <div class="dacts" style="justify-content:flex-start"><button type="button" class="primary" id="cfGo">Connect</button></div>
+     <p class="note">${SYNC.id ? 'Your current list moves over. Then send Alyssa the new link from here.' : ''}</p></details>`}
    <p class="note" id="shMsg"></p><div class="dacts"><button type="button" id="shX">Close</button></div>`;
   $('shX').onclick = () => dlg.close();
+  if($('cfGo')) $('cfGo').onclick = async () => { $('shMsg').textContent = 'Connecting…'; const err = await connectCF($('cfUrl').value, $('cfPin').value); if(err) $('shMsg').textContent = err; else openSync(); };
   if(SYNC.id){
     $('shCopy').onclick = async () => { try { await navigator.clipboard.writeText(shareLink()); $('shMsg').textContent = 'Copied. Send it to the other phone and open it there.'; } catch(e){ $('shLink').select(); $('shMsg').textContent = 'Press and hold the link to copy it.'; } };
     if($('shShare')) $('shShare').onclick = () => navigator.share({title:'Our grocery list', url:shareLink()}).catch(() => {});
     $('shNow').onclick = async () => { $('shMsg').textContent = 'Syncing…'; syncDirty = true; await syncNow(); $('shMsg').textContent = syncErr || 'Up to date.'; };
     $('shOff').onclick = () => { if(confirm('Stop sharing on this phone? Your list stays here.')){ SYNC = {}; saveSyncState(); openSync(); } };
   } else {
-    $('shNew').onclick = async () => { $('shMsg').textContent = 'Creating…'; try { SYNC = {id: await createShared(), last:Date.now()}; for(const id of Object.keys(list)) if(!META[id]) META[id] = {n:list[id], who:WHO, at:Date.now()}; saveSyncState(); syncDirty = true; await syncNow(); openSync(); } catch(e){ $('shMsg').textContent = "Couldn't create it automatically. Use the steps below instead."; } };
-    $('shJoinBtn').onclick = async () => { const v = $('shJoin').value.trim(); const id = (v.match(/share=([A-Za-z0-9-]+)/) || v.match(/jsonBlob\/([A-Za-z0-9-]+)/i) || v.match(/jsonblob\.com\/([A-Za-z0-9-]+)/i) || v.match(/^([A-Za-z0-9-]{8,})$/) || [])[1]; if(!id){ $('shMsg').textContent = "That doesn't look like a shared-list link."; return; } await joinShared(id); openSync(); };
+    if($('shNew')) $('shNew').onclick = async () => { $('shMsg').textContent = 'Creating…'; try { SYNC = {id: await createShared(), last:Date.now()}; for(const id of Object.keys(list)) if(!META[id]) META[id] = {n:list[id], who:WHO, at:Date.now()}; saveSyncState(); syncDirty = true; await syncNow(); openSync(); } catch(e){ $('shMsg').textContent = "Couldn't create it automatically. Use the steps below instead."; } };
+    if($('shJoinBtn')) $('shJoinBtn').onclick = async () => { const v = $('shJoin').value.trim(); const id = (v.match(/share=([A-Za-z0-9-]+)/) || v.match(/jsonBlob\/([A-Za-z0-9-]+)/i) || v.match(/jsonblob\.com\/([A-Za-z0-9-]+)/i) || v.match(/^([A-Za-z0-9-]{8,})$/) || [])[1]; if(!id){ $('shMsg').textContent = "That doesn't look like a shared-list link."; return; } await joinShared(id); openSync(); };
   }
   if(!dlg.open) dlg.showModal();
 }
@@ -2090,9 +2107,15 @@ function renderFeed(){
   $('feedOk').onclick = () => { try { localStorage.setItem('vpc-feedseen', String(Date.now())); } catch(e){} renderFeed(); };
 }
 const addedBy = id => { const m = META[id]; return m && m.who && !m.del ? `<small class="addby">${avOf(m.who)} ${esc(WHO_NAME[m.who] || m.who)} added ${esc(ago(new Date(m.at).toISOString()))}</small>` : ''; };
+/* our family's Cloudflare worker: every phone connects to it automatically */
+const FAMILY_CF = 'https://vernon-sync.devonteeuwen.workers.dev', FAMILY_PIN_DEFAULT = '8989';
 function syncBoot(){
+  if(!SYNC.cf && !/cf=/.test(location.hash)){ connectCF(FAMILY_CF, FAMILY_PIN_DEFAULT).then(err => { if(err){ syncErr = err; } rerender(); renderFeed(); }); }
+  const cm = location.hash.match(/cf=([^&]+)&pin=([^&]*)/);
+  if(cm){ const u = decodeURIComponent(cm[1]), pn = decodeURIComponent(cm[2]); history.replaceState(null, '', location.pathname + location.search); if(u !== SYNC.cf || pn !== SYNC.pin) connectCF(u, pn).then(err => { if(err) alert('Shared list: ' + err); rerender(); }); else syncNow(); }
   const hm = location.hash.match(/share=([A-Za-z0-9-]+)/);
-  if(hm && hm[1] !== SYNC.id){ joinShared(hm[1]).then(() => { history.replaceState(null, '', location.pathname + location.search); rerender(); }); }
+  if(cm){}
+  else if(hm && hm[1] !== SYNC.id){ joinShared(hm[1]).then(() => { history.replaceState(null, '', location.pathname + location.search); rerender(); }); }
   else if(SYNC.id) syncNow();
   renderFeed();
   window.addEventListener('hashchange', () => { const m = location.hash.match(/share=([A-Za-z0-9-]+)/); if(m && m[1] !== SYNC.id) joinShared(m[1]).then(() => { history.replaceState(null, '', location.pathname + location.search); rerender(); }); });
