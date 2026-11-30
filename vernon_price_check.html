@@ -146,6 +146,8 @@ a.pic{display:block}.plink{color:inherit;text-decoration:none}.plink:hover{text-
 .ctrow{padding:10px 0;border-bottom:1px solid var(--line)}.ctf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.ctf select{flex:1;min-width:130px}
 .vslast{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--card)}.vslast summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.vslast summary span{font-size:13px;color:var(--mute)}
 .vslast .up{color:var(--warn)}.vslast .down{color:var(--good)}.bigsale{color:#d62b1f !important;font-weight:800 !important}
+button.plan.pick{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--ink);min-height:0;cursor:pointer}button.plan.pick:hover{border-color:var(--mute)}
+button.plan.sel{border-color:var(--wm);box-shadow:0 0 0 2px var(--wm) inset;background:var(--wm2)}.rectag.showing{background:var(--wm);margin-left:4px}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -435,6 +437,7 @@ function planFor(lines, S){
   }
   return {S, by, total, miss};
 }
+let tripPick = '';
 function renderTrip(){
   const ids = Object.keys(list).filter(id => D.items.some(i => i.id === id));
   $('listCount').textContent = ids.length;
@@ -447,18 +450,20 @@ function renderTrip(){
   let rec = bestOf(1);
   for(const n of [2,3]){ const c = bestOf(n); if(c.S.every(k => (c.by[k] || []).length) && (c.miss.length < rec.miss.length || rec.total - c.total >= thresh * (n - rec.S.length))) rec = c; }
   const label = p => p.S.map(k => NAMES[k]).join(' + ');
-  const card = (p, rec_) => `<div class="plan${rec_ ? ' rec' : ''}">${rec_ ? '<span class="rectag">Recommended</span>' : ''}<h3>${esc(label(p))}</h3><div class="tot">${money(p.total)}</div>
-    <p>${p.S.length > 1 ? p.S.map(k => NAMES[k] + ' ' + money((p.by[k] || []).reduce((s,l) => s + l.cost, 0))).join(' + ') : 'One stop'}${p.miss.length ? ` · ${p.miss.length} item${p.miss.length > 1 ? 's' : ''} not available` : ''}</p></div>`;
+  const card = (p, rec_) => `<button type="button" class="plan pick${p === cur ? ' sel' : ''}" data-plan="${p.S.join('+')}" aria-pressed="${p === cur}">${rec_ ? '<span class="rectag">Recommended</span>' : ''}${p === cur ? '<span class="rectag showing">Showing below</span>' : ''}<h3>${esc(label(p))}</h3><div class="tot">${money(p.total)}</div>
+    <p>${p.S.length > 1 ? p.S.map(k => NAMES[k] + ' ' + money((p.by[k] || []).reduce((s,l) => s + l.cost, 0))).join(' + ') : 'One stop'}${p.miss.length ? ` · ${p.miss.length} item${p.miss.length > 1 ? 's' : ''} not available` : ''}</p></button>`;
   const uses = p => p.S.every(k => (p.by[k] || []).length);
   const singles = plans.filter(p => p.S.length === 1).sort((x,y) => rank(x) - rank(y));
   const shown = [rec, ...[...singles, bestOf(2), bestOf(3)].filter(p => p !== rec && (p.S.length === 1 || uses(p)))];
+  const cur = shown.find(p => p.S.join('+') === tripPick) || rec;
   const li = l => { const s = stdOf(l.it, l.k); return `<li>${imgUrl(l.k, s) ? `<img src="${esc(imgUrl(l.k, s))}" alt="" loading="lazy">` : '<span></span>'}<span>${esc(l.it.t)}<small>${esc(s.b || '')} ${esc(s.n)} · ${esc(sizeLabel(l.it.dim,s))}</small>
     <span class="qty"><button type="button" data-q="${esc(l.it.id)}" data-d="-1" aria-label="Less">−</button>${l.n}<button type="button" data-q="${esc(l.it.id)}" data-d="1" aria-label="More">+</button></span></span><span class="p">${money(l.cost)}</span></li>`; };
-  tripRec = rec;
+  tripRec = cur;
   $('trip').innerHTML = `${vsLastHtml(lines)}<div class="plans">${shown.map(p => card(p, p === rec)).join('')}</div>
-   <h2 style="font-size:19px;margin:0 0 8px">Shopping lists for: ${esc(label(rec))}</h2>
-   <div class="lists">${rec.S.map(k => `<div><h3><span>${NAMES[k]}</span><span>${money((rec.by[k] || []).reduce((s,l) => s + l.cost, 0))}</span></h3><ul>${(rec.by[k] || []).map(li).join('') || '<li style="display:block;color:var(--mute)">Nothing to buy here</li>'}</ul></div>`).join('')}</div>
-   ${rec.miss.length ? `<p class="note">Not available on this plan: ${rec.miss.map(l => esc(l.it.t)).join(', ')}</p>` : ''}
+   <p class="note" style="margin:-8px 0 12px">Tap a store or combo to see its shopping list.</p>
+   <h2 style="font-size:19px;margin:0 0 8px">Shopping lists for: ${esc(label(cur))} · ${money(cur.total)}</h2>
+   <div class="lists">${cur.S.map(k => `<div><h3><span>${NAMES[k]}</span><span>${money((cur.by[k] || []).reduce((s,l) => s + l.cost, 0))}</span></h3><ul>${(cur.by[k] || []).map(li).join('') || '<li style="display:block;color:var(--mute)">Nothing to buy here</li>'}</ul></div>`).join('')}</div>
+   ${cur.miss.length ? `<p class="note">Not available on this plan: ${cur.miss.map(l => esc(l.it.t)).join(', ')}</p>` : ''}
    <p class="note">Your list is saved on this phone. Each item goes to the store where it's cheapest within the plan. Costs use the regular size times the quantity.</p>
    <div class="dacts" style="justify-content:flex-start"><button type="button" class="primary" id="doneShop">✓ Done shopping</button><button type="button" id="clearList">Clear list</button></div>
    <p class="note">“Done shopping” asks you to confirm where you bought each item and what you paid, saves the trip so you can repeat it, then clears the list.</p>${TRIPS.length ? lastTripHtml(true) : ''}`;
@@ -726,6 +731,7 @@ $('list').addEventListener('click', e => {
 $('trip').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if(b){ const id = b.dataset.q; list[id] = (list[id] || 1) + (+b.dataset.d); if(list[id] < 1) delete list[id]; saveList(); renderTrip(); return; }
   if(e.target.id === 'clearList'){ list = {}; saveList(); renderTrip(); }
+  const pk = e.target.closest('[data-plan]'); if(pk){ tripPick = pk.dataset.plan; renderTrip(); document.querySelector('#trip .lists')?.previousElementSibling?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   if(e.target.id === 'doneShop'){ openConfirmTrip(); return; }
   if(e.target.id === 'repeatTrip'){ repeatTrip(); return; }
   if(e.target.id === 'lastDetails'){ openTripDetails(0); return; }
