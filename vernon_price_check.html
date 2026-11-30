@@ -223,6 +223,11 @@ body.shopping{overflow:hidden}
 .routepick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:13px;font-weight:700;color:var(--mute);border-bottom:1px solid var(--line)}.routepick button{min-height:36px;font-size:13px;padding:0 10px}.routepick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .xfav{min-height:44px;min-width:34px;padding:0;font-size:20px;border:0;background:none;color:var(--mute)}.xfav.on{color:#e0a100}
 .what .acts button.favon{background:#fff4d1;color:#7a5600;border-color:#e0a100}.xbought{font-weight:700;color:var(--ink)}
+.famcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.famhead{display:flex;align-items:center;gap:8px;font-size:18px}.famhead .av{font-size:30px}.famhead .linkb{margin-left:auto}
+.famadd select{margin-top:10px;width:100%;font:16px Archivo,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.famnew{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:12px;border-radius:14px;background:var(--card)}.famnew input{font:16px Archivo,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.famchips{display:flex;flex-wrap:wrap;gap:6px}.famchips button{min-height:40px}.famchips button.on{background:#ffe3ea;border-color:#e0627e;color:#8a1f37}
+.itag{display:block;font-size:12px;font-weight:800;color:#b03a5b !important}.rfav{font-size:15px}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dlg{padding:18px}.dlg h3{margin:0 0 12px;font-size:20px}
@@ -598,7 +603,7 @@ function renderTrip(){
   const singles = plans.filter(p => p.S.length === 1).sort((x,y) => rank(x) - rank(y));
   const shown = [rec, ...[...singles, bestOf(2), bestOf(3)].filter(p => p !== rec && (p.S.length === 1 || uses(p)))];
   const cur = shown.find(p => p.S.join('+') === tripPick) || rec;
-  const li = l => { const s = tripS(l.it, l.k); const dl = flyDeal(l.it); const g = dl && dl.f.k !== l.k ? dl : null; const im = s.fly ? s.flyImg : imgUrl(l.k, s); return `<li${g ? ' class="glow"' : ''}>${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : '<span></span>'}<span>${esc(l.it.t)}${addedBy(l.it.id)}${l.it.custom ? '' : `<small>${esc(s.b || '')} ${esc(s.n)}${s.fly && !(FLY[l.it.id] || []).find(x => x.k === l.k)?.size ? '' : ' · ' + esc(sizeLabel(l.it.dim,s))}</small>`}${s.fly ? `<small class="tfly">Flyer price${s.generic ? ' (selected items)' : ''} until ${esc(day(String(s.to).slice(0,10)))}</small>` : ''}${g ? `<small class="gtxt">Flyer at ${esc(FNAMES[g.f.k])}: ${money(g.f.p)}${flySize(l.it, g.f) ? ' ' + esc(flySize(l.it, g.f)) : ''}, ${Math.round(g.save * 100)}% less</small>` : ''}
+  const li = l => { const s = tripS(l.it, l.k); const dl = flyDeal(l.it); const g = dl && dl.f.k !== l.k ? dl : null; const im = s.fly ? s.flyImg : imgUrl(l.k, s); return `<li${g ? ' class="glow"' : ''}>${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : '<span></span>'}<span>${esc(l.it.t)}${addedBy(l.it.id)}${tagHtml(l.it.id)}${l.it.custom ? '' : `<small>${esc(s.b || '')} ${esc(s.n)}${s.fly && !(FLY[l.it.id] || []).find(x => x.k === l.k)?.size ? '' : ' · ' + esc(sizeLabel(l.it.dim,s))}</small>`}${s.fly ? `<small class="tfly">Flyer price${s.generic ? ' (selected items)' : ''} until ${esc(day(String(s.to).slice(0,10)))}</small>` : ''}${g ? `<small class="gtxt">Flyer at ${esc(FNAMES[g.f.k])}: ${money(g.f.p)}${flySize(l.it, g.f) ? ' ' + esc(flySize(l.it, g.f)) : ''}, ${Math.round(g.save * 100)}% less</small>` : ''}
     <span class="qty"><button type="button" data-q="${esc(l.it.id)}" data-d="-1" aria-label="Less">−</button>${l.n}<button type="button" data-q="${esc(l.it.id)}" data-d="1" aria-label="More">+</button></span></span><span class="p">${money(l.cost)}</span></li>`; };
   tripRec = cur;
   $('trip').innerHTML = `${vsLastHtml(lines)}<div class="plans">${shown.map(p => card(p, p === rec)).join('')}</div>
@@ -648,6 +653,7 @@ function saveList(){
     for(const id of Object.keys(list)) if(!prev[id]) adds[id] = (adds[id] || 0) + 1;
     localStorage.setItem('vpc-adds', JSON.stringify(adds)); if(typeof ADDS !== 'undefined') ADDS = adds;
     localStorage.setItem('vpc-list', JSON.stringify(list)); _prevList = {...list};
+    if(typeof TAGS !== 'undefined'){ let ch = false; for(const id of Object.keys(TAGS)) if(!list[id]){ delete TAGS[id]; ch = true; } if(ch) saveJ('vpc-tags', TAGS); }
     if(typeof noteListChange === 'function') noteListChange(prev);
   } catch(e) {}
 }
@@ -901,6 +907,28 @@ const PREF_KEY = 'vpc-prefs', BUY_KEY = 'vpc-buys', ADD_KEY = 'vpc-adds', REC_KE
 const loadJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch(e){ return d; } };
 const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 let PREFS = loadJ(PREF_KEY, {allergy:[], appl:[], pantry:false});
+if(!PREFS.people) PREFS.people = 6;
+/* built-in recipes are written for 4; amounts and package counts scale to the household */
+const BASE_SERVES = 4;
+const FR = {'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+function parseLead(t){ const m = String(t || '').match(/^\s*(\d+(?:\.\d+)?)?\s*([½¼¾⅓⅔])?/); if(!m || (!m[1] && !m[2])) return null; return {n:(m[1] ? +m[1] : 0) + (m[2] ? FR[m[2]] : 0), len:m[0].length}; }
+function fmtNum(n){ const w = Math.floor(n), f = n - w; const fr = Math.abs(f - .5) < .07 ? '½' : Math.abs(f - .25) < .07 ? '¼' : Math.abs(f - .75) < .07 ? '¾' : Math.abs(f - 1/3) < .06 ? '⅓' : Math.abs(f - 2/3) < .06 ? '⅔' : ''; if(f < .07) return String(w); if(f > .93) return String(w + 1); return fr ? (w ? w + fr : fr) : String(Math.round(n * 10) / 10); }
+function scaleAmt(t, f){ const p = parseLead(t); if(!p || f === 1) return t; const rest = String(t).slice(p.len); return fmtNum(p.n * f) + (rest && !/^\s/.test(rest) ? ' ' : '') + rest; }
+const SERVES_PER_PACK = {'pasta-spaghetti':8, 'pasta-penne':8, 'frozen-fries':8, 'rice-white':20, 'rice-jasmine':20, 'rice-basmati':20};
+const MAINS = new Set('ground-beef ground-beef-xl ground-pork chicken-breast chicken-thighs chicken-drums chicken-whole chicken-wings pork-chops pork-tenderloin steak salmon shrimp fish-sticks hot-dogs bacon frozen-pizza frozen-lasagna chicken-nuggets perogies frozen-fries pasta-spaghetti pasta-penne mac-cheese ramen tortillas hamburger-buns naan taco-kit pasta-sauce soup-chicken-noodle butter-chicken-sauce coconut-milk canned-tomatoes kidney-beans beans-black potatoes-yellow potatoes-russet sweet-potatoes frozen-veg frozen-peas frozen-corn salad-mix broccoli asparagus'.split(' '));
+function packsFor(it, amt, f, id){
+  if(f <= 1) return 1;
+  if(SERVES_PER_PACK[id]) return Math.max(1, Math.ceil((PREFS.people || 6) / SERVES_PER_PACK[id]));
+  if(/cup|tbsp|tsp|clove|splash|to top|to dip|slices?\b/i.test(amt)) return 1;
+  const pw = String(amt || '').match(/^\s*([\d.½¼¾⅓⅔]+)\s*(bag|box|boxes|jar|can|pack|kit|bunch|head)s?\b/i);
+  if(pw){ return Math.max(1, Math.ceil(parseLead(pw[1]).n * f - 0.3)); }
+  const pr = typeof minPrice === 'function' ? minPrice(it) : null, pk = pr && pr.s;
+  const m = String(amt || '').match(/^\s*([\d.½¼¾⅓⅔]+)\s*(kg|g|ml|l)\b/i);
+  if(m && pk && !pk.perkg){ const u = m[2].toLowerCase(), q = parseLead(m[1]).n * (u === 'kg' || u === 'l' ? 1000 : 1) * f; const dimOk = (u === 'g' || u === 'kg') ? it.dim === 'g' : it.dim === 'ml'; if(dimOk && pk.q) return Math.max(1, Math.ceil(q / pk.q - 0.15)); }
+  if(pk && pk.perkg) return MAINS.has(id) ? Math.round(f * 10) / 10 : 1;
+  const c = parseLead(amt); if(c && it.dim === 'ea' && pk && pk.q && /^\s*[\d½¼¾]+\s*(large|packs?|boxes?|fillets?)?\s*$/i.test(amt)) return Math.max(1, Math.ceil(c.n * f / pk.q - 0.15));
+  return MAINS.has(id) ? Math.ceil(f) : 1;
+}
 let BUYS = loadJ(BUY_KEY, {}), ADDS = loadJ(ADD_KEY, {}), MYREC = loadJ(REC_KEY, []);
 let planSub = 'ideas', ideaStyle = 'all', budgetMode = 'ess', budgetAmt = 100, lastBudget = null;
 
@@ -976,12 +1004,13 @@ function recipeOk(r){
 }
 function recipeLines(r){
   const all = !!r.mine || !!r.u;
+  const f = all ? 1 : (PREFS.people || 6) / BASE_SERVES;
   const out = [];
   for(const [id, amt, opt] of r.i){
     const it = itemById(id); if(!it) continue;
     if(opt && hasAllergen(id)) continue;
     const pantry = PANTRY.has(id);
-    out.push({it, n:1, amt, opt:!!opt, pantry, use: !opt && (!pantry || PREFS.pantry || all)});
+    out.push({it, n: pantry ? 1 : packsFor(it, amt, f, id), amt: scaleAmt(amt, f), opt:!!opt, pantry, use: !opt && (!pantry || PREFS.pantry || all)});
   }
   return out;
 }
@@ -1012,13 +1041,13 @@ function scoreRecipe(r, c){
   return s - c.total / 10 - c.miss.length * 5;
 }
 function saleBits(lines){ return lines.filter(l => { const m = minPrice(l.it); return m && saleOf(m.s) >= 0.05; }).map(l => l.it.t); }
-function addLines(lines){ for(const l of lines) if(l.use !== false) list[l.it.id] = Math.max(list[l.it.id] || 0, l.n || 1); saveList(); $('listCount').textContent = Object.keys(list).filter(id => itemById(id)).length; }
+function addLines(lines, tag){ for(const l of lines) if(l.use !== false){ list[l.it.id] = Math.max(list[l.it.id] || 0, Math.ceil(l.n || 1)); if(tag) addTag(l.it.id, tag); } if(tag) saveTags(); saveList(); $('listCount').textContent = Object.keys(list).filter(id => itemById(id)).length; }
 
 /* ---- the tab ---- */
 function renderPlan(){
-  const subs = [['ideas','Dinner ideas'],['budget','Budget'],['regular','Regulars'],['mine','My recipes'],['kitchen','Our kitchen']];
+  const subs = [['ideas','Dinner ideas'],['family','Family & favourites'],['budget','Budget'],['regular','Regulars'],['mine','My recipes'],['kitchen','Our kitchen']];
   $('planSubs').innerHTML = subs.map(([k, t]) => `<button type="button" data-sub="${k}" aria-pressed="${planSub === k}">${t}</button>`).join('');
-  const f = {ideas:renderIdeas, budget:renderBudget, regular:renderRegulars, mine:renderMine, kitchen:renderKitchen}[planSub];
+  const f = {ideas:renderIdeas, family:renderFamily, budget:renderBudget, regular:renderRegulars, mine:renderMine, kitchen:renderKitchen}[planSub];
   $('planBody').innerHTML = f();
 }
 function kitchenHint(){
@@ -1028,8 +1057,8 @@ function kitchenHint(){
 function recipeCard(r, c){
   const sale = saleBits(c.lines);
   const tag = r.s === 'special' ? '<span class="rtag sp">Something special</span>' : '<span class="rtag">Easy</span>';
-  return `<button type="button" class="rcard" data-rec="${esc(r.id)}"><span class="rtop">${tag}${r.mine ? '<span class="rtag mine">Yours</span>' : ''}<span class="rmin">${r.m ? r.m + ' min' : ''}</span></span>
-   <b class="rn">${esc(r.n)}</b>
+  return `<button type="button" class="rcard" data-rec="${esc(r.id)}"><span class="rtop">${tag}${r.mine ? '<span class="rtag mine">Yours</span>' : ''}<span class="rmin">${r.mine ? '' : 'Feeds ' + (PREFS.people || 6) + ' · '}${r.m ? r.m + ' min' : ''}</span></span>
+   <b class="rn">${esc(r.n)}${favsOf(r.id).length ? ' <span class="rfav">' + favsOf(r.id).map(m => esc(m.av)).join('') + '</span>' : ''}</b>
    <span class="rcost">${money(c.total)} <small>${esc(planLabel(c.plan))}</small></span>
    <span class="rmeta">${r.ap.map(g => g.map(a => APN[a]).join(' or ')).join(' + ')}${c.miss.length ? ` · ${c.miss.length} item${c.miss.length > 1 ? 's' : ''} not priced` : ''}</span>
    ${sale.length ? `<span class="rsale">On sale: ${esc(sale.slice(0,3).join(', '))}</span>` : ''}</button>`;
@@ -1052,18 +1081,20 @@ function openRecipe(id){
   for(const [k, ls] of Object.entries(c.plan.by)) for(const l of ls) k2[l.it.id] = l;
   const row = l => { const p = k2[l.it.id]; const m = minPrice(l.it); const s = p ? stdOf(l.it, p.k) : m?.s;
     const where = p ? NAMES[p.k] : l.use ? 'not priced' : l.pantry ? 'pantry' : 'optional';
-    return `<li><span>${esc(l.it.t)}${l.amt ? ` <small>${esc(l.amt)}</small>` : ''}${s ? `<small>${esc(s.b || '')} ${esc(s.n)} · ${esc(sizeLabel(l.it.dim, s))}</small>` : ''}</span><span class="p">${p ? money(p.cost) : m && !l.use ? '<span style="color:var(--mute)">' + money(m.p) + '</span>' : ''}<small>${where}</small></span></li>`; };
+    return `<li><span>${esc(l.it.t)}${l.amt ? ` <small>${esc(l.amt)}</small>` : ''}${s ? `<small>${esc(s.b || '')} ${esc(s.n)} · ${esc(sizeLabel(l.it.dim, s))}</small>` : ''}</span><span class="p">${p && l.n > 1 && !(stdOf(l.it, p.k) || {}).perkg ? l.n + ' × ' : ''}${p ? money(p.cost) : m && !l.use ? '<span style="color:var(--mute)">' + money(m.p) + '</span>' : ''}<small>${where}</small></span></li>`; };
   const bt = bulkTips(c.lines.map(l => l.it));
   df.innerHTML = `<h3>${esc(r.n)}</h3>
    <div class="plan rec" style="margin-bottom:12px"><span class="rectag">Best place to shop</span><h3>${esc(planLabel(c.plan))}</h3><div class="tot">${money(c.total)}</div>
-    <p>${c.plan.S.length > 1 ? c.plan.S.filter(k => (c.plan.by[k] || []).length).map(k => NAMES[k] + ' ' + money(c.plan.by[k].reduce((s,l) => s + l.cost, 0))).join(' + ') : 'One stop'}${r.m ? ' · about ' + r.m + ' min' : ''} · ${r.ap.map(g => g.map(a => APN[a]).join(' or ')).join(' + ')}</p></div>
+    <p>${c.plan.S.length > 1 ? c.plan.S.filter(k => (c.plan.by[k] || []).length).map(k => NAMES[k] + ' ' + money(c.plan.by[k].reduce((s,l) => s + l.cost, 0))).join(' + ') : 'One stop'}${r.mine ? '' : ' · feeds ' + (PREFS.people || 6)}${r.m ? ' · about ' + r.m + ' min' : ''} · ${r.ap.map(g => g.map(a => APN[a]).join(' or ')).join(' + ')}</p></div>
    <ul class="rlist">${c.lines.map(row).join('')}</ul>
    ${(r.x || []).length ? `<p class="note">Also need (not tracked): ${esc(r.x.join(', '))}</p>` : ''}
    ${bt}
    ${(r.st || []).length ? `<h4 style="margin:14px 0 4px">How to make it</h4><ol class="steps">${r.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-   <div class="dacts">${r.mine ? `<button type="button" id="rdel">Delete recipe</button>` : ''}<button type="button" id="rclose">Close</button><button type="button" class="primary" id="radd">Add ingredients to trip</button></div><p class="note" id="rmsg"></p>`;
+   ${FAMILY.length ? `<h4 style="margin:14px 0 6px">Whose favourite?</h4><div class="famchips">${FAMILY.map(m => `<button type="button" data-rfam="${esc(m.id)}" class="${(FAMFAV[m.id] || []).includes(r.id) ? 'on' : ''}">${esc(m.av)} ${esc(m.name)}${(FAMFAV[m.id] || []).includes(r.id) ? ' ❤' : ''}</button>`).join('')}</div>` : ''}
+   <div class="dacts">${r.mine ? `<button type="button" id="rdel">Delete recipe</button>` : ''}<button type="button" id="rclose">Close</button><button type="button" class="primary" id="radd">Add recipe to trip</button></div><p class="note" id="rmsg"></p>`;
   $('rclose').onclick = () => dlg.close();
-  $('radd').onclick = () => { addLines(c.lines); $('rmsg').textContent = 'Added to your trip list.'; };
+  $('radd').onclick = () => { addLines(c.lines, recipeTag(r)); $('rmsg').textContent = 'Added to your trip list' + (favsOf(r.id).length ? `, marked as ${favsOf(r.id).map(m => m.name + "'s").join(' & ')} favourite` : '') + '.'; };
+  df.querySelectorAll('[data-rfam]').forEach(b => b.onclick = () => { toggleFamFav(b.dataset.rfam, r.id); openRecipe(r.id); });
   if(r.mine) $('rdel').onclick = () => { MYREC = MYREC.filter(m => m.id !== r.id); saveJ(REC_KEY, MYREC); dlg.close(); renderPlan(); };
   dlg.showModal();
 }
@@ -1201,6 +1232,7 @@ function renderKitchen(){
   const box = (name, arr, sel) => arr.map(([k,t]) => `<label class="ck2"><input type="checkbox" data-${name}="${k}" ${sel.includes(k) ? 'checked' : ''}> ${t}</label>`).join('');
   return `<h3 style="margin:0 0 6px">Allergies in the house</h3><p class="note" style="margin-top:0">Dinner ideas with these are hidden, and the budget planner skips them.</p><div class="ckgrid">${box('alg', ALLERGIES, PREFS.allergy)}</div>
    <h3 style="margin:20px 0 6px">Appliances we have</h3><p class="note" style="margin-top:0">Dinner ideas only use what you tick. Leave all unticked to see everything.</p><div class="ckgrid">${box('apl', APPLIANCES, PREFS.appl)}</div>
+   <h3 style="margin:20px 0 6px">How many people we feed</h3><div class="ckgrid" style="grid-template-columns:repeat(auto-fill,minmax(56px,1fr))">${[2,3,4,5,6,7,8].map(n => `<label class="ck2" style="justify-content:center"><input type="radio" name="ppl" data-ppl="${n}" ${PREFS.people === n ? 'checked' : ''}> ${n}</label>`).join('')}</div><p class="note">Dinner ideas, amounts and costs are sized for this many.</p>
    <h3 style="margin:20px 0 6px">Pantry basics</h3><div class="ckgrid"><label class="ck2"><input type="checkbox" id="pantryCk" ${PREFS.pantry ? 'checked' : ''}> Count oil, salt, sugar, flour and condiments in recipe costs</label></div>
    <p class="note">Saved on this phone.</p>`;
 }
@@ -1232,6 +1264,7 @@ $('planView').addEventListener('change', e => {
   if(t.dataset.alg){ PREFS.allergy = t.checked ? [...new Set([...PREFS.allergy, t.dataset.alg])] : PREFS.allergy.filter(a => a !== t.dataset.alg); saveJ(PREF_KEY, PREFS); }
   if(t.dataset.apl){ PREFS.appl = t.checked ? [...new Set([...PREFS.appl, t.dataset.apl])] : PREFS.appl.filter(a => a !== t.dataset.apl); saveJ(PREF_KEY, PREFS); }
   if(t.id === 'pantryCk'){ PREFS.pantry = t.checked; saveJ(PREF_KEY, PREFS); }
+  if(t.dataset.ppl){ PREFS.people = +t.dataset.ppl; saveJ(PREF_KEY, PREFS); }
   if(t.dataset.mrow != null && mineState){ mineState.rows[+t.dataset.mrow].id = t.value; drawMine(); }
 });
 $('planView').addEventListener('input', e => { if(e.target.id === 'budAmt'){ budgetAmt = +e.target.value || 0; clearTimeout(window._bt); window._bt = setTimeout(() => { $('budOut').innerHTML = budgetOut(); }, 300); } });
@@ -1629,6 +1662,43 @@ function xRow(it, cmp, dl){
 }
 function setExpress(v){ express = v; try { localStorage.setItem('vpc-express', v ? '1' : '0'); } catch(e){} expanded.clear(); $('xBtn').setAttribute('aria-pressed', v); $('xBtn').textContent = v ? '⚡ Express: on' : '⚡ Express: off'; renderCompare(); }
 
+
+/* ---------- family members, their favourite meals, and tags on trip items ---------- */
+let FAMILY = loadJ('vpc-family', []), FAMFAV = loadJ('vpc-famfav', {}), FAMAT = +(localStorage.getItem('vpc-famat') || 0), TAGS = loadJ('vpc-tags', {});
+const saveFam = () => { FAMAT = Date.now(); saveJ('vpc-family', FAMILY); saveJ('vpc-famfav', FAMFAV); try { localStorage.setItem('vpc-famat', String(FAMAT)); } catch(e){} if(typeof syncMeta === 'function') syncMeta(); };
+const saveTags = () => { saveJ('vpc-tags', TAGS); };
+const favsOf = rid => FAMILY.filter(m => (FAMFAV[m.id] || []).includes(rid));
+function recipeTag(r){ const fs = favsOf(r.id); return {r:r.n, who:fs.map(m => ({name:m.name, av:m.av})), at:Date.now()}; }
+function addTag(id, tag){ const a = TAGS[id] = (TAGS[id] || []).filter(t => t.r !== tag.r); a.push(tag); }
+function toggleFamFav(mid, rid){ const a = FAMFAV[mid] = FAMFAV[mid] || []; const i = a.indexOf(rid); if(i >= 0) a.splice(i, 1); else a.push(rid); saveFam(); }
+function tagHtml(id){
+  const ts = list[id] ? (TAGS[id] || []) : []; if(!ts.length) return '';
+  return ts.map(t => `<small class="itag">${t.who && t.who.length ? t.who.map(w => esc(w.av) + ' ' + esc(w.name) + "'s favourite").join(' & ') + ' · ' : '🍽 For '}${esc(t.r)}</small>`).join('');
+}
+function renderFamily(){
+  const favProds = D.items.filter(it => isFav(it.id) && !NEVER.has(it.id));
+  const allR = allRecipes();
+  const memberCard = m => { const rs = (FAMFAV[m.id] || []).map(rid => allR.find(r => r.id === rid)).filter(Boolean);
+    return `<div class="famcard"><div class="famhead"><span class="av">${esc(m.av)}</span><b>${esc(m.name)}</b><button type="button" class="linkb" data-famedit="${esc(m.id)}">Edit</button></div>
+     ${rs.length ? `<div class="rgrid">${rs.map(r => recipeCard(r, costRecipe(r))).join('')}</div>` : `<p class="note">No favourite meals yet.</p>`}
+     <div class="famadd"><select data-famaddsel="${esc(m.id)}"><option value="">+ Add a favourite meal…</option>${allR.filter(r => !rs.includes(r)).map(r => `<option value="${esc(r.id)}">${esc(r.n)}</option>`).join('')}</select></div></div>`; };
+  return `<h3 style="margin:0 0 6px">★ Our favourite products</h3>
+   ${favProds.length ? `<ul class="rlist">${favProds.map(it => { const m = minPrice(it); return `<li><span>${esc(it.t)}<small>${m ? money(m.p) + ' at ' + NAMES[m.k] : 'no price yet'}</small></span><span></span><button type="button" data-addfav="${esc(it.id)}" class="${list[it.id] ? 'on' : ''}" style="min-height:38px">${list[it.id] ? '✓ On trip' : '+ Trip'}</button></li>`; }).join('')}</ul>
+     <div class="dacts" style="justify-content:flex-start"><button type="button" id="favAll">Add all favourites to trip</button></div>` : `<p class="note">Tap ☆ on any product on the Compare tab to add it here.</p>`}
+   <h3 style="margin:22px 0 6px">Family favourite meals</h3>
+   <p class="note" style="margin-top:0">Add each person, then their favourite meals. When you add one of their meals to the trip, its ingredients are labelled, like “🦄 Ember's favourite · Taco night”.</p>
+   ${FAMILY.map(memberCard).join('')}
+   <div class="famnew"><input id="famName" placeholder="Name, e.g. Ember" maxlength="24"><div class="avgrid" id="famAv">${AVATARS.concat(['🧒','👦','👧','👶','🐶','🦖','⚽','🎀']).map((a, i) => `<button type="button" data-fav-av="${a}" class="${i === 0 ? 'on' : ''}">${a}</button>`).join('')}</div>
+   <button type="button" class="primary" id="famAdd">+ Add family member</button></div>`;
+}
+$('planView').addEventListener('click', e => {
+  if(e.target.closest('[data-fav-av]')){ const b = e.target.closest('[data-fav-av]'); b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
+  if(e.target.id === 'famAdd'){ const n = $('famName').value.trim(); if(!n){ $('famName').focus(); return; } const av = $('famAv').querySelector('.on')?.dataset.favAv || '🙂'; FAMILY.push({id:'m' + Date.now().toString(36), name:n.slice(0, 24), av}); saveFam(); renderPlan(); return; }
+  const ed = e.target.closest('[data-famedit]'); if(ed){ const m = FAMILY.find(x => x.id === ed.dataset.famedit); const v = prompt('Name (clear it to remove ' + m.name + ')', m.name); if(v === null) return; if(!v.trim()){ if(confirm('Remove ' + m.name + '?')){ FAMILY = FAMILY.filter(x => x !== m); delete FAMFAV[m.id]; } } else m.name = v.trim().slice(0, 24); saveFam(); renderPlan(); return; }
+  const af = e.target.closest('[data-addfav]'); if(af){ const id = af.dataset.addfav; if(list[id]) delete list[id]; else list[id] = 1; saveList(); $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length; renderPlan(); return; }
+  if(e.target.id === 'favAll'){ for(const it of D.items) if(isFav(it.id) && !NEVER.has(it.id)) list[it.id] = list[it.id] || 1; saveList(); $('listCount').textContent = Object.keys(list).filter(x => getItem(x)).length; renderPlan(); return; }
+}, true);
+$('planView').addEventListener('change', e => { const s2 = e.target.closest('[data-famaddsel]'); if(s2 && s2.value){ toggleFamFav(s2.dataset.famaddsel, s2.value); renderPlan(); } });
 /* ---------- in-store shopping: one item at a time, learns the shopper's own path through each store ---------- */
 const RKEY = 'vpc-route', SPOTKEY = 'vpc-spot', LOCKEY = 'vpc-storeloc';
 let ROUTE = loadJ(RKEY, {}), SPOT = loadJ(SPOTKEY, {}), STORELOC = loadJ(LOCKEY, {ss:{lat:50.2840409, lng:-119.2725177, seed:1}});
@@ -1695,7 +1765,7 @@ function renderShop(){
   const id = rem[0], {it, s2, spot, im} = shopItemInfo(id), nx = rem[1] ? getItem(rem[1]) : null;
   $('shopView').innerHTML = head + `<div class="shopcard">
     <div class="sc-pic">${im ? `<img src="${esc(im)}" alt="">` : ''}</div>
-    <h2>${esc(it.t)}${shop.qty[id] > 1 ? ` <span class="sc-q">×${shop.qty[id]}</span>` : ''}</h2>${addedBy(id)}
+    <h2>${esc(it.t)}${shop.qty[id] > 1 ? ` <span class="sc-q">×${shop.qty[id]}</span>` : ''}</h2>${addedBy(id)}${tagHtml(id)}
     ${s2 ? `<p class="sc-p">${esc(((s2.b || '') + ' ' + s2.n).trim())} · ${esc(sizeLabel(it.dim, s2))}</p><p class="sc-price">${money(s2.p)}${s2.fly ? ' <small>flyer price</small>' : saleOf(s2) >= 0.05 ? ` <small>was ${money(s2.w)}</small>` : ''}</p>` : ''}
     <button type="button" class="sc-spot" data-sh="spot">📍 ${spot ? esc(spot) : 'Where is it? Add the aisle'}</button>
     <button type="button" class="primary bigbtn" data-got="${esc(id)}">✓ Got it</button>
@@ -1803,7 +1873,7 @@ function noteListChange(prev){
 function syncMeta(){ if(SYNC.id){ syncDirty = true; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 500); } }
 function payload(){
   const vars = {}; for(const id of Object.keys(META)) if(VAR[id]) vars[id] = VAR[id];
-  return {v:1, meta:META, vars, feed:FEED.slice(-60), av:AV, routes:ROUTE, spots:SPOT, fav:FAV, at:Date.now()};
+  return {v:1, meta:META, vars, feed:FEED.slice(-60), av:AV, routes:ROUTE, spots:SPOT, fav:FAV, fam:{at:FAMAT, family:FAMILY, famfav:FAMFAV}, tags:TAGS, at:Date.now()};
 }
 function mergeRemote(r){
   if(!r || typeof r !== 'object') return false;
@@ -1814,6 +1884,9 @@ function mergeRemote(r){
   FEED.sort((a,b) => a.at - b.at);
   for(const [w, a] of Object.entries(r.av || {})) if(w !== WHO && AV[w] !== a){ AV[w] = a; changed = true; }
   for(const [w, rs] of Object.entries(r.routes || {})){ if(w === meW()) continue; for(const [k, rt] of Object.entries(rs || {})){ const mine = (ROUTE[w] || {})[k]; if(rt && (!mine || (rt.at || 0) > (mine.at || 0))){ (ROUTE[w] = ROUTE[w] || {})[k] = rt; saveJ(RKEY, ROUTE); } } }
+  if(r.fam && (r.fam.at || 0) > FAMAT){ FAMILY = r.fam.family || []; FAMFAV = r.fam.famfav || {}; FAMAT = r.fam.at; saveJ('vpc-family', FAMILY); saveJ('vpc-famfav', FAMFAV); try { localStorage.setItem('vpc-famat', String(FAMAT)); } catch(e){} changed = true; }
+  for(const [id, ts] of Object.entries(r.tags || {})) for(const t of ts || []){ const a = TAGS[id] = TAGS[id] || []; if(!a.some(x => x.r === t.r)){ a.push(t); changed = true; } }
+  if(r.tags) saveTags();
   for(const [id, f] of Object.entries(r.fav || {})) if(!FAV[id] || f.at > FAV[id].at){ FAV[id] = f; changed = true; try { localStorage.setItem('vpc-fav', JSON.stringify(FAV)); } catch(e){} }
   for(const [k, sp] of Object.entries(r.spots || {})) for(const [id, v] of Object.entries(sp || {})) if(!(SPOT[k] || {})[id]){ (SPOT[k] = SPOT[k] || {})[id] = v; saveJ(SPOTKEY, SPOT); }
   if(changed){
