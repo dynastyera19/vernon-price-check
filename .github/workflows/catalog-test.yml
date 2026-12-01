@@ -1,0 +1,183 @@
+name: Catalogue test
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Which store (nf, ss, or blank for both)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Write crawler
+        run: |
+          mkdir -p .crawl
+          cat > .crawl/crawl.mjs <<'CRAWL_EOF'
+          // Full-catalogue test crawl for Vernon Price Check (runs on GitHub Actions, Node 20+).
+          // Reads every category at No Frills Vernon (8182) and Superstore Vernon (1531), page by page,
+          // and writes data/nf.json and data/ss.json plus a plain-language report.
+          // It does not touch the app.
+          import fs from 'fs';
+
+          const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+          const H = { 'user-agent': UA, 'accept-language': 'en-CA,en;q=0.9' };
+          const STORES = [
+            { key: 'nf', name: 'No Frills', host: 'www.nofrills.ca', storeId: '8182' },
+            { key: 'ss', name: 'Superstore', host: 'www.realcanadiansuperstore.ca', storeId: '1531' },
+          ];
+          const ONLY = (process.env.ONLY || '').trim();
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          const IMG = 'https://digital.loblaws.ca/PCX/';
+
+          async function page(s, path) {
+            for (let a = 1; a <= 4; a++) {
+              try {
+                const r = await fetch(`https://${s.host}${path}`, { headers: { ...H, accept: 'text/html' } });
+                const t = await r.text();
+                if (r.ok && t.includes('"buildId"')) return { r, t };
+                console.log(`${s.name}: ${path} try ${a}: HTTP ${r.status}`);
+              } catch (e) { console.log(`${s.name}: ${path} try ${a}: ${e.message}`); }
+              await sleep(10000 * a);
+            }
+            return null;
+          }
+
+          function tilesOf(o, out = [], pg = { v: null }, d = 0) {
+            if (!o || typeof o !== 'object' || d > 14) return { out, pg: pg.v };
+            if (o.pagination && o.pagination.pageSize && !pg.v) pg.v = o.pagination;
+            if (Array.isArray(o.productTiles)) out.push(...o.productTiles);
+            for (const v of Object.values(o)) tilesOf(v, out, pg, d + 1);
+            return { out, pg: pg.v };
+          }
+
+          const catLinks = html => [...new Set((html.match(/\/en\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/c\/\d+/g) || []))];
+
+          async function crawl(s) {
+            const t0 = Date.now();
+            const home = await page(s, `/en?storeId=${s.storeId}`);
+            if (!home) throw new Error(`${s.name}: could not open the home page`);
+            const buildId = home.t.match(/"buildId":"([^"]+)"/)[1];
+            const cookie = (home.r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
+            let cats = catLinks(home.t);
+            // open each top category page once to find its sub-categories
+            const opened = new Set();
+            for (let round = 0; round < 2; round++) {
+              for (const c of [...new Set(cats)].filter(c => c.split('/').length <= 6 && !opened.has(c))) {
+                opened.add(c);
+                const p = await page(s, c);
+                if (p) cats.push(...catLinks(p.t));
+                await sleep(800);
+              }
+            }
+            cats = [...new Set(cats)];
+            // deepest first, so the big top-level lists only fill gaps
+            cats.sort((a, b) => b.split('/').length - a.split('/').length);
+            console.log(`${s.name}: ${cats.length} categories found`);
+
+            const prods = new Map(); let reqs = 0, bad = 0;
+            const getJSON = async (path, q) => {
+              for (let a = 0; a < 3; a++) {
+                try {
+                  reqs++;
+                  const r = await fetch(`https://${s.host}/_next/data/${buildId}${path}.json?storeId=${s.storeId}${q}`, { headers: { ...H, accept: 'application/json', cookie } });
+                  const t = await r.text();
+                  if (t[0] === '{') return JSON.parse(t);
+                } catch (e) {}
+                bad++; await sleep(8000 * (a + 1));
+              }
+              return null;
+            };
+            const catName = c => c.replace(/^\/en\//, '').replace(/\/c\/\d+$/, '');
+            let ci = 0;
+            for (const c of cats) {
+              ci++;
+              let pageNo = 1, newHere = 0, pagesHere = 0;
+              while (true) {
+                const j = await getJSON(c, `&page=${pageNo}`);
+                if (!j) break;
+                const { out, pg } = tilesOf(j.pageProps);
+                pagesHere++;
+                let fresh = 0;
+                for (const x of out) {
+                  if (!x || !x.productId || x.isSponsored) continue;
+                  if (prods.has(x.productId)) continue;
+                  fresh++;
+                  const im = x.productImage?.[0] || {};
+                  prods.set(x.productId, {
+                    id: x.productId, b: x.brand || '', n: x.title || '', z: x.packageSizing || '',
+                    p: x.pricing?.price ?? null, w: x.pricing?.wasPrice || '', u: x.pricing?.displayPrice || '',
+                    dl: x.deal ? (x.deal.text || x.deal.name || JSON.stringify(x.deal).slice(0, 120)) : '',
+                    dx: x.deal?.expiryDate || '',
+                    inv: x.inventoryIndicator?.indicatorId || 'IN', of: x.offerType || '', v: x.productVendor ? 1 : 0,
+                    wt: x.pricingUnits?.weighted ? 1 : 0, uom: x.uom || '',
+                    im: (im.mediumUrl || im.smallUrl || '').replace(IMG, ''), il: (im.largeUrl || im.extraLargeUrl || '').replace(IMG, ''),
+                    c: catName(c), l: x.link || '',
+                  });
+                }
+                newHere += fresh;
+                if (!pg || !pg.hasMore || pageNo >= 260) break;
+                // a big list that has stopped giving anything new is only repeating what the smaller lists found
+                if (c.split('/').length <= 6 && pageNo >= 3 && fresh === 0) break;
+                pageNo++;
+                await sleep(400 + Math.random() * 500);
+              }
+              if (ci % 20 === 0 || pagesHere > 5) console.log(`${s.name}: [${ci}/${cats.length}] ${catName(c)}: ${pagesHere} pages, ${newHere} new, ${prods.size} total`);
+              await sleep(500);
+            }
+            const all = [...prods.values()];
+            const tally = (f) => all.reduce((m, x) => (m[f(x)] = (m[f(x)] || 0) + 1, m), {});
+            const stats = {
+              store: s.name, minutes: +((Date.now() - t0) / 60000).toFixed(1), requests: reqs, failedRequests: bad,
+              categories: cats.length, products: all.length,
+              byOfferType: tally(x => x.of || 'none'), byStock: tally(x => x.inv), thirdPartySeller: all.filter(x => x.v).length,
+              inStoreInStock: all.filter(x => x.of === 'OG' && !x.v && x.inv !== 'OUT').length,
+              withPhoto: all.filter(x => x.im).length, onSale: all.filter(x => x.w || x.dl).length,
+              nonOGsamples: all.filter(x => x.of !== 'OG').slice(0, 15).map(x => `${x.of}: ${x.b} ${x.n} (${x.c})`),
+              vendorSamples: all.filter(x => x.v).slice(0, 10).map(x => `${x.b} ${x.n} (${x.c})`),
+            };
+            return { all, stats };
+          }
+
+          fs.mkdirSync('data', { recursive: true });
+          let report = '# Catalogue test\n\n';
+          for (const s of STORES) {
+            if (ONLY && ONLY !== s.key) continue;
+            try {
+              const { all, stats } = await crawl(s);
+              fs.writeFileSync(`data/${s.key}.json`, JSON.stringify({ store: s.key, at: new Date().toISOString(), products: all }));
+              console.log(JSON.stringify(stats, null, 1));
+              report += `## ${s.name}\n- ${stats.products} products in ${stats.minutes} min (${stats.requests} requests, ${stats.failedRequests} retried)\n- In store and in stock: **${stats.inStoreInStock}**\n- Stock: ${JSON.stringify(stats.byStock)}\n- Offer types: ${JSON.stringify(stats.byOfferType)}\n- Third-party seller: ${stats.thirdPartySeller}\n- With photo: ${stats.withPhoto} · On sale: ${stats.onSale}\n\n`;
+              fs.writeFileSync(`data/${s.key}-report.json`, JSON.stringify(stats, null, 1));
+            } catch (e) { console.log('FAILED ' + e.message); report += `## ${s.name}\nFAILED: ${e.message}\n\n`; }
+          }
+          fs.writeFileSync('data/report.md', report);
+          if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
+          console.log(report);
+          CRAWL_EOF
+      - name: Read both store catalogues
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: node .crawl/crawl.mjs
+      - name: Save the results to the repo
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit -m "Catalogue test $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase --autostash && git push && break; sleep 10; done
