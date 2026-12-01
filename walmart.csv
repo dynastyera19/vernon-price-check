@@ -1,0 +1,29 @@
+store,product_id,brand,product name,size,unit,price,regular price,date
+walmart,apples-gala,Your Fresh Market,Royal Gala Apple,1.36,kg,5.98,,2026-11-30
+walmart,bagels,Great Value,Original Bagels,6,ct,2.47,,2026-11-30
+walmart,bananas,,Banana,1,kg-price,1.70,,2026-11-30
+walmart,bread-white,Great Value,White Bread,570,g,2.48,,2026-11-30
+walmart,bread-ww,Great Value,Whole Wheat Bread,570,g,2.48,,2026-11-30
+walmart,broccoli,,Broccoli Crowns,1,ct,2.85,,2026-11-30
+walmart,butter,Gay Lea,Salted Butter,454,g,4.97,7.48,2026-11-30
+walmart,carrots,Your Fresh Market,Carrots,907,g,2.94,,2026-11-30
+walmart,celery,,Celery,1,ct,2.74,,2026-11-30
+walmart,cheddar-med,Great Value,Medium Cheddar Cheese (Value Size),700,g,8.77,,2026-11-30
+walmart,cream-cheese,Great Value,Cream Cheese,250,g,2.98,,2026-11-30
+walmart,cucumber,,English Cucumber,1,ct,1.44,,2026-11-30
+walmart,eggs-12,Great Value,Large 12 Eggs,12,ct,4.26,,2026-11-30
+walmart,eggs-30,Great Value,Large White 30 Eggs,30,ct,10.34,,2026-11-30
+walmart,lettuce-romaine,Unbranded,Romaine Hearts Organic,3,ct,6.97,,2026-11-30
+walmart,margarine,Lactantia,Traditional Margarine,850,g,4.97,,2026-11-30
+walmart,milk-1-4l,Dairyland,1% Partly Skimmed Milk,4,L,5.73,,2026-11-30
+walmart,milk-2-4l,Dairyland,2% Partly Skimmed Milk,4,L,5.81,,2026-11-30
+walmart,milk-hom-4l,Dairyland,3.25% Homogenized Milk,4,L,6.11,,2026-11-30
+walmart,mozza,Great Value,Pizza Mozzarella Cheese (Value Size),700,g,8.77,,2026-11-30
+walmart,mushrooms,Your Fresh Market,Whole White Mushrooms,227,g,2.44,,2026-11-30
+walmart,onions-yellow,Your Fresh Market,Yellow Onions,1.36,kg,2.94,,2026-11-30
+walmart,oranges,Your Fresh Market,Oranges Seedless,1.36,kg,6.97,,2026-11-30
+walmart,peppers,SUNSET,Red Bell Pepper,1,kg-price,6.50,,2026-11-30
+walmart,potatoes-russet,,Russet Potatoes,4.54,kg,4.24,,2026-11-30
+walmart,sour-cream,Great Value,Sour Cream,500,mL,2.97,,2026-11-30
+walmart,tortillas,Great Value,10-inch White Tortillas,10,ct,3.74,,2026-11-30
+walmart,yogurt-tub,Baladi,Fresh Halal Yogurt Plain 3.9%,750,g,2.87,,2026-11-30
