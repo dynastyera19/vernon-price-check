@@ -1,0 +1,40 @@
+{
+ "store": "No Frills",
+ "minutes": 62,
+ "requests": 1919,
+ "failedRequests": 3,
+ "categories": 1119,
+ "products": 21895,
+ "byOfferType": {
+  "OG": 21874,
+  "JF": 21
+ },
+ "byStock": {
+  "IN": 17294,
+  "LOW": 2750,
+  "OUT": 1846,
+  "OK": 5
+ },
+ "thirdPartySeller": 0,
+ "inStoreInStock": 20028,
+ "withPhoto": 21895,
+ "onSale": 3004,
+ "nonOGsamples": [
+  "JF: President's Choice Bento Lunch Box, Blue  (home-kitchen/kitchen/food-storage-organization/food-drink-containers)",
+  "JF: President's Choice Bento Snack Box Blue (home-kitchen/kitchen/food-storage-organization/food-drink-containers)",
+  "JF: President's Choice Kids' Tote Bag - Blue (home-kitchen/kitchen/food-storage-organization/food-drink-containers)",
+  "JF: President's Choice Lunch Bag, Blue (home-kitchen/kitchen/food-storage-organization/food-drink-containers)",
+  "JF: President's Choice The Bigger Sip Bottle - Black - 1 L/34 oz (home-kitchen/kitchen/food-storage-organization/food-drink-containers)",
+  "JF: President's Choice The Go-To Stainless Steel Insulated Bottle - Lilac (home-kitchen/kitchen/food-storage-organization/food-drink-containers)",
+  "JF: Everyday Essentials Bath Towel (home-kitchen/bath/towels-washcloths)",
+  "JF: Everyday Essentials Hand Towel (home-kitchen/bath/towels-washcloths)",
+  "JF: Everyday Essentials Bath Towel, White (home-kitchen/bath/towels-washcloths)",
+  "JF: Everyday Essentials Face Towel, Steel (home-kitchen/bath/towels-washcloths)",
+  "JF: Everyday Essentials Hand Towel (home-kitchen/bath/towels-washcloths)",
+  "JF: Everyday Essentials Face Towel, White (home-kitchen/bath/towels-washcloths)",
+  "JF: President's Choice Hand Towel (home-kitchen/bath/towels-washcloths)",
+  "JF: President's Choice Face Towel (home-kitchen/bath/towels-washcloths)",
+  "JF: Everyday Essentials Face Towel, Denim Blue (home-kitchen/bath/towels-washcloths)"
+ ],
+ "vendorSamples": []
+}
