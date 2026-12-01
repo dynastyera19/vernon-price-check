@@ -199,6 +199,39 @@ html[data-size="xl"] .choices{grid-template-columns:1fr}
 .snapimg{width:100%;max-height:34vh;object-fit:contain;border-radius:14px;background:#fff;margin:10px 0}
 .read{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.9rem;margin-bottom:10px}
 
+/* shop mode */
+#shop{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column}
+#shop .sh{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 12px}
+#shop .sh .r1{display:flex;align-items:center;gap:10px}
+#shop .sh h3{margin:0;font-size:1.2rem;flex:1}
+#shop .sh .xbtn{background:rgba(255,255,255,.18);color:#fff}
+#shop .prog{height:12px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:10px}
+#shop .prog i{display:block;height:100%;background:#fff}
+#shop .sub{font-size:.9rem;margin-top:6px;opacity:.95}
+#shop .sbody{flex:1;overflow-y:auto;padding:12px 14px 20px}
+#shop .sfoot{background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px)}
+.srow2{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;width:100%;text-align:left}
+.srow2 img,.srow2 .mimg{width:76px;height:76px;object-fit:contain;flex:none}
+.srow2 .t{flex:1;min-width:0}
+.srow2 .t b{display:block;font-size:1.05rem}
+.srow2 .got{width:60px;height:60px;border-radius:16px;border:3px solid var(--ink);flex:none;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900}
+.srow2.next{border-color:var(--green2);border-width:3px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.srow2.done{opacity:.55}
+.srow2.done .got{background:var(--green2);border-color:var(--green2);color:#fff}
+.srow2.done .t b{text-decoration:line-through}
+.aisle{font-size:.8rem;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin:14px 2px 6px}
+.cantbtn{border:0;background:none;color:var(--soft);font-weight:700;text-decoration:underline;min-height:44px;padding:0 6px}
+.rcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;width:100%;text-align:left}
+.rcard img{width:64px;height:84px;object-fit:cover;border-radius:8px;flex:none;background:#eee}
+.recipe{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;width:100%;text-align:left;display:flex;align-items:center;gap:12px}
+.recipe .t{flex:1}
+.recipe .t b{display:block;font-size:1.05rem}
+.recipe .cost{font-weight:800;font-size:1.15rem;text-align:right}
+.recipe .cost small{display:block;font-weight:600;color:var(--soft);font-size:.75rem}
+.ing{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ing span:last-child{color:var(--soft);text-align:right}
+ol.steps{padding-left:22px}ol.steps li{margin-bottom:8px}
+
 /* more */
 .opt{display:flex;flex-direction:column;gap:10px}
 .seg{display:flex;background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden}
@@ -272,8 +305,10 @@ html[data-size="xl"] .choices{grid-template-columns:1fr}
 
 <div id="sheet" hidden><div class="panel" role="dialog" aria-modal="true"><div class="shead"><h3 id="sheetTitle"></h3><button class="xbtn" id="sheetClose">Close</button></div><div class="sbody" id="sheetBody"></div><div class="sfoot" id="sheetFoot" hidden></div></div></div>
 <div id="toast" hidden></div>
+<div id="shop" hidden></div>
 
 <script type="application/json" id="oldmap">{"rice-white":{"t":"Long grain white rice","nf":"20069589_EA","ss":"21683048_EA"},"rice-basmati":{"t":"Basmati rice","nf":"20013920_EA","ss":"20013920_EA"},"rice-jasmine":{"t":"Jasmine rice","nf":"20144395_EA","ss":"20144395_EA"},"rice-brown":{"t":"Brown rice","nf":"21310810_EA","ss":"20021964_EA"},"rice-instant":{"t":"Instant rice","nf":"20074783001_EA","ss":"20074783001_EA"},"rice-pouch":{"t":"Ready rice pouch","nf":"21405242_EA","ss":"21405242_EA"},"oats":{"t":"Large flake oats","nf":"20923994_EA","ss":"20923994_EA"},"quinoa":{"t":"Quinoa","nf":"21308946_EA","ss":"20051508_EA"},"flour":{"t":"All purpose flour","nf":"20013256_EA","ss":"20013256_EA"},"sugar":{"t":"White sugar","nf":"20032352_EA","ss":"20032352_EA"},"brown-sugar":{"t":"Brown sugar","nf":"20169394_EA","ss":"20169394_EA"},"baking-soda":{"t":"Baking soda","nf":"20063491001_EA","ss":"20063491001_EA"},"canola-oil":{"t":"Canola oil","nf":"20028656_EA","ss":"20028656_EA"},"olive-oil":{"t":"Olive oil","nf":"20105368_EA","ss":"20105368_EA"},"chocolate-chips":{"t":"Chocolate chips","nf":"20011473_EA","ss":"20011473_EA"},"milk-2-4l":{"t":"2% milk, 4 L","nf":"20962518_EA","ss":"20962518_EA"},"milk-1-4l":{"t":"1% milk, 4 L","nf":"20962885_EA","ss":"20962885_EA"},"milk-hom-4l":{"t":"Homogenized milk, 4 L","nf":"20962514_EA","ss":"20962514_EA"},"milk-choc":{"t":"Chocolate milk","nf":"21695214_EA","ss":"21695214_EA"},"almond-milk":{"t":"Almond beverage","nf":"20327647_EA","ss":"20794060004_EA"},"cream-10":{"t":"Half & half cream (10%)","nf":"21443531_EA","ss":"21443531_EA"},"whipping":{"t":"Whipping cream (35%)","nf":"21443541_EA","ss":"21443541_EA"},"eggs-12":{"t":"Large eggs, dozen","nf":"20812144001_EA","ss":"20812144001_EA"},"eggs-30":{"t":"Large eggs, 30 pack","nf":"21435777001_EA","ss":"21435777001_EA"},"butter":{"t":"Salted butter","nf":"20325029_EA","ss":"20559408_EA"},"margarine":{"t":"Margarine","nf":"21747598_EA","ss":"21747598_EA"},"cheddar-med":{"t":"Medium cheddar block","nf":"20975786_EA","ss":"20975786_EA"},"mozza":{"t":"Mozzarella block","nf":"20975784_EA","ss":"20975784_EA"},"cheese-shred":{"t":"Shredded cheese","nf":"21060183_EA","ss":"21060183_EA"},"cheese-slices":{"t":"Processed cheese slices","nf":"21188654_EA","ss":"21220995_EA"},"cream-cheese":{"t":"Cream cheese","nf":"20308105001_EA","ss":"20308105001_EA"},"sour-cream":{"t":"Sour cream","nf":"20299657_EA","ss":"20299657_EA"},"yogurt-tub":{"t":"Plain yogurt, large tub","nf":"20092811_EA","ss":"20959052_EA"},"yogurt-greek":{"t":"Greek yogurt","nf":"21518400_EA","ss":"21305351_EA"},"cottage":{"t":"Cottage cheese","nf":"20183991002_EA","ss":"20183991002_EA"},"parmesan":{"t":"Grated parmesan","nf":"21203933_EA","ss":"21203933_EA"},"bread-white":{"t":"White sandwich bread","nf":"20038335_EA","ss":"20305674_EA"},"bread-ww":{"t":"Whole wheat bread","nf":"20322326_EA","ss":"20310409_EA"},"bagels":{"t":"Bagels","nf":"21217970_EA","ss":"21217970_EA"},"tortillas":{"t":"Flour tortillas","nf":"20976572_EA","ss":"21566518_EA"},"hamburger-buns":{"t":"Hamburger buns","nf":"21509645_EA","ss":"21509645_EA"},"hotdog-buns":{"t":"Hot dog buns","nf":"21509829_EA","ss":"20520828_EA"},"english-muffins":{"t":"English muffins","nf":"21313119_EA","ss":"21313119_EA"},"bananas":{"t":"Bananas (per kg)","nf":"20175355001_KG","ss":"20175355001_KG"},"apples-gala":{"t":"Gala apples, bag","nf":"21195877001_EA","ss":"21195877001_EA"},"oranges":{"t":"Navel oranges, bag","nf":"21649536001_EA","ss":"21649536001_EA"},"mandarins":{"t":"Mandarins / clementines, box","nf":"20088143001_EA","ss":"20864961001_EA"},"grapes":{"t":"Grapes (per kg)","nf":"20159199001_KG","ss":"20159199001_KG"},"strawberries":{"t":"Strawberries","nf":"21591906001_EA","ss":"20049778001_EA"},"blueberries":{"t":"Blueberries","nf":"20573077_EA","ss":"20573077_EA"},"lemons":{"t":"Lemons","nf":"20028593001_EA","ss":"20028593001_EA"},"avocados":{"t":"Avocados","nf":"21097012001_EA","ss":"21097012001_EA"},"potatoes-russet":{"t":"Russet potatoes, 10 lb","nf":"20601020001_EA","ss":"20601020001_EA"},"potatoes-yellow":{"t":"Yellow potatoes, bag","nf":"20601014001_EA","ss":"20601014001_EA"},"sweet-potatoes":{"t":"Sweet potatoes (per kg)","nf":"20127708001_KG","ss":"20127708001_KG"},"onions-yellow":{"t":"Yellow onions, bag","nf":"20811994001_EA","ss":"20811994001_EA"},"carrots":{"t":"Carrots, bag","nf":"20626628001_EA","ss":"20851084001_KG"},"baby-carrots":{"t":"Baby carrots","nf":"20031454001_EA","ss":"20031454001_EA"},"celery":{"t":"Celery","nf":"20163119001_EA","ss":"20163119001_EA"},"broccoli":{"t":"Broccoli","nf":"20145621001_EA","ss":"20145621001_EA"},"cucumber":{"t":"English cucumber","nf":"20070132001_EA","ss":"20027651001_EA"},"tomatoes":{"t":"Tomatoes on the vine (per kg)","nf":"21606704001_EA","ss":"21606704001_EA"},"lettuce-romaine":{"t":"Romaine hearts","nf":"20067389001_EA","ss":"20067389001_EA"},"salad-mix":{"t":"Spring mix salad","nf":"21204385_EA","ss":"21204300_EA"},"peppers":{"t":"Bell peppers (per kg)","nf":"20007535001_KG","ss":"20007535001_KG"},"mushrooms":{"t":"White mushrooms","nf":"20743502_EA","ss":"20743502_EA"},"garlic":{"t":"Garlic","nf":"21004355001_EA","ss":"21735719001_EA"},"chicken-breast":{"t":"Chicken breast, boneless (per kg)","nf":"20028450_KG","ss":"20826585_KG"},"chicken-thighs":{"t":"Chicken thighs (per kg)","nf":"20058163_KG","ss":"20790461_KG"},"chicken-drums":{"t":"Chicken drumsticks (per kg)","nf":"20633026_EA","ss":"20790257_KG"},"chicken-whole":{"t":"Whole chicken (per kg)","nf":"20147976_KG","ss":"20147976_KG"},"ground-beef":{"t":"Lean ground beef","nf":"21604443_EA","ss":"21757012_EA"},"ground-beef-xl":{"t":"Extra lean ground beef","nf":"21604812_EA","ss":"21604812_EA"},"ground-pork":{"t":"Ground pork","nf":"21705787_EA","ss":"21705787_EA"},"pork-chops":{"t":"Pork chops (per kg)","nf":"20976983_KG","ss":"20856495_KG"},"bacon":{"t":"Bacon","nf":"21739404_EA","ss":"21739404_EA"},"ham-deli":{"t":"Sliced ham","nf":"21592461_EA","ss":"21063830_EA"},"turkey-deli":{"t":"Sliced turkey breast","nf":"20298273003_EA","ss":"21596554_EA"},"hot-dogs":{"t":"Wieners","nf":"20058192_EA","ss":"20058192_EA"},"salmon":{"t":"Salmon fillets","nf":"20296596003_EA","ss":"21000974_KG"},"tuna":{"t":"Canned tuna","nf":"20573583_EA","ss":"20521648_EA"},"shrimp":{"t":"Frozen shrimp","nf":"20180352_EA","ss":"21043700_EA"},"frozen-fries":{"t":"Frozen french fries","nf":"20799347_EA","ss":"20799763_EA"},"frozen-veg":{"t":"Frozen mixed vegetables","nf":"20301012_EA","ss":"21022268_EA"},"frozen-peas":{"t":"Frozen peas","nf":"20312260_EA","ss":"21022302_EA"},"frozen-corn":{"t":"Frozen corn","nf":"20306375_EA","ss":"21022270_EA"},"frozen-berries":{"t":"Frozen mixed berries","nf":"21480144_EA","ss":"21480144_EA"},"frozen-pizza":{"t":"Frozen pizza","nf":"21106375_EA","ss":"21106360_EA"},"pizza-pops":{"t":"Pizza Pops / pizza pockets (frozen)","nf":"21435931_EA","ss":"21435931_EA"},"ice-cream":{"t":"Ice cream","nf":"20315236001_EA","ss":"21657456_EA"},"perogies":{"t":"Perogies","nf":"20323762001_EA","ss":"20323762001_EA"},"chicken-nuggets":{"t":"Frozen chicken nuggets","nf":"21178745_EA","ss":"21178745_EA"},"waffles":{"t":"Frozen waffles","nf":"20180368001_EA","ss":"20180368001_EA"},"pasta-spaghetti":{"t":"Spaghetti","nf":"20315613002_EA","ss":"20315613002_EA"},"pasta-penne":{"t":"Penne","nf":"20315613006_EA","ss":"20315613006_EA"},"pasta-sauce":{"t":"Pasta sauce","nf":"20731317003_EA","ss":"20299886001_EA"},"mac-cheese":{"t":"Boxed mac & cheese","nf":"21529754_EA","ss":"21529753_EA"},"ramen":{"t":"Instant noodles","nf":"20301274001_EA","ss":"20301274001_EA"},"canned-tomatoes":{"t":"Canned diced tomatoes","nf":"20314629001_EA","ss":"20600787_EA"},"tomato-paste":{"t":"Tomato paste","nf":"20118094_EA","ss":"20118094_EA"},"soup-chicken-noodle":{"t":"Chicken noodle soup (can)","nf":"21480539_EA","ss":"21203782_EA"},"beans-baked":{"t":"Baked beans","nf":"21235336_EA","ss":"21722501_EA"},"beans-black":{"t":"Black beans (can)","nf":"20313447006_EA","ss":"20325921005_EA"},"chickpeas":{"t":"Chickpeas (can)","nf":"20313447002_EA","ss":"21214570_EA"},"peanut-butter":{"t":"Smooth peanut butter","nf":"20296985001_EA","ss":"20296985001_EA"},"jam":{"t":"Strawberry jam","nf":"20032552001_EA","ss":"20032552001_EA"},"honey":{"t":"Liquid honey","nf":"20129324_EA","ss":"20129324_EA"},"maple-syrup":{"t":"Pure maple syrup","nf":"20049221_EA","ss":"20049221_EA"},"pancake-mix":{"t":"Pancake mix","nf":"20322949_EA","ss":"20322949_EA"},"ketchup":{"t":"Ketchup","nf":"20102426_EA","ss":"20102426_EA"},"mustard":{"t":"Yellow mustard","nf":"20162036_EA","ss":"21457728_EA"},"mayo":{"t":"Mayonnaise","nf":"20627614002_EA","ss":"20627614002_EA"},"vinegar":{"t":"White vinegar","nf":"20102756_EA","ss":"20102756_EA"},"salt":{"t":"Table salt","nf":"20126203_EA","ss":"20126203_EA"},"cereal-cheerios":{"t":"Cheerios","nf":"21104173_EA","ss":"21104173_EA"},"cereal-cornflakes":{"t":"Corn flakes","nf":"21450811_EA","ss":"21450811_EA"},"cereal-honey-nut":{"t":"Honey Nut Cheerios","nf":"21104047_EA","ss":"21104047_EA"},"cereal-frosted-flakes":{"t":"Frosted Flakes","nf":"21209747_EA","ss":"21209747_EA"},"cereal-rice-krispies":{"t":"Rice Krispies","nf":"21449784_EA","ss":"21449784_EA"},"cereal-raisin-bran":{"t":"Raisin Bran","nf":"20775732_EA","ss":"20775732_EA"},"cereal-special-k":{"t":"Special K","nf":"21653771_EA","ss":"21653490_EA"},"cereal-shreddies":{"t":"Shreddies","nf":"21427214_EA","ss":"21648202_EA"},"cereal-mini-wheats":{"t":"Mini-Wheats","nf":"21430748_EA","ss":"21651972_EA"},"cereal-froot-loops":{"t":"Froot Loops","nf":"21651640_EA","ss":"21651640_EA"},"cereal-granola":{"t":"Granola cereal","nf":"21315327_EA","ss":"21315327_EA"},"oatmeal-instant":{"t":"Instant oatmeal packets","nf":"21190254_EA","ss":"21505150_EA"},"granola-bars":{"t":"Granola bars","nf":"21675994_EA","ss":"21675994_EA"},"crackers":{"t":"Crackers (Triscuit/Ritz class)","nf":"21547034_EA","ss":"21547034_EA"},"chips-potato":{"t":"Potato chips, family size","nf":"21302821_EA","ss":"21302821_EA"},"tortilla-chips":{"t":"Tortilla chips","nf":"20148817_EA","ss":"20302765_EA"},"popcorn":{"t":"Microwave popcorn","nf":"20304025_EA","ss":"20304025_EA"},"cookies-oreo":{"t":"Oreo cookies","nf":"21358407_EA","ss":"21520747_EA"},"coffee-ground":{"t":"Ground coffee, canister","nf":"21707399_EA","ss":"21707399_EA"},"coffee-pods":{"t":"Coffee pods, 30 pack","nf":"21038677_EA","ss":"21007380_EA"},"tea":{"t":"Orange pekoe tea, 144 bags","nf":"21611946_EA","ss":"20030717_EA"},"oj":{"t":"Orange juice","nf":"21671461_EA","ss":"21671461_EA"},"apple-juice":{"t":"Apple juice","nf":"21623087_EA","ss":"21623087_EA"},"pop-cans":{"t":"Soft drink, 12 cans","nf":"20318694002_C12","ss":"20318694002_C12"},"water-bottles":{"t":"Bottled water, 24 pack","nf":"20154975_C24","ss":"20154975_C24"},"sparkling-water":{"t":"Sparkling water, 12 cans","nf":"21717425_C12","ss":"21717425_C12"},"toilet-paper":{"t":"Toilet paper, 24 double rolls","nf":"21624813_EA","ss":"21188636_EA"},"paper-towel":{"t":"Paper towel, 6 rolls","nf":"21636329_EA","ss":"21636318_EA"},"tissues":{"t":"Facial tissue","nf":"21656863_EA","ss":"21656863_EA"},"dish-soap":{"t":"Dish soap","nf":"21012740_EA","ss":"21012740_EA"},"dishwasher-pods":{"t":"Dishwasher pods","nf":"20892221_EA","ss":"20892221_EA"},"laundry":{"t":"Laundry detergent (liquid)","nf":"21467437_EA","ss":"21042473_EA"},"laundry-pods":{"t":"Laundry pods","nf":"21454815_EA","ss":"20805661_EA"},"garbage-bags":{"t":"Garbage bags","nf":"21164516_EA","ss":"21164518_EA"},"ziploc":{"t":"Freezer bags","nf":"20155482_EA","ss":"20155482_EA"},"aluminum-foil":{"t":"Aluminum foil","nf":"21119986_EA","ss":"21119986_EA"},"bleach":{"t":"Bleach","nf":"21486532_EA","ss":"21486532_EA"},"toothpaste":{"t":"Toothpaste","nf":"20077991_EA","ss":"20975529_EA"},"shampoo":{"t":"Shampoo","nf":"21170103_EA","ss":"21501949_EA"},"body-wash":{"t":"Body wash","nf":"21169899_EA","ss":"21219484_EA"},"diapers":{"t":"Diapers, size 4","nf":"21692808_EA","ss":"21692808_EA"},"baby-wipes":{"t":"Baby wipes","nf":"21540716_EA","ss":"21540716_EA"},"dog-food":{"t":"Dry dog food","nf":"20314190_EA","ss":"20314190_EA"},"cat-food":{"t":"Dry cat food","nf":"21588889_EA","ss":"21588889_EA"},"cat-litter":{"t":"Cat litter","nf":"21235435_EA","ss":"21097017_EA"},"breakfast-sausage":{"t":"Breakfast sausages","nf":"21724151_EA","ss":"21584230_EA"},"hash-browns":{"t":"Hash browns (frozen)","nf":"20096327001_EA","ss":"21479273_EA"},"frozen-breakfast-sandwich":{"t":"Breakfast sandwiches (frozen)","nf":"20172664001_EA","ss":"21355638_EA"},"frozen-pancakes":{"t":"Pancakes (frozen)","nf":"21721482_EA","ss":"20814816_EA"},"lunch-kit":{"t":"Lunch & snack kits","nf":"21215531_EA","ss":"21215531_EA"},"juice-boxes":{"t":"Juice boxes","nf":"21717614_EA","ss":"21092667_EA"},"taco-kit":{"t":"Taco dinner kit","nf":"21663654_EA","ss":"21663654_EA"},"frozen-lasagna":{"t":"Lasagna (frozen)","nf":"20326534_EA","ss":"20326534_EA"},"fish-sticks":{"t":"Fish sticks / fillets (frozen)","nf":"20303200003_EA","ss":"20303200003_EA"},"steak":{"t":"Striploin steak","nf":"21105211_KG","ss":"20836736_KG"},"pork-tenderloin":{"t":"Pork tenderloin","nf":"21614826_KG","ss":"20520970_KG"},"chicken-wings":{"t":"Chicken wings","nf":"21670164_EA","ss":"20789233_KG"},"soy-sauce":{"t":"Soy sauce","nf":"20324462001_EA","ss":"20324462001_EA"},"coconut-milk":{"t":"Coconut milk (can)","nf":"21418171_EA","ss":"20047774_EA"},"butter-chicken-sauce":{"t":"Butter chicken / curry sauce","nf":"21690041_EA","ss":"21435947_EA"},"green-onions":{"t":"Green onions","nf":"20107500001_EA","ss":"20107500001_EA"},"ginger":{"t":"Ginger root","nf":"20179038001_KG","ss":"20179038001_KG"},"naan":{"t":"Naan bread","nf":"21671462_EA","ss":"21408300_EA"},"asparagus":{"t":"Asparagus","nf":"20174581001_KG","ss":"20174581001_KG"},"kidney-beans":{"t":"Red kidney beans (can)","nf":"20313447001_EA","ss":"20554593_EA"},"icing-sugar":{"t":"Icing sugar","nf":"20108812_EA","ss":"20108812_EA"},"vanilla":{"t":"Vanilla extract","nf":"20430176_EA","ss":"20430176_EA"},"baking-powder":{"t":"Baking powder","nf":"20604833_EA","ss":"20604833_EA"},"gf-bread":{"t":"Gluten-free bread","nf":"21100055_EA","ss":"21245347_EA"},"gf-pasta":{"t":"Gluten-free pasta","nf":"20704235_EA","ss":"20704235_EA"},"gf-flour":{"t":"Gluten-free flour","nf":"20955536_EA","ss":"20955536_EA"},"gf-crackers":{"t":"Gluten-free crackers","nf":"20727536001_EA","ss":"20297188003_EA"}}</script>
+<script type="application/json" id="recipes">[{"id":"spag","n":"Spaghetti with meat sauce","s":"easy","m":30,"ap":[["stove"]],"i":[["ground-beef","450 g"],["pasta-spaghetti","1 box"],["pasta-sauce","1 jar"],["onions-yellow","1"],["garlic","2 cloves"],["parmesan","to top",1]],"st":["Brown the beef with chopped onion and garlic.","Stir in the sauce and simmer 10 minutes.","Cook the spaghetti, drain, and serve with sauce and parmesan."]},{"id":"tacos","n":"Taco night","s":"easy","m":20,"ap":[["stove"]],"i":[["ground-beef","450 g"],["taco-kit","1 kit"],["cheese-shred","1 cup"],["lettuce-romaine","½ head"],["tomatoes","2"],["sour-cream","to top",1]],"st":["Brown the beef, add the kit seasoning and a little water.","Warm the shells or tortillas.","Fill with beef, cheese, lettuce, tomato and sour cream."]},{"id":"sheetchk","n":"Sheet-pan chicken & potatoes","s":"easy","m":45,"ap":[["oven","air"]],"i":[["chicken-thighs","8 pieces"],["potatoes-yellow","1 kg"],["carrots","4"],["olive-oil","2 tbsp"],["garlic","3 cloves"]],"st":["Cut potatoes and carrots into chunks and toss with oil, garlic, salt and pepper.","Add chicken on top, season.","Roast at 425°F (air fryer 400°F) about 35–40 minutes until the chicken reaches 165°F."]},{"id":"stirfry","n":"Chicken stir-fry & rice","s":"easy","m":25,"ap":[["stove"]],"i":[["chicken-breast","2"],["frozen-veg","1 bag"],["rice-jasmine","2 cups"],["soy-sauce","¼ cup"],["garlic","2 cloves"],["ginger","1 thumb",1]],"st":["Start the rice.","Fry sliced chicken until cooked, add garlic, ginger and the frozen veg.","Add soy sauce, toss and serve over rice."]},{"id":"bfd","n":"Breakfast for dinner","s":"easy","m":25,"ap":[["stove"]],"i":[["pancake-mix","2 cups"],["eggs-12","6"],["bacon","1 pack"],["maple-syrup","to top"],["milk-2-4l","1 cup"]],"st":["Cook the bacon.","Mix and cook pancakes.","Scramble or fry the eggs and serve with syrup."]},{"id":"kdhot","n":"Mac & cheese with hot dogs","s":"easy","m":15,"ap":[["stove","micro"]],"i":[["mac-cheese","2 boxes"],["hot-dogs","1 pack"],["frozen-peas","1 cup"],["milk-2-4l","splash"],["butter","2 tbsp"]],"st":["Cook the macaroni and drain.","Stir in butter, milk and the cheese packet.","Add sliced cooked hot dogs and peas."]},{"id":"grilled","n":"Grilled cheese & tomato soup","s":"easy","m":20,"ap":[["stove"]],"i":[["bread-white","8 slices"],["cheese-slices","8"],["butter","for the pan"],["canned-tomatoes","1 can"],["cream-10","½ cup"],["onions-yellow","½",1]],"st":["Simmer tomatoes with onion 10 minutes, blend or mash, stir in cream.","Butter bread, add cheese and fry until golden on both sides."]},{"id":"chili","n":"Slow-cooker chili","s":"easy","m":20,"ap":[["slow","stove","ipot"]],"i":[["ground-beef","450 g"],["kidney-beans","1 can"],["beans-black","1 can"],["canned-tomatoes","1 can"],["onions-yellow","1"],["peppers","1"],["cheese-shred","to top"],["sour-cream","to top",1]],"x":["chili powder","cumin"],"st":["Brown beef with onion and pepper.","Add beans, tomatoes and spices.","Slow cook 6 h on low (or simmer 30 min, or Instant Pot 10 min)."]},{"id":"perog","n":"Perogies with bacon & onions","s":"easy","m":20,"ap":[["stove","air"]],"i":[["perogies","1 bag"],["bacon","½ pack"],["onions-yellow","1"],["sour-cream","to top"]],"st":["Fry bacon and sliced onion.","Boil or air-fry perogies, then toss in the pan.","Serve with sour cream."]},{"id":"pizza","n":"Pizza & salad night","s":"easy","m":20,"ap":[["oven","air"]],"i":[["frozen-pizza","2"],["salad-mix","1 bag"]],"st":["Bake pizzas as the box says.","Toss the salad."]},{"id":"nugs","n":"Nuggets, fries & corn","s":"easy","m":25,"ap":[["oven","air"]],"i":[["chicken-nuggets","1 bag"],["frozen-fries","½ bag"],["frozen-corn","2 cups"],["ketchup","to dip"]],"st":["Bake or air-fry nuggets and fries.","Microwave or boil the corn."]},{"id":"fishfry","n":"Fish & chips","s":"easy","m":25,"ap":[["oven","air"]],"i":[["fish-sticks","1 box"],["frozen-fries","½ bag"],["frozen-peas","2 cups"],["lemons","1",1]],"st":["Bake or air-fry the fish and fries.","Cook peas and serve with lemon."]},{"id":"burgers","n":"Cheeseburgers","s":"easy","m":25,"ap":[["bbq","stove"]],"i":[["ground-beef","450 g"],["hamburger-buns","1 pack"],["cheese-slices","4"],["lettuce-romaine","few leaves"],["tomatoes","1"],["onions-yellow","1"],["ketchup","to top"],["mustard","to top"]],"st":["Shape 4 patties, season with salt and pepper.","Grill or fry about 4 minutes a side, add cheese at the end.","Build burgers with toppings."]},{"id":"salmon","n":"Lemon butter salmon, rice & broccoli","s":"easy","m":25,"ap":[["oven","air"]],"i":[["salmon","4 fillets"],["rice-white","1½ cups"],["broccoli","1 head"],["lemons","1"],["butter","2 tbsp"]],"st":["Start the rice.","Top salmon with butter, lemon and salt; bake at 400°F about 12 minutes.","Steam or roast the broccoli."]},{"id":"ramen","n":"Loaded ramen bowls","s":"easy","m":15,"ap":[["stove"]],"i":[["ramen","4 packs"],["eggs-12","4"],["frozen-veg","2 cups"],["green-onions","2",1]],"st":["Boil eggs 7 minutes, cool and peel.","Cook ramen with the veg.","Top with halved eggs and green onion."]},{"id":"lasagna","n":"Lasagna & garlic bread","s":"easy","m":75,"ap":[["oven"]],"i":[["frozen-lasagna","1"],["bread-white","6 slices"],["butter","3 tbsp"],["garlic","2 cloves"],["salad-mix","1 bag",1]],"st":["Bake the lasagna as the box says.","Spread bread with garlic butter and bake the last 10 minutes."]},{"id":"butterchk","n":"Butter chicken with naan","s":"easy","m":30,"ap":[["stove","slow","ipot"]],"i":[["chicken-thighs","700 g"],["butter-chicken-sauce","1 jar"],["rice-basmati","1½ cups"],["naan","1 pack"]],"st":["Brown bite-size chicken.","Add the sauce and simmer 15 minutes (or slow cook 4 h).","Serve with rice and warm naan."]},{"id":"potbar","n":"Baked potato bar","s":"easy","m":60,"ap":[["oven","micro","air"]],"i":[["potatoes-russet","4 large"],["bacon","½ pack"],["cheese-shred","1 cup"],["sour-cream","½ cup"],["broccoli","1 head"],["green-onions","2",1]],"st":["Bake potatoes at 400°F about 50 minutes (or microwave 8–10).","Cook bacon and broccoli.","Set out toppings and load them up."]},{"id":"quesa","n":"Chicken quesadillas","s":"easy","m":20,"ap":[["stove"]],"i":[["tortillas","1 pack"],["cheese-shred","2 cups"],["chicken-breast","2"],["peppers","1"],["sour-cream","to dip",1]],"st":["Cook sliced chicken and peppers.","Fill tortillas with chicken, peppers and cheese.","Fry until crisp on both sides, cut into wedges."]},{"id":"friedrice","n":"Egg fried rice","s":"easy","m":20,"ap":[["stove"]],"i":[["rice-white","2 cups (cooked, cold)"],["eggs-12","4"],["frozen-peas","1 cup"],["soy-sauce","3 tbsp"],["green-onions","3"],["ham-deli","100 g",1]],"st":["Scramble eggs in a hot pan and set aside.","Fry rice with peas (and ham), add soy sauce.","Stir eggs back in and top with green onion."]},{"id":"soupsand","n":"Soup & turkey sandwiches","s":"easy","m":10,"ap":[["stove","micro"]],"i":[["soup-chicken-noodle","2 cans"],["bread-ww","8 slices"],["turkey-deli","200 g"],["cheese-slices","4"],["mayo","to spread"]],"st":["Heat the soup.","Make sandwiches."]},{"id":"shrimppasta","n":"Garlic shrimp pasta","s":"special","m":25,"ap":[["stove"]],"i":[["shrimp","400 g"],["pasta-spaghetti","1 box"],["garlic","4 cloves"],["butter","4 tbsp"],["parmesan","½ cup"],["lemons","1"]],"st":["Cook the pasta.","Melt butter, cook garlic 1 minute, add shrimp until pink.","Toss with pasta, lemon and parmesan."]},{"id":"steak","n":"Steak night with garlic mushrooms","s":"special","m":40,"ap":[["bbq","stove"]],"i":[["steak","2 large"],["potatoes-yellow","1 kg"],["asparagus","1 bunch"],["mushrooms","1 pack"],["butter","3 tbsp"],["garlic","3 cloves"]],"st":["Boil or roast the potatoes.","Season steaks well; grill or sear 3–5 minutes a side, then rest 5 minutes.","Fry mushrooms and asparagus in garlic butter."]},{"id":"porkt","n":"Honey-mustard pork tenderloin","s":"special","m":45,"ap":[["oven"]],"i":[["pork-tenderloin","1"],["sweet-potatoes","3"],["honey","3 tbsp"],["mustard","2 tbsp"],["broccoli","1 head"]],"st":["Roast cubed sweet potatoes at 425°F.","Brush pork with honey and mustard and roast with them about 25 minutes, until 145°F.","Rest 5 minutes, slice and serve with broccoli."]},{"id":"curry","n":"Coconut chicken curry","s":"special","m":35,"ap":[["stove","ipot"]],"i":[["chicken-thighs","700 g"],["coconut-milk","1 can"],["peppers","2"],["onions-yellow","1"],["rice-jasmine","1½ cups"],["ginger","1 thumb"],["garlic","3 cloves"]],"x":["curry paste or curry powder"],"st":["Fry onion, garlic, ginger and curry paste.","Add chicken and peppers, then coconut milk; simmer 15 minutes.","Serve over jasmine rice."]},{"id":"wings","n":"Crispy wings & veggies","s":"special","m":50,"ap":[["oven","air"]],"i":[["chicken-wings","1 kg"],["celery","1 bunch"],["carrots","4"],["frozen-fries","½ bag",1]],"x":["wing sauce or dry rub"],"st":["Pat wings dry, season, and bake at 425°F 45 minutes (air fryer 400°F about 25), flipping once.","Toss in sauce.","Serve with celery and carrot sticks."]},{"id":"roastchk","n":"Sunday roast chicken","s":"special","m":100,"ap":[["oven"]],"i":[["chicken-whole","1"],["potatoes-yellow","1 kg"],["carrots","6"],["onions-yellow","2"],["butter","3 tbsp"],["lemons","1"]],"st":["Rub chicken with butter, salt and pepper; put lemon inside.","Roast on top of the vegetables at 400°F about 1½ hours, until 165°F in the thigh.","Rest 10 minutes and carve."]},{"id":"shrimptacos","n":"Shrimp tacos with avocado","s":"special","m":25,"ap":[["stove","bbq"]],"i":[["shrimp","400 g"],["tortillas","1 pack"],["avocados","2"],["lemons","1"],["salad-mix","1 bag"],["sour-cream","½ cup"]],"st":["Season and quickly cook the shrimp.","Mash avocado with lemon and salt.","Fill warm tortillas with greens, shrimp, avocado and sour cream."]},{"id":"creamychk","n":"Creamy mushroom chicken pasta","s":"special","m":35,"ap":[["stove"]],"i":[["chicken-breast","2"],["mushrooms","1 pack"],["whipping","1 cup"],["garlic","3 cloves"],["parmesan","½ cup"],["pasta-penne","1 box"]],"st":["Cook the pasta.","Brown sliced chicken, then mushrooms and garlic.","Add cream and parmesan, simmer 3 minutes and toss with the pasta."]},{"id":"teriyaki","n":"Salmon teriyaki rice bowls","s":"special","m":30,"ap":[["oven","air","stove"]],"i":[["salmon","4 fillets"],["rice-jasmine","1½ cups"],["soy-sauce","¼ cup"],["honey","2 tbsp"],["cucumber","1"],["avocados","2"],["green-onions","2"]],"st":["Start the rice.","Brush salmon with soy sauce and honey; bake at 400°F about 12 minutes.","Build bowls with rice, salmon, sliced cucumber and avocado."]}]</script>
 <script>
 'use strict';
 (() => {
@@ -517,6 +552,8 @@ function toast(msg, undo){
 function nameOf(id){ const g = GI.get(id); if(g) return (g.b && !g.n.toLowerCase().startsWith(g.b.toLowerCase()) ? g.b + ' ' : '') + g.n; const e = LIST[id]; return e && e.n || id.replace(/^x:/, ''); }
 function feed(act, id){ FEED.push({at:now(), who:WHO, act, n:nameOf(id).slice(0, 60)}); FEED = FEED.slice(-80); }
 function setQty(id, q, quiet){
+  if(lockedId(id)){ if(!confirm(`This item is part of your ${ST[SHOP.k].name} trip, so the list is locked. Changing it costs ${PENALTY} points. Change it?`)) return;
+    penalize((q <= 0 ? 'Removed ' : 'Changed amount of ') + nameOf(id)); if(q <= 0) dropFromShop(id); else { const it = SHOP.items.find(x => x.id === id); if(it) it.e = {...it.e, q}; } saveShop(); }
   const prev = LIST[id] ? {...LIST[id]} : null;
   if(q <= 0){ if(LIST[id]) LIST[id] = {...LIST[id], del:1, at:now()}; feed('del', id); }
   else { const was = LIST[id] && !LIST[id].del; LIST[id] = {...(LIST[id] || {}), q, at:now(), who: (was && LIST[id].who) || WHO, del:0}; if(!was) feed('add', id); }
@@ -530,7 +567,7 @@ function refreshCtls(){
     const id = el.dataset.id; const html = addCtl(id); const tmp = document.createElement('div'); tmp.innerHTML = html; el.replaceWith(tmp.firstChild);
   });
 }
-function updateBadge(){ const n = live().length; const b = $('listBadge'); b.hidden = !n; b.textContent = n; }
+function updateBadge(){ const n = live().filter(([, e]) => !e.later).length; const b = $('listBadge'); b.hidden = !n; b.textContent = n; }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if(a){
@@ -546,7 +583,8 @@ document.addEventListener('click', e => {
 document.addEventListener('error', e => { const t = e.target; if(t && t.tagName === 'IMG' && !t.dataset.dead){ t.dataset.dead = 1; const d = document.createElement('div'); d.className = 'noimg'; d.textContent = 'No photo'; d.style.width = t.width ? t.width + 'px' : ''; t.replaceWith(d); } }, true);
 
 /* ---------- tabs ---------- */
-let TAB = 'search';
+let TAB = 'search', LASTPLAN = null;
+const chosenPlanKey = () => LASTPLAN ? LASTPLAN.chosen : 'split';
 function show(tab){
   TAB = tab;
   for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === tab);
@@ -626,7 +664,7 @@ function openSheet(title, body, foot, full){
   $('sheetTitle').textContent = title; $('sheetBody').innerHTML = body; $('sheetFoot').innerHTML = foot || ''; $('sheetFoot').hidden = !foot;
   $('sheet').classList.toggle('full', !!full); $('sheet').hidden = false; $('sheetBody').scrollTop = 0; document.body.style.overflow = 'hidden';
 }
-function closeSheet(){ $('sheet').hidden = true; document.body.style.overflow = ''; const f = SHEET.onclose; SHEET.onclose = null; if(f) f(); }
+function closeSheet(){ $('sheet').hidden = true; document.body.style.overflow = $('shop').hidden ? '' : 'hidden'; const f = SHEET.onclose; SHEET.onclose = null; if(f) f(); }
 $('sheetClose').onclick = closeSheet;
 $('sheet').addEventListener('click', e => { if(e.target === $('sheet')) closeSheet(); });
 function storeRows(g){
@@ -689,7 +727,7 @@ function planFor(items){
   const pick = (g, keys) => { let m = null; for(const k of keys){ const x = g.s[k]; if(x && x.inv !== 'out' && (!m || x.p < m.p)) m = x; } return m; };
   for(const [key, keys] of [['split', KEYS], ['nf', ['nf']], ['ss', ['ss']], ['wm', ['wm']]]){
     let total = 0, missing = 0; const where = {};
-    for(const it of items){ if(!it.g || !inStock(it.g).length) continue; const x = pick(it.g, keys); if(x){ total += x.p * it.q; where[it.id] = x; } else missing++; }
+    for(const it of items){ if(!it.g || !inStock(it.g).length) continue; const pin = key === 'split' && it.e && it.e.store && it.g.s[it.e.store] && it.g.s[it.e.store].inv !== 'out' ? it.g.s[it.e.store] : null; const x = pin || pick(it.g, keys); if(x){ total += x.p * it.q; where[it.id] = x; } else missing++; }
     plans[key] = {key, total, missing, where, stores:new Set(Object.values(where).map(x => x.k))};
   }
   return plans;
@@ -709,11 +747,12 @@ function renderList(){
   const news = FEED.filter(f => f.at > SEEN && f.who && f.who !== WHO);
   let html = `<h2>My list <small>${n} item${n === 1 ? '' : 's'}</small></h2>`;
   if(news.length) html += `<div class="feed">${news.slice(-6).map(f => `<div>${esc(WHO_NAME[f.who] || f.who)} ${f.act === 'add' ? 'added' : f.act === 'del' ? 'removed' : 'checked off'} <b>${esc(f.n)}</b> · ${ago(f.at)}</div>`).join('')}<button class="linkbtn" id="feedOk">OK, got it</button></div>`;
-  html += `<div class="btnrow" style="margin:10px 0 4px"><button class="btn pri" id="lPaste">Paste a list</button><button class="btn" id="lSearch">Search to add</button></div>`;
+  html += `<div class="btnrow" style="margin:10px 0 4px"><button class="btn pri" id="lPaste">Paste a list</button><button class="btn" id="lSearch">Search to add</button></div><div class="btnrow" style="margin:0 0 4px"><button class="btn" id="lRecipes">🍳 Add a recipe</button></div>`;
+  if(SHOP) html = `<div class="note warn"><b>🔒 Trip in progress at ${ST[SHOP.k].name}.</b> Items on that trip are locked. Changing them costs ${PENALTY} points each. <div class="btnrow" style="margin-top:10px"><button class="btn pri" id="lResume">Continue shopping</button><button class="btn" id="lStop">Stop trip</button></div></div>` + html;
   if(!n){ v.innerHTML = html + `<div class="empty"><div class="big">Your list is empty.</div><div>Search for something, or paste a list from your Notes.</div></div>`; wireList(); return; }
-  const real = items.filter(x => x.g), notes = items.filter(x => !x.g);
+  const real = items.filter(x => x.g && !x.e.later), notes = items.filter(x => !x.g && !x.e.later), later = items.filter(x => x.e.later);
   const plans = planFor(real), reco = recommend(plans, real.length);
-  const chosen = PLAN === 'auto' || !plans[PLAN] ? reco : PLAN;
+  const chosen = PLAN === 'auto' || !plans[PLAN] ? reco : PLAN; LASTPLAN = {plans, chosen};
   const P = plans[chosen];
   const label2 = k => k === 'split' ? `Split: ${[...plans.split.stores].map(s => ST[s].name).join(' + ') || 'cheapest stores'}` : 'All at ' + ST[k].name;
   const opts = ['split','nf','ss','wm'].filter(k => k === 'split' || plans[k].total > 0);
@@ -726,9 +765,10 @@ function renderList(){
   const groups = {nf:[], ss:[], wm:[], none:[]};
   for(const it of real){ const x = P.where[it.id]; (x ? groups[x.k] : groups.none).push({...it, x}); }
   for(const k of ['nf','ss','wm']){ if(!groups[k].length) continue; const tot = groups[k].reduce((s, it) => s + it.x.p * it.q, 0);
-    html += `<div class="shead2"><span class="bar ${k}"></span>${ST[k].name}<small>${money(tot)}</small></div>` + groups[k].map(it => liRow(it, k)).join(''); }
+    html += `<div class="shead2"><span class="bar ${k}"></span>${ST[k].name}<small>${money(tot)}</small></div><button class="btn pri" data-shop="${k}" style="width:100%;margin-bottom:10px">🛒 I'm at ${ST[k].name} — start shopping</button>` + groups[k].map(it => liRow(it, k)).join(''); }
   if(groups.none.length) html += `<div class="shead2"><span class="bar" style="background:#999"></span>Not in stock ${chosen === 'split' ? 'anywhere' : 'at ' + ST[chosen].name}</div>` + groups.none.map(it => liRow(it, '')).join('');
   if(notes.length) html += `<div class="shead2"><span class="bar" style="background:#0b4f96"></span>Still to choose</div>` + notes.map(it => noteRow(it)).join('');
+  if(later.length) html += `<div class="shead2"><span class="bar" style="background:#888"></span>Saved for next trip<small style="font-size:.85rem">${later.length}</small></div><p class="dsub" style="margin:0 0 8px">Not part of this trip's totals.</p>` + later.map(it => it.g ? row(it.g, it, best(it.g), '', true) : noteRow(it)).join('');
   const doneN = items.filter(x => x.e.done).length;
   html += `<div class="btnrow" style="margin-top:20px"><button class="btn pri" id="lDone" ${doneN ? '' : 'disabled style="opacity:.5"'}>Done shopping (${doneN} checked)</button></div>
     <div class="btnrow" style="margin-top:10px"><button class="btn danger" id="lClear">Clear the whole list</button></div>`;
@@ -743,11 +783,11 @@ function liRow(it, k){
   if(x.inv === 'low') warn = (warn ? warn + ' · ' : '') + 'Low stock';
   return row(g, it, x, warn);
 }
-function row(g, it, x, warn){
+function row(g, it, x, warn, isLater){
   return `<div class="li${it.e.done ? ' done' : ''}" data-id="${esc(it.id)}">
     <button class="chk" data-check="${esc(it.id)}" aria-label="Check off ${esc(g.n)}" aria-pressed="${!!it.e.done}"><span>${it.e.done ? '✓' : ''}</span></button>
     <button class="limg" data-open="${esc(g.id)}" aria-label="Details">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="mimg" style="width:60px;height:60px;border-radius:8px;background:var(--wm);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">W</div>'}</button>
-    <button class="lt" data-open="${esc(g.id)}"><b>${label(g)}</b>${esc(g.size)}${warn ? `<div class="warnline">${esc(warn)}</div>` : ''}${it.e.who && it.e.who !== WHO ? `<div class="sim">Added by ${esc(WHO_NAME[it.e.who] || it.e.who)}</div>` : ''}</button>
+    <button class="lt" data-open="${esc(g.id)}"><b>${label(g)}</b>${esc(g.size)}${warn ? `<div class="warnline">${esc(warn)}</div>` : ''}${it.e.note ? `<div class="sim" style="color:#0b4f96;font-weight:700">ⓘ ${esc(it.e.note)}</div>` : ''}${isLater ? `<span class="linkbtn" data-back="${esc(it.id)}" role="button" style="display:inline-flex;align-items:center">Put back on this trip</span>` : ''}${it.e.who && it.e.who !== WHO ? `<div class="sim">Added by ${esc(WHO_NAME[it.e.who] || it.e.who)}</div>` : ''}</button>
     <div class="lbot"><div class="lp">${x ? money(x.p * it.q) : '—'}${it.q > 1 && x ? ` <small>${it.q} × ${money(x.p)}</small>` : ''}</div>
       <div class="qty"><button data-act="dec" data-id="${esc(it.id)}" aria-label="One less">−</button><span>${it.q}</span><button data-act="inc" data-id="${esc(it.id)}" aria-label="One more">+</button></div></div></div>`;
 }
@@ -762,9 +802,13 @@ function ago(t){ const m = Math.round((now() - t) / 60000); if(m < 1) return 'ju
 function wireList(){
   const v = $('v-list');
   if($('feedOk')) $('feedOk').onclick = () => { SEEN = now(); localStorage.setItem('vpc2-feedseen', SEEN); renderList(); };
-  $('lPaste').onclick = openPaste; $('lSearch').onclick = () => { show('search'); $('q').focus(); };
+  $('lPaste').onclick = openPaste; $('lRecipes').onclick = openRecipes;
+  if($('lResume')) $('lResume').onclick = openShopView;
+  if($('lStop')) $('lStop').onclick = () => { if(!confirm('Stop this trip? It earns no points. Your list stays as it is.')) return; SHOP = null; saveShop(); renderList(); }; $('lSearch').onclick = () => { show('search'); $('q').focus(); };
   v.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { PLAN = b.dataset.plan; localStorage.setItem('vpc2-plan', PLAN); renderList(); });
   v.querySelectorAll('[data-check]').forEach(b => b.onclick = () => { const id = b.dataset.check; const e = LIST[id]; if(!e) return; LIST[id] = {...e, done: e.done ? 0 : 1, at:now()}; if(!e.done) feed('check', id); changed(); });
+  v.querySelectorAll('[data-back]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const id = b.dataset.back; LIST[id] = {...LIST[id], later:0, note:'', at:now()}; changed(); });
+  v.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => startShop(b.dataset.shop, b.dataset.plan || chosenPlanKey()));
   v.querySelectorAll('[data-find]').forEach(b => b.onclick = () => { const id = b.dataset.find; openPaste(null, [{text:LIST[id].n || id.slice(2), q:LIST[id].q || 1, noteId:id}]); });
   if($('lDone')) $('lDone').onclick = () => {
     const done = live().filter(([id, e]) => e.done);
@@ -839,6 +883,11 @@ function looseSearch(q, opt){
 function startMatch(lines, mode){
   PMODE = mode || 'list';
   PASTE = lines.map(l => ({...l, sel:new Set(), more:0, alt:''}));
+  if(PMODE === 'recipe') for(const L of PASTE){
+    const us = usualsFor(L.find), g = us[0] || ingPick(L.oid);
+    if(g && !L.opt && !qtyOf(g.id)) L.sel.add(g.id);
+    L.text0 = L.text; L.text = L.find; L.label = L.text0;
+  }
   if(PMODE === 'fav') for(const L of PASTE){
     let r = search(L.find, {ignoreStock:true, prefix:false}); L.sure = r.length > 0;
     if(r.length > 1){ const qt = new Set(toks(L.find)), extra = x => [...x.g.tnm].filter(t => !qt.has(t)).length; const near = r.filter(x => x.sc >= r[0].sc - 4).sort((a, b) => extra(a) - extra(b)); r = [...near, ...r.filter(x => !near.includes(x))]; }
@@ -866,14 +915,14 @@ function renderMatch(){
   const body = PASTE.map((L, i) => {
     const c = choicesFor(L);
     if(PMODE === 'fav' && !L.sure && !L.alt) L.note = L.found.length ? 'I couldn\'t find this exact one at No Frills or Superstore. Pick the closest, or skip it.' : 'Not sold at No Frills or Superstore (maybe a Walmart item).';
-    return `<div class="pline" id="pl${i}">${L.note && !L.sure ? `<div class="note warn" style="margin-top:0">${esc(L.note)}</div>` : ''}<h3>${esc(L.text)}${L.q > 1 ? `<span class="q">× ${L.q}</span>` : ''}${L.grp ? `<span class="q">${esc(L.grp.join(', '))}</span>` : ''}</h3>
+    return `<div class="pline" id="pl${i}">${L.note && !L.sure ? `<div class="note warn" style="margin-top:0">${esc(L.note)}</div>` : ''}<h3>${esc(L.label || L.text)}${L.opt ? '<span class="q">optional</span>' : ''}${L.q > 1 ? `<span class="q">× ${L.q}</span>` : ''}${L.grp ? `<span class="q">${esc(L.grp.join(', '))}</span>` : ''}</h3>
       ${c.us.length ? `<div class="lbl">You usually get</div><div class="choices">${c.us.map(g => choice(g, L, i, (HIST[g.id] || {}).n ? `Bought ${HIST[g.id].n}×` : '')).join('')}</div>` : ''}
       ${c.r.length ? `<div class="lbl">${c.us.length ? 'Other choices' : 'Choose one or more'}${L.alt ? ` for “${esc(L.alt)}”` : ''}</div><div class="choices">${c.r.map(g => choice(g, L, i)).join('')}</div>` : (!c.us.length ? `<div class="note warn">Nothing in stock matched “${esc(L.alt || L.text)}”. Try another word below.</div>` : '')}
       ${c.total > c.r.length ? `<button class="linkbtn" data-more="${i}">Show more choices</button>` : ''}
       <div class="psearch"><input id="ps${i}" placeholder="Search for something else" value="${esc(L.alt)}" enterkeyhint="search"><button class="btn" data-alt="${i}">Search</button></div></div>`;
   }).join('');
   const nSel = PASTE.reduce((s, L) => s + L.sel.size, 0), nNote = PASTE.filter(L => !L.sel.size && !L.noteId).length;
-  openSheet(PMODE === 'fav' ? 'Your fridge favourites' : 'Pick your items', PMODE === 'fav' ? `<p style="margin-top:0">From your fridge and freezer photos. I picked my best guess for each one (✓). Tap to change it, or tap it again to skip.</p>${body}` : `<p style="margin-top:0">Tap the ones you want. You can pick more than one for each line.</p>${body}`,
+  openSheet(PMODE === 'fav' ? 'Your fridge favourites' : PMODE === 'recipe' ? 'Ingredients' : 'Pick your items', PMODE === 'recipe' ? `<p style="margin-top:0">I ticked what you usually buy, or the cheapest in stock. Untick anything you already have at home.</p>${body}` : PMODE === 'fav' ? `<p style="margin-top:0">From your fridge and freezer photos. I picked my best guess for each one (✓). Tap to change it, or tap it again to skip.</p>${body}` : `<p style="margin-top:0">Tap the ones you want. You can pick more than one for each line.</p>${body}`,
     `<button class="btn pri" id="matchAdd" style="width:100%">${PMODE === 'fav' ? matchLabel2(nSel) : matchLabel(nSel, nNote)}</button>`, true);
   const sb = $('sheetBody');
   sb.onclick = ev => {
@@ -893,13 +942,13 @@ function renderMatch(){
     let n = 0, notes = 0;
     for(const L of PASTE){
       if(L.sel.size){ for(const id of L.sel){ const was = qtyOf(id); LIST[id] = {...(LIST[id] || {}), q:Math.max(was, L.q), at:now(), who:WHO, del:0, done:0}; if(!was) feed('add', id); n++; } if(L.noteId && LIST[L.noteId]) LIST[L.noteId] = {...LIST[L.noteId], del:1, at:now()}; }
-      else if(!L.noteId){ addNote(L.text, L.q); notes++; }
+      else if(!L.noteId && PMODE !== 'recipe'){ addNote(L.text, L.q); notes++; }
     }
     changed(); closeSheet(); show('list');
     toast(`Added ${n} item${n === 1 ? '' : 's'}${notes ? ` and ${notes} note${notes === 1 ? '' : 's'}` : ''}.`);
   };
 }
-function matchLabel(a, b){ const it = a ? `${a} item${a === 1 ? '' : 's'}` : '', nt = b ? `${b} note${b === 1 ? '' : 's'}` : ''; return it || nt ? `Add ${[it, nt].filter(Boolean).join(' + ')} to my list` : 'Nothing picked yet'; }
+function matchLabel(a, b){ if(PMODE === 'recipe') b = 0; const it = a ? `${a} item${a === 1 ? '' : 's'}` : '', nt = b ? `${b} note${b === 1 ? '' : 's'}` : ''; return it || nt ? `Add ${[it, nt].filter(Boolean).join(' + ')} to my list` : 'Nothing picked yet'; }
 function matchLabel2(a){ return a ? `Save ${a} favourite${a === 1 ? '' : 's'}` : 'Nothing picked yet'; }
 function updMatchBtn(){ if(PMODE === 'fav'){ $('matchAdd').textContent = matchLabel2(PASTE.reduce((s, L) => s + L.sel.size, 0)); return; } const nSel = PASTE.reduce((s, L) => s + L.sel.size, 0), nNote = PASTE.filter(L => !L.sel.size && !L.noteId).length;
   $('matchAdd').textContent = matchLabel(nSel, nNote); }
@@ -1024,6 +1073,294 @@ function drawAddFav(){
   $('afSave').onclick = () => { const id = AF.sel; if(!id) return; FAV[id] = {...(FAV[id] || {}), on:true, at:now()}; saveAll(); markDirty();
     toast('Saved to favourites'); openGroups(id, () => { if(TAB === 'favs') renderFavs(); }); };
 }
+/* ---------- in-store shopping ---------- */
+let ROUTE = load('vpc2-route', {});      // who -> store -> {c:{category: position 0..1}, i:{id: position}, trips}
+const AISLE_ORDER = ['produce','bakery','deli','meat','dairy','frozen','pantry','snacks','drinks','household','care','baby','pet','other'];
+const AISLE_NAME = Object.fromEntries([...TOPS.map(t => [t[0], t[1]]), ['other', 'Other']]);
+let SHOP = null;
+function routeOwners(k){ return Object.keys(ROUTE).filter(w => ROUTE[w] && ROUTE[w][k] && ROUTE[w][k].trips); }
+function routePos(w, k, g){
+  const r = (ROUTE[w] || {})[k];
+  if(r){ if(r.i && r.i[g.id] != null) return r.i[g.id]; if(r.c && r.c[g.c] != null) return r.c[g.c] + .001; const top = Object.entries(r.c || {}).filter(([c]) => topOf(c) === g.top).map(([, v]) => v); if(top.length) return top.reduce((a, b) => a + b, 0) / top.length + .002; }
+  const i = AISLE_ORDER.indexOf(g.top); return .5 + (i < 0 ? 13 : i) / 30;
+}
+function startShop(k, planKey){
+  const items = live().filter(([id, e]) => !e.done && !e.later).map(([id, e]) => ({id, e, g:GI.get(id)})).filter(x => x.g);
+  const plans = planFor(items.map(x => ({...x, q:x.e.q || 1}))); const P = plans[planKey] || plans.split;
+  const mine = items.filter(x => P.where[x.id] && P.where[x.id].k === k);
+  if(!mine.length){ toast('Nothing on the list for ' + ST[k].name); return; }
+  const w = routeOwners(k).includes(WHO) || !routeOwners(k).length ? WHO : routeOwners(k)[0];
+  if(SHOP && SHOP.k !== k){ if(!confirm(`You have a trip going at ${ST[SHOP.k].name}. Stop that trip (no points) and start ${ST[k].name}?`)) return; }
+  if(SHOP && SHOP.k === k){ openShopView(); return; }
+  SHOP = {k, w, items:mine.map(x => ({...x, x:P.where[x.id]})), got:[], hold:new Set(), t0:now(), score:1000, changes:[], planned:0};
+  SHOP.planned = SHOP.items.reduce((s, x) => s + x.x.p * (x.e.q || 1), 0);
+  sortShop(); saveShop(); openShopView();
+}
+function openShopView(){ $('toast').hidden = true; $('shop').hidden = false; document.body.style.overflow = 'hidden'; renderShop(); }
+// The trip is saved, so closing the app mid-shop doesn't lose it, and the list stays locked until you finish.
+function saveShop(){ if(!SHOP) { localStorage.removeItem('vpc2-shop'); return; } save('vpc2-shop', {...SHOP, items:SHOP.items.map(x => ({id:x.id, p:x.x.p, k:x.x.k})), hold:[...SHOP.hold]}); }
+function restoreShop(){
+  const o = load('vpc2-shop', null); if(!o || !o.items) return;
+  const items = o.items.map(i => { const g = GI.get(i.id), e = LIST[i.id]; if(!g || !e || e.del) return null; const x = g.s[i.k] ? {...g.s[i.k], p:i.p} : null; return x ? {id:i.id, e, g, x} : null; }).filter(Boolean);
+  if(!items.length){ localStorage.removeItem('vpc2-shop'); return; }
+  SHOP = {...o, items, hold:new Set(o.hold || [])};
+}
+const PENALTY = 50;
+function penalize(what){ if(!SHOP) return; SHOP.changes.push({t:now(), what}); SHOP.score = Math.max(0, SHOP.score - PENALTY); saveShop(); }
+const lockedId = id => SHOP && SHOP.items.some(x => x.id === id);
+function sortShop(){ SHOP.items.sort((a, b) => routePos(SHOP.w, SHOP.k, a.g) - routePos(SHOP.w, SHOP.k, b.g)); saveShop(); }
+function renderShop(){
+  const S = SHOP, k = S.k, gotSet = new Set(S.got);
+  const left = S.items.filter(x => !gotSet.has(x.id) && !S.hold.has(x.id)), held = S.items.filter(x => S.hold.has(x.id) && !gotSet.has(x.id)), got = S.items.filter(x => gotSet.has(x.id));
+  const tot = got.reduce((s, x) => s + x.x.p * (x.e.q || 1), 0), all = S.items.reduce((s, x) => s + x.x.p * (x.e.q || 1), 0);
+  const owners = routeOwners(k).filter(w => w !== S.w);
+  const row = (x, next) => { const g = x.g, q = x.e.q || 1, done = gotSet.has(x.id);
+    const isHeld = S.hold.has(x.id);
+    return `<div style="display:flex;flex-direction:column"><button class="srow2${next ? ' next' : ''}${done ? ' done' : ''}" ${isHeld ? `data-held="${esc(x.id)}"` : `data-got="${esc(x.id)}"`}>${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="mimg noimg wmimg">W</div>'}
+      <span class="t"><b>${q > 1 ? q + ' × ' : ''}${label(g)}</b>${esc(g.size)} · <b style="display:inline">${money(x.x.p * q)}</b>${x.x.inv === 'low' ? '<div class="warnline">Low stock here</div>' : ''}</span><span class="got">${done ? '✓' : isHeld ? '⏸' : ''}</span></button>
+      ${!done && !isHeld ? `<div style="text-align:right;margin:-6px 4px 6px"><button class="cantbtn" data-hold="${esc(x.id)}">Hold for now</button><button class="cantbtn" data-cant="${esc(x.id)}">Can't find it</button></div>` : ''}</div>`; };
+  let body = '', lastTop = '';
+  left.forEach((x, i) => { if(x.g.top !== lastTop){ lastTop = x.g.top; body += `<div class="aisle">${esc(AISLE_NAME[x.g.top] || 'Other')}</div>`; } body += row(x, i === 0); });
+  if(!left.length) body += `<div class="note good" style="font-size:1.05rem"><b>${held.length ? 'Everything else is in the cart.' : "That's everything!"}</b> ${held.length ? 'Tap a held item when you find it, or move it to another trip.' : 'Tap “Finish” below.'}</div>`;
+  if(held.length) body += `<div class="aisle">On hold (${held.length}) · tap one to sort it out</div>` + held.map(x => row(x)).join('');
+  if(got.length) body += `<div class="aisle">In the cart (${got.length})</div>` + got.map(x => row(x)).join('');
+  $('shop').innerHTML = `<div class="sh"><div class="r1"><h3>${ST[k].name}</h3><button class="xbtn" id="shopX">Pause</button></div>
+      <div class="prog"><i style="width:${Math.round(100 * got.length / S.items.length)}%"></i></div>
+      <div class="sub">${got.length} of ${S.items.length} in the cart · ${money(tot)} of about ${money(all)}</div>
+      <div class="sub"><b>🏆 ${S.score} points</b> if you stick to the plan${S.changes.length ? ` · ${S.changes.length} change${S.changes.length === 1 ? '' : 's'} (−${S.changes.length * PENALTY})` : ''}</div>
+      <div class="sub">${S.w === WHO ? (routeOwners(k).includes(WHO) ? 'Sorted by your route through this store' : 'First trip here: sorted by aisle. The app learns your route as you go.') : `Using ${esc(WHO_NAME[S.w] || S.w)}'s route`}${owners.length ? ` · <button class="cantbtn" style="color:#fff" id="shopSwap">Use ${owners.map(w => esc(WHO_NAME[w] || w)).join(' or ')}'s route</button>` : (S.w !== WHO ? ' · <button class="cantbtn" style="color:#fff" id="shopMine">Use mine</button>' : '')}</div></div>
+    <div class="sbody">${body}</div>
+    <div class="sfoot"><button class="btn pri" id="shopDone" style="width:100%">Finish — ${got.length} item${got.length === 1 ? '' : 's'}, ${money(tot)}</button></div>`;
+  const sh = $('shop');
+  sh.querySelectorAll('[data-got]').forEach(b => b.onclick = () => { const id = b.dataset.got; const i = S.got.indexOf(id); if(i >= 0) S.got.splice(i, 1); else S.got.push(id); saveShop(); renderShop(); });
+  sh.querySelectorAll('[data-hold]').forEach(b => b.onclick = () => { S.hold.add(b.dataset.hold); saveShop(); renderShop(); });
+  sh.querySelectorAll('[data-held]').forEach(b => b.onclick = () => openMissing(b.dataset.held, 'hold'));
+  sh.querySelectorAll('[data-cant]').forEach(b => b.onclick = () => openMissing(b.dataset.cant, 'cant'));
+  $('shopX').onclick = () => { saveShop(); $('shop').hidden = true; document.body.style.overflow = ''; toast('Paused. Your trip is saved.'); if(TAB === 'list') renderList(); };
+  if($('shopSwap')) $('shopSwap').onclick = () => { S.w = owners[0]; sortShop(); renderShop(); };
+  if($('shopMine')) $('shopMine').onclick = () => { S.w = WHO; sortShop(); renderShop(); };
+  $('shopDone').onclick = finishShop;
+}
+const today = () => new Date().toLocaleDateString('en-CA', {month:'short', day:'numeric'});
+function equivalents(g){
+  const out = [];
+  for(const h of G){ if(h === g || h.c !== g.c || !inStock(h).length || h.cl) continue; out.push(h); }
+  const val = h => (g.unit && h.unit && h.unit.u === g.unit.u) ? h.unit.v : best(h).p * 1000;
+  return out.sort((a, b) => val(a) - val(b)).slice(0, 4);
+}
+function dropFromShop(id){ const S = SHOP; S.items = S.items.filter(i => i.id !== id); S.hold.delete(id); const j = S.got.indexOf(id); if(j >= 0) S.got.splice(j, 1); }
+function openMissing(id, why){
+  const S = SHOP, x = S.items.find(i => i.id === id); if(!x) return;
+  const g = x.g, here = S.k, e = LIST[id] || {}, q = e.q || 1;
+  const reason = why === 'hold' ? `Held at ${ST[here].name} on ${today()}` : `Not found at ${ST[here].name} on ${today()}`;
+  const others = KEYS.filter(k => k !== here && g.s[k] && g.s[k].inv !== 'out').map(k => g.s[k]).sort((a, b) => a.p - b.p);
+  const sims = equivalents(g);
+  const simRow = h => { const b = best(h), hereX = h.s[here] && h.s[here].inv !== 'out' ? h.s[here] : null, o = hereX || b;
+    return `<button class="mini" style="width:100%;text-align:left" data-eq="${esc(h.id)}|${o.k}">${h.img ? `<img src="${esc(h.img)}" alt="">` : '<div class="mimg">W</div>'}<span class="mt"><b>${label(h)}</b>${esc(h.size)} · <b style="display:inline">${money(o.p)}</b> at ${ST[o.k].name}${o.k === here ? ' <span class="deal" style="display:inline">(here)</span>' : ''}</span></button>`; };
+  openSheet(why === 'hold' ? 'On hold' : "Can't find it", `<p class="dsub" style="margin-top:0">Changing the plan costs ${PENALTY} points. Finding it doesn't.</p>` + `<div class="mini">${g.img ? `<img src="${esc(g.img)}" alt="">` : '<div class="mimg">W</div>'}<span class="mt"><b>${q > 1 ? q + ' × ' : ''}${label(g)}</b>${esc(g.size)}</span></div>
+    ${why === 'hold' ? '<button class="btn pri" id="mFound" style="width:100%;margin:6px 0 4px">✓ Found it</button>' : ''}
+    <h2>${why === 'hold' ? 'Or get it somewhere else?' : 'Do you still need it?'}</h2>
+    ${others.length ? `<div class="lbl" style="font-weight:800;margin-bottom:6px">Same product at another store</div>${others.map(o => `<button class="srow" style="width:100%;text-align:left;border:2px solid var(--line);margin-bottom:8px;background:#fff;padding:0" data-mv="${o.k}"><div class="bar ${o.k}"></div><div class="sr"><div class="top"><span class="sn">Get it at ${ST[o.k].name}</span><span class="sp">${money(o.p * q)}</span></div><div class="top">${stockTxt(o)}${o.was ? `<span class="was">${money(o.was)}</span>` : ''}</div></div></button>`).join('')}` : `<div class="note">This exact product isn't in stock at the other stores right now.</div>`}
+    ${sims.length ? `<div class="lbl" style="font-weight:800;margin:14px 0 6px">Or something similar, best value first</div>${sims.map(simRow).join('')}` : ''}
+    <button class="btn" id="mLater" style="width:100%;margin-top:14px">I don't need it this trip — save for next time</button>
+    ${why === 'cant' ? '<button class="btn" id="mLook" style="width:100%;margin-top:10px">Keep looking</button>' : ''}`);
+  const done = msg => { closeSheet(); changed(); renderShop(); toast(msg); };
+  if($('mFound')) $('mFound').onclick = () => { S.hold.delete(id); S.got.push(id); saveShop(); closeSheet(); renderShop(); };
+  const nm = nameOf(id);
+  if($('mLook')) $('mLook').onclick = closeSheet;
+  $('mLater').onclick = () => { LIST[id] = {...e, later:1, store:'', note:`${reason} — moved to the next trip`, at:now()}; dropFromShop(id); penalize('Dropped ' + nm); done(`Saved for your next trip (−${PENALTY} points)`); };
+  $('sheetBody').onclick = ev => {
+    const mv = ev.target.closest('[data-mv]');
+    if(mv){ const k = mv.dataset.mv; LIST[id] = {...e, store:k, later:0, note:`${reason}, so get it at ${ST[k].name}`, at:now()}; dropFromShop(id); penalize(`Moved ${nm} to ${ST[k].name}`); done(`Moved to your ${ST[k].name} list (−${PENALTY} points)`); return; }
+    const eq = ev.target.closest('[data-eq]');
+    if(eq){ const [gid, k] = eq.dataset.eq.split('|'); const h = GI.get(gid);
+      LIST[id] = {...e, del:1, at:now()};
+      LIST[gid] = {...(LIST[gid] || {}), q, who:WHO, del:0, done:0, later:0, store:k, note:`Instead of ${nameOf(id)} (${reason.toLowerCase()})`, at:now()};
+      dropFromShop(id); penalize('Swapped ' + nm);
+      if(k === here && h){ S.items.push({id:gid, e:LIST[gid], g:h, x:h.s[here]}); sortShop(); }
+      done((k === here ? 'Swapped. It is on this trip now.' : `Added to your ${ST[k].name} list`) + ` (−${PENALTY} points)`); }
+  };
+}
+function learnRoute(S){ markDirty();
+  if(S.got.length < 2 || !WHO) return;
+  const me = ROUTE[WHO] = ROUTE[WHO] || {}; const r = me[S.k] = me[S.k] || {c:{}, i:{}, trips:0};
+  const n = S.got.length;
+  S.got.forEach((id, idx) => { const g = GI.get(id); if(!g) return; const pos = idx / (n - 1);
+    r.i[id] = r.i[id] == null ? pos : r.i[id] * .5 + pos * .5;
+    r.c[g.c] = r.c[g.c] == null ? pos : r.c[g.c] * .6 + pos * .4; });
+  r.trips++; r.at = now(); save('vpc2-route', ROUTE);
+}
+function finishShop(){
+  const S = SHOP; learnRoute(S);
+  const missed = S.items.filter(x => !S.got.includes(x.id));
+  if(missed.length && !confirm(`${missed.length} item${missed.length === 1 ? ' is' : 's are'} not in the cart. Finishing now counts ${missed.length === 1 ? 'it' : 'them'} as dropped (−${PENALTY} each) and ${missed.length === 1 ? 'it stays' : 'they stay'} on your list. Finish?`)) return;
+  for(const x of missed) penalize('Not bought: ' + nameOf(x.id));
+  const got = S.items.filter(x => S.got.includes(x.id));
+  const tot = got.reduce((s, x) => s + x.x.p * (x.e.q || 1), 0);
+  for(const x of got){ HIST[x.id] = {n:((HIST[x.id] || {}).n || 0) + 1, at:now()}; LIST[x.id] = {...LIST[x.id], del:1, at:now()}; }
+  FEED.push({at:now(), who:WHO, act:'trip', n:`${got.length} items at ${ST[S.k].name}`});
+  changed(); $('shop').hidden = true; document.body.style.overflow = '';
+  const trip = {id:'t' + now(), at:now(), store:S.k, who:WHO, total:Math.round(tot * 100) / 100, items:got.map(x => ({id:x.id, n:nameOf(x.id), q:x.e.q || 1, p:x.x.p})),
+    score:S.score, changes:S.changes, status:'pending'};
+  TRIPS.push(trip); save('vpc2-trips', TRIPS.slice(-60));
+  SHOP = null; saveShop();
+  showTripDone(trip);
+}
+function showTripDone(trip){
+  const ch = trip.changes || [];
+  openSheet('Trip done', `<div class="note good" style="font-size:1.05rem"><b>${trip.items.length} item${trip.items.length === 1 ? '' : 's'} from ${ST[trip.store].name}, about ${money(trip.total)}.</b></div>
+    <div class="note" style="text-align:center"><div style="font-size:2.2rem;font-weight:900">${trip.score === 1000 ? '🏆 ' : ''}${trip.score}</div><div><b>points for this trip</b>${trip.score === 1000 ? ' — a perfect trip!' : ''}</div>
+      ${ch.length ? `<div class="dsub" style="margin-top:8px;text-align:left">1000 − ${PENALTY} × ${ch.length} change${ch.length === 1 ? '' : 's'}:<br>${ch.map(c => '• ' + esc(c.what)).join('<br>')}</div>` : ''}</div>
+    <p><b>Scan the receipt to bank your points.</b> If the receipt total matches the plan, the points go to your bank. Spending more than the plan costs ${PENALTY} points for every $5 over.</p>`,
+    `<div class="btnrow"><button class="btn" id="noRc">Later</button><label class="btn pri" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📷 Scan receipt<input type="file" accept="image/*" capture="environment" id="rcFile" hidden></label></div>`);
+  $('noRc').onclick = () => { closeSheet(); toast('Scan it from More → Points within 3 days.'); };
+  $('rcFile').onchange = e => { const f = e.target.files && e.target.files[0]; if(f) checkReceipt(f, trip); };
+}
+
+/* ---------- points: receipt check, bank, rewards, leaderboard ---------- */
+let POINTS = load('vpc2-points', {});   // who -> {bal, earned, spent, trips, perfect, best, own:[], theme, at}
+const me = () => (POINTS[WHO] = POINTS[WHO] || {bal:0, earned:0, spent:0, trips:0, perfect:0, best:0, own:[], theme:'', at:0});
+const savePts = () => { me().at = now(); save('vpc2-points', POINTS); markDirty(); };
+let TESS2 = null;
+async function readReceipt(blob){
+  try { // Cloudflare AI first, if the worker has it
+    const r = await fetch('https://vernon-sync.devonteeuwen.workers.dev/receipt', {method:'POST', headers:{'X-Family-Pin':PIN, 'Content-Type':'image/jpeg'}, body:blob});
+    if(r.ok){ const j = await r.json(); if(j && +j.total > 0) return {total:+j.total, store:storeKey(j.store || ''), how:'ai'}; }
+  } catch(e){}
+  if(!TESS2){ await new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); }); TESS2 = await window.Tesseract.createWorker('eng'); }
+  const {data} = await TESS2.recognize(blob);
+  return {...parseReceipt(data.text || ''), how:'ocr'};
+}
+const storeKey = t => /no\s*frills|nofrills/i.test(t) ? 'nf' : /superstore|real\s*canadian/i.test(t) ? 'ss' : /wal\W?mart/i.test(t) ? 'wm' : '';
+function parseReceipt(text){
+  let total = 0;
+  for(const line of text.split(/\n/)){
+    if(!/total/i.test(line) || /sub|sav|point|item|tax|before/i.test(line)) continue;
+    const m = [...line.matchAll(/(\d{1,4})[.,](\d{2})(?!\d)/g)]; if(m.length){ const v = +(m[m.length - 1][1] + '.' + m[m.length - 1][2]); if(v > 0) total = v; }
+  }
+  return {total, store:storeKey(text)};
+}
+function awardFor(trip, rTotal){
+  const tol = Math.max(3, trip.total * .05), over = rTotal - trip.total;
+  let pts = trip.score;
+  if(over > tol) pts = Math.max(0, pts - PENALTY * Math.ceil((over - tol) / 5));
+  return {pts, over};
+}
+async function checkReceipt(file, trip){
+  if(trip.status === 'verified'){ toast('Points for this trip are already banked.'); return; }
+  openSheet('Checking your receipt', `<div class="note">Reading the receipt… this can take a few seconds.</div>`);
+  let blob; try { blob = await shrinkPhoto(file, 1800); } catch(e){ toast("Couldn't open that photo."); showTripDone(trip); return; }
+  saveReceipt(file, trip);
+  let r = {total:0}; try { r = await readReceipt(blob); } catch(e){}
+  if(!(r.total > 0)){
+    openSheet("Couldn't read it", `<div class="note warn">I couldn't find the total on that photo. Lay the receipt flat in good light, with the TOTAL line in the picture, and try again.</div>`,
+      `<div class="btnrow"><button class="btn" id="rcLater">Later</button><label class="btn pri" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📷 Try again<input type="file" accept="image/*" capture="environment" id="rcFile2" hidden></label></div>`);
+    $('rcLater').onclick = closeSheet; $('rcFile2').onchange = e => { const f = e.target.files && e.target.files[0]; if(f) checkReceipt(f, trip); }; return;
+  }
+  if(r.store && r.store !== trip.store){ openSheet('Different store', `<div class="note warn">This looks like a ${ST[r.store].name} receipt, but the trip was at ${ST[trip.store].name}. Scan the receipt from this trip.</div>`, '<button class="btn" id="rcOk" style="width:100%">OK</button>'); $('rcOk').onclick = closeSheet; return; }
+  const {pts, over} = awardFor(trip, r.total);
+  trip.status = 'verified'; trip.receipt = r.total; trip.pts = pts; save('vpc2-trips', TRIPS.slice(-60));
+  const P = me(); P.bal += pts; P.earned += pts; P.trips++; if(trip.score === 1000 && pts === 1000) P.perfect++; P.best = Math.max(P.best, pts); savePts();
+  openSheet('Points banked', `<div class="note good" style="text-align:center"><div style="font-size:2.2rem;font-weight:900">+${pts}</div><b>banked</b> · you have ${P.bal.toLocaleString()} points</div>
+    <div class="note">Receipt total <b>${money(r.total)}</b> · plan <b>${money(trip.total)}</b>${over > Math.max(3, trip.total * .05) ? `<div class="warnline">${money(over)} over the plan cost ${trip.score - pts} points.</div>` : '<div class="deal">Matches the plan.</div>'}</div>`,
+    '<button class="btn pri" id="rcGo" style="width:100%">See rewards</button>');
+  $('rcGo').onclick = openPoints;
+}
+const REWARDS = [
+  ...['🦖','🐙','🦉','🐢','🦋','🐝','🚀','🍕','🎃','⛄','🏒','👑'].map(e => ({id:'av:' + e, kind:'av', e, n:e, cost:e === '👑' ? 2500 : 500})),
+  {id:'th:ocean', kind:'th', n:'Ocean blue', c:'#0b4f96', cost:1500}, {id:'th:berry', kind:'th', n:'Berry', c:'#7b1d5e', cost:1500},
+  {id:'th:sunset', kind:'th', n:'Sunset', c:'#b4441c', cost:1500}, {id:'th:night', kind:'th', n:'Night', c:'#1f2937', cost:1500}, {id:'th:gold', kind:'th', n:'Gold', c:'#8a6d00', cost:3000},
+];
+function applyTheme(){ const t = REWARDS.find(r => r.id === (POINTS[WHO] || {}).theme); document.documentElement.style.setProperty('--green', t ? t.c : '#14532d'); const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = t ? t.c : '#14532d'; }
+function openPoints(){
+  const P = me(), people = Object.keys(WHO_NAME).map(w => ({w, ...(POINTS[w] || {earned:0, trips:0, perfect:0, bal:0})})).sort((a, b) => (b.earned || 0) - (a.earned || 0));
+  const pend = TRIPS.filter(t => t.who === WHO && t.status === 'pending' && now() - t.at < 3 * 864e5);
+  openSheet('Points & rewards', `<div class="note" style="text-align:center"><div style="font-size:2rem;font-weight:900">${P.bal.toLocaleString()}</div><b>points in your bank</b></div>
+    ${pend.length ? `<div class="note warn"><b>${pend.length} trip${pend.length === 1 ? '' : 's'} waiting for a receipt</b>${pend.map(t => `<button class="pbtn" data-pt="${t.id}" style="width:100%;margin-top:8px"><span class="pt"><b>${ST[t.store].name}, ${new Date(t.at).toLocaleDateString('en-CA', {month:'short', day:'numeric'})}</b><small>${t.score} points to bank</small></span><span>📷</span></button>`).join('')}</div>` : ''}
+    <h2>Leaderboard</h2>${people.map((p, i) => `<div class="pbtn" style="margin-bottom:8px"><span style="font-size:1.6rem">${i === 0 && p.earned ? '🥇' : '🥈'}</span><span style="font-size:1.6rem">${avOf(p.w)}</span><span class="pt"><b>${WHO_NAME[p.w]}</b><small>${p.trips || 0} trip${p.trips === 1 ? '' : 's'} · ${p.perfect || 0} perfect</small></span><span class="pp">${(p.earned || 0).toLocaleString()}</span></div>`).join('')}
+    <p class="dsub">Every trip starts at 1000. Each change to the plan once you start shopping costs ${PENALTY}. The receipt has to match to bank the points.</p>
+    <h2>Pictures</h2><div class="choices" style="grid-template-columns:repeat(3,1fr)">${REWARDS.filter(r => r.kind === 'av').map(rewardBtn).join('')}</div>
+    <h2>Colours</h2><div class="choices">${REWARDS.filter(r => r.kind === 'th').map(rewardBtn).join('')}<button class="choice${!P.theme ? ' sel' : ''}" data-rw="th:none"><span style="height:44px;border-radius:10px;background:#14532d"></span><span class="cn">Forest (free)</span></button></div>`, '', true);
+  $('sheetBody').onclick = e => {
+    const t = e.target.closest('[data-pt]'); if(t){ const trip = TRIPS.find(x => x.id === t.dataset.pt); if(trip) showTripDone(trip); return; }
+    const b = e.target.closest('[data-rw]'); if(!b) return;
+    if(b.dataset.rw === 'th:none'){ P.theme = ''; savePts(); applyTheme(); openPoints(); return; }
+    const r = REWARDS.find(x => x.id === b.dataset.rw); const owned = P.own.includes(r.id);
+    if(!owned){ if(P.bal < r.cost){ toast(`You need ${(r.cost - P.bal).toLocaleString()} more points.`); return; } if(!confirm(`Spend ${r.cost.toLocaleString()} points on ${r.n}?`)) return; P.bal -= r.cost; P.spent += r.cost; P.own.push(r.id); }
+    if(r.kind === 'av'){ AV[WHO] = r.e; save('vpc-av', AV); renderWho(); } else { P.theme = r.id; applyTheme(); }
+    savePts(); openPoints();
+  };
+}
+function rewardBtn(r){ const P = me(), owned = P.own.includes(r.id), on = r.kind === 'av' ? avOf(WHO) === r.e : P.theme === r.id;
+  return `<button class="choice${on ? ' sel' : ''}" data-rw="${r.id}">${r.kind === 'av' ? `<span style="font-size:2.4rem;text-align:center">${r.e}</span>` : `<span style="height:44px;border-radius:10px;background:${r.c}"></span><span class="cn">${esc(r.n)}</span>`}<span class="cp" style="font-size:.85rem">${owned ? (on ? 'Using' : 'Owned · tap to use') : '🏆 ' + r.cost.toLocaleString()}</span></button>`; }
+let TRIPS = load('vpc2-trips', []);
+
+/* ---------- receipts (kept on this phone) ---------- */
+function idb(){ return new Promise((ok, bad) => { const r = indexedDB.open('vpc2', 1); r.onupgradeneeded = () => r.result.createObjectStore('receipts', {keyPath:'id'}); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); }); }
+async function rcTx(mode, fn){ const db = await idb(); return new Promise((ok, bad) => { const t = db.transaction('receipts', mode); const st = t.objectStore('receipts'); const out = fn(st); t.oncomplete = () => ok(out && out.result !== undefined ? out.result : out); t.onerror = () => bad(t.error); }); }
+async function shrinkPhoto(file, max){
+  const url = URL.createObjectURL(file);
+  try { const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8)); }
+  finally { URL.revokeObjectURL(url); }
+}
+async function saveReceipt(file, trip){
+  try { const blob = await shrinkPhoto(file, 1800);
+    await rcTx('readwrite', st => st.put({id:'r' + now(), at:(trip && trip.at) || now(), store:trip ? trip.store : '', total:trip ? trip.total : 0, who:WHO, n:trip ? trip.items.length : 0, blob}));
+  } catch(e){ toast("Couldn't save the photo on this phone."); }
+}
+async function openReceipts(){
+  let list = []; try { list = await rcTx('readonly', st => st.getAll()); } catch(e){}
+  list.sort((a, b) => b.at - a.at);
+  const urls = list.map(r => URL.createObjectURL(r.blob));
+  openSheet('Receipts', `<label class="btn pri" style="display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px">📷 Add a receipt photo<input type="file" accept="image/*" capture="environment" id="rcAdd" hidden></label>
+    ${list.length ? list.map((r, i) => `<button class="rcard" data-rc="${i}"><img src="${urls[i]}" alt=""><span style="flex:1"><b>${new Date(r.at).toLocaleDateString('en-CA', {weekday:'short', month:'short', day:'numeric'})}</b>${r.store ? ST[r.store].name : 'Receipt'}${r.total ? ' · about ' + money(r.total) : ''}${r.n ? ` · ${r.n} items` : ''}<div class="dsub">${esc(WHO_NAME[r.who] || '')}</div></span></button>`).join('') : '<div class="empty">No receipts yet. After a trip in Shop mode you can snap one, or add one here.</div>'}
+    <p class="dsub">Receipt photos stay on this phone.</p>`);
+  $('rcAdd').onchange = async e => { const f = e.target.files && e.target.files[0]; if(f){ await saveReceipt(f, null); openReceipts(); } };
+  $('sheetBody').onclick = e => { const b = e.target.closest('[data-rc]'); if(!b) return; const r = list[+b.dataset.rc], u = urls[+b.dataset.rc];
+    openSheet('Receipt', `<img src="${u}" alt="Receipt" style="width:100%;border-radius:12px;background:#fff">`, '<div class="btnrow"><button class="btn" id="rcBack">Back</button><button class="btn danger" id="rcDel">Delete</button></div>', true);
+    $('rcBack').onclick = openReceipts;
+    $('rcDel').onclick = async () => { if(!confirm('Delete this receipt photo?')) return; await rcTx('readwrite', st => st.delete(r.id)); openReceipts(); }; };
+}
+
+/* ---------- recipes (feed 6) ---------- */
+const BASE_RECIPES = JSON.parse($('recipes').textContent);
+const SERVES = 6, BASE_SERVES = 4;
+function allRecipes(){
+  const edits = load('vpc-recipe-edits', {}), mine = load('vpc-recipes', []);
+  const base = BASE_RECIPES.map(r => edits[r.id] ? {...r, ...edits[r.id]} : r);
+  return [...(Array.isArray(mine) ? mine.map(r => ({...r, mine:1})) : []), ...base].filter(r => r && r.n && Array.isArray(r.i));
+}
+function scaleAmt(t, f){
+  const m = /^(\d+(?:\.\d+)?|½|¼|¾)\s*(.*)$/.exec(String(t || '')); if(!m || f === 1) return t;
+  const v = {'½':.5, '¼':.25, '¾':.75}[m[1]] ?? +m[1]; const n = v * f;
+  const nice = Math.abs(n - Math.round(n)) < .05 ? String(Math.round(n)) : n < 1 ? ({.25:'¼', .5:'½', .75:'¾'}[Math.round(n * 4) / 4] || n.toFixed(2)) : (Math.round(n * 2) / 2).toString().replace('.5', '½');
+  return nice + (m[2] ? (/^[a-z]/i.test(m[2]) && /^\d/.test(nice) && !/^(g|kg|ml|l)\b/i.test(m[2]) ? ' ' : ' ') + m[2] : '');
+}
+function ingName(id){ return (OLD[id] && OLD[id].t) || String(id).replace(/-/g, ' '); }
+function ingPick(id){ const g = mapOld(id); if(g && inStock(g).length) return g; const r = search(ingName(id), {}).filter(x => x.av); return r.length ? r.slice(0, 5).sort((a, b) => best(a.g).p - best(b.g).p)[0].g : g; }
+function recipeCost(r){ let t = 0; for(const [id, amt, opt] of r.i){ if(opt) continue; const g = ingPick(id); if(g) t += best(g).p; } return t; }
+let RFILTER = 'easy';
+function openRecipes(){
+  const list = allRecipes().filter(r => RFILTER === 'all' || (r.s || 'easy') === RFILTER || (RFILTER === 'mine' && r.mine));
+  openSheet('Recipes · feed 6', `<div class="chips">${[['easy', 'Easy'], ['special', 'Something special'], ['all', 'All']].map(([k, n]) => `<button class="chip${RFILTER === k ? ' on' : ''}" data-rf="${k}">${n}</button>`).join('')}</div>
+    <p class="dsub">Cost is a rough total for one of each thing you'd buy, at today's best in-stock prices.</p>
+    ${list.map(r => `<button class="recipe" data-rid="${esc(r.id)}"><span class="t"><b>${esc(r.n)}</b>${r.m ? r.m + ' min · ' : ''}${r.i.length} ingredients${r.mine ? ' · yours' : ''}</span><span class="cost">about ${money(recipeCost(r))}<small>to buy</small></span></button>`).join('')}`, '', true);
+  $('sheetBody').onclick = e => { const f = e.target.closest('[data-rf]'); if(f){ RFILTER = f.dataset.rf; openRecipes(); return; } const b = e.target.closest('[data-rid]'); if(b) openRecipe(b.dataset.rid); };
+}
+function openRecipe(id){
+  const r = allRecipes().find(x => x.id === id); if(!r) return;
+  const f = SERVES / BASE_SERVES;
+  openSheet(r.n, `<p class="dsub" style="margin-top:0">Feeds ${SERVES}${r.m ? ' · about ' + r.m + ' minutes' : ''}</p>
+    <h2>You'll need</h2>${r.i.map(([iid, amt, opt]) => `<div class="ing"><span>${esc(ingName(iid))}${opt ? ' <span class="dsub">(optional)</span>' : ''}</span><span>${esc(scaleAmt(amt, f))}</span></div>`).join('')}
+    ${(r.x || []).length ? `<div class="ing"><span>${esc(r.x.join(', '))}</span><span>from the cupboard</span></div>` : ''}
+    ${(r.st || []).length ? `<h2>How to make it</h2><ol class="steps">${r.st.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}`,
+    `<div class="btnrow"><button class="btn" id="rBack">Back</button><button class="btn pri" id="rAdd">Add to my list</button></div>`, true);
+  $('rBack').onclick = openRecipes;
+  $('rAdd').onclick = () => startMatch(r.i.map(([iid, amt, opt]) => ({text:ingName(iid) + (amt && !/^to /.test(amt) ? ' · ' + scaleAmt(amt, f) : ''), find:ingName(iid), q:1, oid:iid, opt:!!opt})), 'recipe');
+}
+
 /* ---------- deals ---------- */
 let DSTORE = '', DCAT = '', DOURS = false, DSHOWN = 30, DEALS = null;
 function buildDeals(){
@@ -1060,9 +1397,9 @@ function avOf(w){ return AV[w] || (w === 'alyssa' ? '🌸' : w === 'devon' ? '�
 function renderWho(){ $('whoAv').textContent = WHO ? avOf(WHO) : '🙂'; $('whoName').textContent = WHO_NAME[WHO] || 'Who?'; }
 function openWho(){
   openSheet("Who's shopping?", `<div class="whos">${Object.entries(WHO_NAME).map(([k, n]) => `<button data-who="${k}" class="${WHO === k ? 'on' : ''}"><span class="av">${avOf(k)}</span>${n}</button>`).join('')}</div>
-    ${WHO ? `<h2>Your picture</h2><div class="avs">${AVS.map(a => `<button data-av="${a}" class="${avOf(WHO) === a ? 'on' : ''}">${a}</button>`).join('')}</div>` : ''}`);
+    ${WHO ? `<h2>Your picture</h2><div class="avs">${[...AVS, ...me().own.filter(id => id.startsWith('av:')).map(id => id.slice(3))].map(a => `<button data-av="${a}" class="${avOf(WHO) === a ? 'on' : ''}">${a}</button>`).join('')}</div>` : ''}`);
   $('sheetBody').onclick = e => {
-    const w = e.target.closest('[data-who]'); if(w){ WHO = w.dataset.who; try { localStorage.setItem('vpc-who', WHO); } catch(err){} renderWho(); openWho(); return; }
+    const w = e.target.closest('[data-who]'); if(w){ WHO = w.dataset.who; try { localStorage.setItem('vpc-who', WHO); } catch(err){} renderWho(); applyTheme(); openWho(); return; }
     const a = e.target.closest('[data-av]'); if(a){ AV[WHO] = a.dataset.av; save('vpc-av', AV); markDirty(); renderWho(); openWho(); }
   };
 }
@@ -1072,14 +1409,16 @@ function openTxt(k){ const [o, c] = ST[k].hours, d = new Date(), t = d.getHours(
 function renderMore(){
   const v = $('v-more');
   v.innerHTML = `<h2>Text size</h2><div class="seg">${[['m','Normal'],['l','Large'],['xl','Extra large']].map(([k, n]) => `<button data-size="${k}" class="${SIZE === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <h2>Plan & keep track</h2><div class="opt"><button class="btn" id="mRecipes">🍳 Recipes (feed 6)</button><button class="btn" id="mReceipts">🧾 Receipts</button><button class="btn" id="mPoints">🏆 Points & rewards (${me().bal.toLocaleString()})</button></div>
     <h2>Shared list</h2><div class="note">${syncNote()}<div style="margin-top:10px"><button class="btn" id="syncBtn" style="width:100%">Check for changes now</button></div></div>
     <h2>Stores</h2>${KEYS.map(k => { const q = encodeURIComponent(ST[k].full + ', ' + ST[k].addr); return `<div class="store"><div class="bar ${k}" style="width:10px"></div><div class="sr"><b>${ST[k].full}</b><div class="dsub">${esc(ST[k].addr)}</div><div>${openTxt(k)} · daily ${hh(ST[k].hours[0])}–${hh(ST[k].hours[1])}</div>
       <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a href="https://maps.apple.com/?q=${encodeURIComponent(ST[k].full)}&address=${encodeURIComponent(ST[k].addr)}" target="_blank" rel="noopener">Apple Maps</a></div></div>`; }).join('')}
     <h2>Prices</h2><div class="note">${['nf','ss'].map(k => `<div><b>${ST[k].name}:</b> ${META[k] ? (G.length ? countAt(k).toLocaleString() + ' products, checked ' + new Date(META[k].at).toLocaleString('en-CA', {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '') : 'not loaded'}</div>`).join('')}
       <div><b>Walmart:</b> ${Object.keys(WMCSV).length} weekly prices${META.wm ? ' + ' + META.wm.n + ' flyer deals' : ''}</div>
       <p class="dsub" style="margin-bottom:0">Only items sold in the store are shown. Sold-out items go to the bottom.</p></div>
-    <h2>Classic app</h2><div class="note">Meal plans, recipes and in-store routes are still in the classic app while they move over. <div style="margin-top:10px"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="vernon_price_check.html">Open the classic app</a></div></div>`;
+    <h2>Classic app</h2><div class="note">Budget meal plans, family favourites and the recipe editor are still in the classic app while they move over. <div style="margin-top:10px"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="vernon_price_check.html">Open the classic app</a></div></div>`;
   v.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { SIZE = b.dataset.size; localStorage.setItem('vpc2-size', SIZE); document.documentElement.dataset.size = SIZE; renderMore(); });
+  $('mRecipes').onclick = openRecipes; $('mReceipts').onclick = openReceipts; $('mPoints').onclick = openPoints;
   $('syncBtn').onclick = async () => { await sync(); renderMore(); toast(syncErr ? 'Could not reach the shared list' : 'Shared list is up to date'); };
 }
 const countAt = k => { let n = 0; for(const g of G) if(g.s[k]) n++; return n; };
@@ -1097,6 +1436,8 @@ function merge(r){
   for(const [id, e] of Object.entries(r.list || {})){ const m = LIST[id]; if(e && (!m || (e.at || 0) > (m.at || 0))){ LIST[id] = e; ch = true; } }
   for(const [id, h] of Object.entries(r.hist || {})){ const m = HIST[id]; if(h && (!m || (h.n || 0) > (m.n || 0))){ HIST[id] = h; ch = true; } }
   for(const [id, f] of Object.entries(r.fav || {})){ const m = FAV[id]; if(f && (!m || (f.at || 0) > (m.at || 0))){ FAV[id] = f; ch = true; } }
+  for(const [w, p] of Object.entries(r.points || {})){ const m = POINTS[w]; if(p && (!m || (p.at || 0) > (m.at || 0))){ POINTS[w] = p; ch = true; } } save('vpc2-points', POINTS);
+  for(const [w, stores] of Object.entries(r.route || {})){ if(w === WHO) continue; for(const [k, v] of Object.entries(stores || {})){ ROUTE[w] = ROUTE[w] || {}; const m = ROUTE[w][k]; if(v && (!m || (v.at || 0) > (m.at || 0))){ ROUTE[w][k] = v; ch = true; } } } save('vpc2-route', ROUTE);
   for(const [n, v] of Object.entries(r.favg || {})){ const m = FAVG[n]; if(v && (!m || (v.at || 0) > (m.at || 0))){ FAVG[n] = v; ch = true; } }
   const seen = new Set(FEED.map(f => f.at + '|' + f.who + '|' + f.n));
   for(const f of r.feed || []) if(!seen.has(f.at + '|' + f.who + '|' + f.n)){ FEED.push(f); ch = true; }
@@ -1116,7 +1457,7 @@ async function sync(){
       if(ch){ saveAll(); updateBadge(); if(TAB === 'list') renderList(); if(TAB === 'favs') renderFavs(); refreshCtls(); }
       if(dirty){
         prune();
-        const w = await fetch(SYNC_URL, {method:'PUT', headers:{'X-Family-Pin':PIN, 'Content-Type':'application/json'}, body:JSON.stringify({v:2, list:LIST, hist:HIST, fav:FAV, favg:FAVG, feed:FEED.slice(-60), av:AV, at:now()})});
+        const w = await fetch(SYNC_URL, {method:'PUT', headers:{'X-Family-Pin':PIN, 'Content-Type':'application/json'}, body:JSON.stringify({v:2, list:LIST, hist:HIST, fav:FAV, favg:FAVG, route:ROUTE, points:POINTS, feed:FEED.slice(-60), av:AV, at:now()})});
         if(w.ok){ dirty = false; save('vpc2-dirty', false); } else if(w.status === 429){ setTimeout(sync, 3000); }
       }
       syncErr = ''; lastSync = now(); localStorage.setItem('vpc2-lastsync', lastSync);
@@ -1222,7 +1563,7 @@ async function loadAll(){
     bar.style.width = '100%';
     const ts = ['nf','ss'].map(k => META[k].at).filter(Boolean).map(t => new Date(t));
     if(ts.length){ const t = new Date(Math.min(...ts)); $('fresh').textContent = 'In-store prices · checked ' + t.toLocaleString('en-CA', {weekday:'short', hour:'numeric', minute:'2-digit'}); }
-    migrate(); updateBadge();
+    migrate(); restoreShop(); applyTheme(); updateBadge();
     $('loading').hidden = true;
     show(TAB);
     if(!WHO) openWho();
@@ -1234,7 +1575,7 @@ async function loadAll(){
 $('loadRetry').onclick = loadAll;
 renderStoreChips(); renderWho(); updateBadge();
 const setTop = () => document.documentElement.style.setProperty('--toph', $('top').offsetHeight + 'px'); setTop(); addEventListener('resize', setTop);
-window.VPC = {packOf, openAddFav, openPhotoFavs, FAV, FAVG, show, search, GI, G, LIST, openProduct, parseLines, usualsFor, planFor, get PASTE(){ return PASTE; }};
+window.VPC = {parseReceipt, awardFor, get SHOP(){ return SHOP; }, packOf, openAddFav, openPhotoFavs, FAV, FAVG, show, search, GI, G, LIST, openProduct, parseLines, usualsFor, planFor, get PASTE(){ return PASTE; }};
 loadAll();
 })();
 </script>
