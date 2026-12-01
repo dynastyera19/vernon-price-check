@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en" data-size="l">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Price Check">
+<title>Vernon Price Check</title>
+<style>
+:root{
+  --bg:#f4f3ef; --card:#fff; --ink:#161616; --soft:#5b5b5b; --line:#dedbd3;
+  --green:#14532d; --green2:#1f7a43; --save:#0a7a3d; --warn:#9a5b00; --bad:#b3261e;
+  --nf:#ffd200; --nf-ink:#000; --ss:#d71920; --wm:#0071ce;
+  --r:16px; --tab:72px;
+}
+html{font-size:19px}
+html[data-size="m"]{font-size:17px}
+html[data-size="xl"]{font-size:22px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.35;-webkit-text-size-adjust:100%;padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 12px)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+img{display:block}
+[hidden]{display:none !important}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+
+/* top bar */
+#top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 0 10px}
+#top .wrap{display:flex;align-items:center;gap:10px}
+#top h1{font-size:1.15rem;margin:0;flex:1;font-weight:800;letter-spacing:.2px}
+#top h1 small{display:block;font-size:.68rem;font-weight:500;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top h1{min-width:0}
+#whoBtn{background:rgba(255,255,255,.16);border:0;border-radius:999px;color:#fff;padding:8px 14px;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:700}
+#whoBtn .av{font-size:1.2rem}
+
+/* tabs */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;border:0;background:none;height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.8rem;font-weight:700;color:var(--soft);position:relative}
+#tabs button svg{width:30px;height:30px}
+#tabs button.on{color:var(--green)}
+#tabs button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--green)}
+#tabs .badge{position:absolute;top:8px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:999px;font-size:.7rem;min-width:22px;height:22px;line-height:22px;padding:0 6px}
+
+/* search */
+.searchbar{position:sticky;top:var(--toph,64px);z-index:15;background:var(--bg);padding:12px 0 8px}
+.sbox{display:flex;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:14px;min-height:60px;padding:0 6px 0 14px}
+.sbox svg{width:26px;height:26px;flex:none;color:var(--soft)}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sbox input{flex:1;border:0;outline:0;background:none;font-size:1.1rem;padding:14px 10px;min-width:0}
+.sbox .clear{border:0;background:#eee;border-radius:999px;width:44px;height:44px;font-size:1.2rem;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:0 16px;min-height:46px;font-weight:700;font-size:.92rem;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .dot{width:14px;height:14px;border-radius:50%}
+.dot.nf{background:var(--nf);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.dot.ss{background:var(--ss)}.dot.wm{background:var(--wm)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;min-height:48px;background:none;border:0;padding:0}
+.toggle .sw{width:52px;height:32px;border-radius:999px;background:#bbb;position:relative;flex:none;transition:.15s}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.15s}
+.toggle[aria-pressed="true"] .sw{background:var(--green2)}
+.toggle[aria-pressed="true"] .sw::after{left:23px}
+select.sort{border:2px solid var(--line);border-radius:12px;background:#fff;min-height:48px;padding:0 10px;font-weight:700;margin-left:auto;max-width:48%;font-size:.9rem}
+.resrow{flex-wrap:nowrap}
+.resrow .toggle{font-size:.92rem}
+.count{color:var(--soft);font-size:.9rem;margin:6px 0 10px}
+h2{font-size:1.25rem;margin:22px 0 10px}
+h2 small{font-weight:500;color:var(--soft);font-size:.85rem}
+.note{background:#fff;border-radius:var(--r);padding:14px 16px;border:1px solid var(--line);margin:12px 0;font-size:.95rem}
+.note.warn{background:#fff6e5;border-color:#f0d29b}
+.note.good{background:#eaf6ee;border-color:#b9dfc6}
+
+/* product grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html[data-size="xl"] .grid{grid-template-columns:1fr}
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.card.out{opacity:.72}
+.card .open{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;flex:1}
+.ph{background:#fff;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:10px;position:relative}
+.ph img{width:100%;height:100%;object-fit:contain}
+.noimg{width:100%;height:100%;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;color:#777;background:#f0efeb;font-size:.9rem;padding:10px}
+.noimg.wmimg{color:#fff;background:var(--wm);font-weight:800;font-size:1.2rem}
+.ph .tag{position:absolute;left:8px;top:8px;background:var(--save);color:#fff;font-weight:800;font-size:.78rem;padding:4px 8px;border-radius:8px}
+.ph .tag.fav{left:auto;right:8px;background:#fff;color:#c27c00;font-size:1rem;padding:2px 6px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.info{padding:4px 12px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.nm{font-weight:700;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nm .br{font-weight:500;color:var(--soft)}
+.sz{color:var(--soft);font-size:.85rem}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.price b{font-size:1.35rem}
+.was{color:var(--soft);text-decoration:line-through;font-size:.88rem}
+.where{display:flex;align-items:center;gap:6px;font-size:.86rem;font-weight:700}
+.where .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.also{font-size:.82rem;color:var(--soft)}
+.stock{font-size:.8rem;font-weight:800;padding:2px 8px;border-radius:999px;display:inline-block}
+.stock.in{background:#e3f3e8;color:#11632f}.stock.low{background:#fff0d6;color:var(--warn)}.stock.out{background:#fde4e2;color:var(--bad)}.stock.fly{background:#e6f0fb;color:#0b4f96}
+.addbar{padding:0 10px 10px}
+.add{width:100%;min-height:54px;border-radius:12px;border:0;background:var(--green);color:#fff;font-weight:800;font-size:1rem}
+.step{display:flex;align-items:center;justify-content:space-between;min-height:54px;border-radius:12px;background:#eaf6ee;border:2px solid var(--green2)}
+.step button{width:56px;height:52px;border:0;background:none;font-size:1.5rem;font-weight:800;color:var(--green)}
+.step span{font-weight:800}
+.more{width:100%;min-height:56px;border-radius:14px;border:2px solid var(--ink);background:#fff;font-weight:800;margin:16px 0}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+.big{font-size:1.1rem}
+
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#sheet .panel{background:var(--bg);width:100%;max-width:760px;max-height:94vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+#sheet.full .panel{max-height:100vh;height:100%;border-radius:0}
+#sheet .shead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) * 0 + 10px) 12px 10px;background:#fff;border-bottom:1px solid var(--line)}
+#sheet.full .shead{padding-top:calc(env(safe-area-inset-top) + 10px)}
+#sheet .shead h3{flex:1;margin:0;font-size:1.1rem}
+.xbtn{border:0;background:#eee;border-radius:999px;min-width:56px;min-height:52px;font-weight:800;padding:0 16px}
+#sheet .sbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(env(safe-area-inset-bottom) + 24px);flex:1}
+#sheet .sfoot{background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px)}
+.bigph{background:#fff;border-radius:var(--r);aspect-ratio:1/1;max-height:46vh;width:100%;display:flex;align-items:center;justify-content:center;padding:14px}
+.bigph img{max-width:100%;max-height:100%;object-fit:contain}
+.dname{font-size:1.3rem;font-weight:800;margin:14px 0 2px}
+.dsub{color:var(--soft)}
+.stores{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.srow{background:#fff;border-radius:14px;border:1px solid var(--line);display:flex;align-items:stretch;overflow:hidden}
+.srow .bar{width:10px;flex:none}
+.bar.nf{background:var(--nf)}.bar.ss{background:var(--ss)}.bar.wm{background:var(--wm)}
+.srow .sr{flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.srow .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.srow .sn{font-weight:800}
+.srow .sp{margin-left:auto;font-size:1.35rem;font-weight:800}
+.srow.best{border:3px solid var(--save)}
+.bestlbl{background:var(--save);color:#fff;font-size:.75rem;font-weight:800;padding:2px 8px;border-radius:6px}
+.deal{color:var(--save);font-weight:800;font-size:.9rem}
+.sim{font-size:.85rem;color:var(--soft)}
+.btnrow{display:flex;gap:10px}
+.btn{min-height:56px;border-radius:14px;border:2px solid var(--ink);background:#fff;font-weight:800;padding:0 16px;flex:1}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.mini{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.mini img,.mini .mimg{width:64px;height:64px;object-fit:contain;flex:none;border-radius:8px;background:#fff}
+.mini .mimg{background:var(--wm);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.mini .mt{flex:1;min-width:0;font-size:.9rem}
+.mini .mt b{display:block}
+.mini .madd{border:0;background:var(--green);color:#fff;border-radius:12px;min-width:56px;min-height:52px;font-weight:800;font-size:1.2rem}
+
+/* list */
+.plan{display:flex;flex-direction:column;gap:8px}
+.pbtn{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;min-height:60px}
+.pbtn.on{border:3px solid var(--green)}
+.pbtn .pt{flex:1}
+.pbtn .pt b{display:block}
+.pbtn .pt small{color:var(--soft)}
+.pbtn .pp{font-size:1.25rem;font-weight:800}
+.reco{background:var(--save);color:#fff;font-size:.72rem;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.shead2{display:flex;align-items:center;gap:10px;margin:22px 0 8px;font-weight:800;font-size:1.1rem}
+.shead2 .bar{width:8px;height:28px;border-radius:4px}
+.shead2 small{margin-left:auto;font-size:1rem}
+.li{background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px 10px 4px;margin-bottom:8px}
+.li .lbot{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;padding-left:60px}
+.li.done{opacity:.55}
+.li.done .lt b{text-decoration:line-through}
+.chk{width:56px;height:56px;border:0;background:none;flex:none;display:flex;align-items:center;justify-content:center}
+.chk span{width:34px;height:34px;border-radius:10px;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem}
+.li.done .chk span{background:var(--green2);border-color:var(--green2);color:#fff}
+.li .limg{width:60px;height:60px;object-fit:contain;flex:none;border:0;background:#fff;padding:0}
+.li .limg img{width:60px;height:60px;object-fit:contain}
+.li .lt{flex:1;min-width:0;font-size:.9rem;text-align:left;border:0;background:none;padding:0}
+.li .lt b{display:block;font-size:.95rem}
+.li .lp{font-weight:800;font-size:1.1rem}
+.li .lp small{font-weight:600;color:var(--soft);font-size:.78rem}
+.qty{display:flex;align-items:center;gap:2px}
+.qty button{width:44px;height:48px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:1.25rem;font-weight:800}
+.qty span{min-width:26px;text-align:center;font-weight:800}
+.warnline{font-size:.8rem;font-weight:800;color:var(--warn)}
+.feed{background:#eef4ff;border:1px solid #c9dafb;border-radius:14px;padding:12px 14px;margin:12px 0}
+.feed div{padding:2px 0}
+
+/* paste */
+textarea.paste{width:100%;min-height:42vh;border:2px solid var(--ink);border-radius:14px;padding:14px;font-size:1.1rem;background:#fff;resize:vertical}
+.pline{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:14px}
+.pline h3{margin:0 0 4px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.pline h3 .q{background:#eee;border-radius:8px;padding:0 8px;font-size:.85rem}
+.pline .lbl{font-size:.85rem;color:var(--soft);font-weight:700;margin:8px 0 6px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-size="xl"] .choices{grid-template-columns:1fr}
+.choice{border:2px solid var(--line);border-radius:14px;background:#fff;padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left;position:relative}
+.choice img,.choice .noimg{width:100%;aspect-ratio:1/1;object-fit:contain}
+.choice .noimg{border-radius:10px}
+.choice .cn{font-size:.85rem;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.choice .cp{font-weight:800}
+.choice.sel{border:4px solid var(--green2);background:#f0faf3}
+.choice.sel::after{content:"✓";position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;background:var(--green2);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.linkbtn{border:0;background:none;color:#0b4f96;font-weight:800;min-height:48px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.psearch{display:flex;gap:8px;margin-top:8px}
+.psearch input{flex:1;min-width:0;border:2px solid var(--ink);border-radius:12px;min-height:52px;padding:0 12px}
+.psearch button{min-width:90px}
+
+/* more */
+.opt{display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.seg button{flex:1;border:0;background:none;min-height:56px;font-weight:800}
+.seg button.on{background:var(--ink);color:#fff}
+.store{background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;overflow:hidden;margin-bottom:10px}
+.store .sr{flex:1;padding:12px 14px}
+.store a{color:#0b4f96;font-weight:800;display:inline-flex;align-items:center;min-height:44px;margin-right:16px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);background:#161616;color:#fff;border-radius:14px;padding:12px 12px 12px 18px;z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100% - 28px);font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast button{border:0;background:#fff;color:#161616;border-radius:10px;min-height:44px;padding:0 14px;font-weight:800}
+#loading{position:fixed;inset:0;z-index:70;background:var(--green);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center}
+#loading .pbar{width:min(320px,80%);height:12px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}
+#loading .pbar i{display:block;height:100%;width:5%;background:#fff;transition:width .3s}
+#loading button{border:0;border-radius:14px;min-height:56px;padding:0 24px;font-weight:800;background:#fff;color:var(--green)}
+.whos{display:flex;flex-direction:column;gap:12px}
+.whos button{min-height:72px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:1.25rem;font-weight:800;display:flex;align-items:center;gap:14px;padding:0 18px}
+.whos button.on{border-color:var(--green)}
+.whos .av{font-size:2rem}
+.avs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.avs button{width:56px;height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:1.6rem}
+.avs button.on{border:3px solid var(--green)}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="loading"><div style="font-size:1.4rem;font-weight:800">Vernon Price Check</div><div id="loadMsg">Getting today's prices…</div><div class="pbar"><i id="loadBar"></i></div><button id="loadRetry" hidden>Try again</button></div>
+
+<header id="top"><div class="wrap"><h1>Vernon Price Check<small id="fresh">In-store prices</small></h1><button id="whoBtn" aria-label="Who is shopping"><span class="av" id="whoAv">🙂</span><span id="whoName">Who?</span></button></div></header>
+
+<main class="wrap">
+  <!-- SEARCH -->
+  <section id="v-search">
+    <div class="searchbar">
+      <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" placeholder="What do you need?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search for a product">
+        <button class="clear" id="qClear" aria-label="Clear search" hidden>✕</button></div>
+      <div class="chips" id="storeChips"></div>
+    </div>
+    <div id="searchHome"></div>
+    <div id="searchRes" hidden>
+      <div class="row resrow"><button class="toggle" id="inStockBtn" aria-pressed="true"><span class="sw"></span>In stock only</button>
+        <select class="sort" id="sortSel" aria-label="Sort"><option value="match">Best match</option><option value="price">Lowest price</option><option value="unit">Best value</option></select></div>
+      <div class="count" id="resCount"></div>
+      <div class="grid" id="resGrid"></div>
+      <button class="more" id="resMore" hidden>Show more</button>
+      <div id="soldOutBox"></div>
+    </div>
+  </section>
+
+  <!-- LIST -->
+  <section id="v-list" hidden></section>
+
+  <!-- DEALS -->
+  <section id="v-deals" hidden></section>
+
+  <!-- MORE -->
+  <section id="v-more" hidden></section>
+</main>
+
+<nav id="tabs" aria-label="Main">
+  <button data-tab="search" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</button>
+  <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>My list<span class="badge" id="listBadge" hidden>0</span></button>
+  <button data-tab="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="8" cy="8" r="1.6"/></svg>Deals</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
+</nav>
+
+<div id="sheet" hidden><div class="panel" role="dialog" aria-modal="true"><div class="shead"><h3 id="sheetTitle"></h3><button class="xbtn" id="sheetClose">Close</button></div><div class="sbody" id="sheetBody"></div><div class="sfoot" id="sheetFoot" hidden></div></div></div>
+<div id="toast" hidden></div>
+
+<script type="application/json" id="oldmap">{"rice-white":{"t":"Long grain white rice","nf":"20069589_EA","ss":"21683048_EA"},"rice-basmati":{"t":"Basmati rice","nf":"20013920_EA","ss":"20013920_EA"},"rice-jasmine":{"t":"Jasmine rice","nf":"20144395_EA","ss":"20144395_EA"},"rice-brown":{"t":"Brown rice","nf":"21310810_EA","ss":"20021964_EA"},"rice-instant":{"t":"Instant rice","nf":"20074783001_EA","ss":"20074783001_EA"},"rice-pouch":{"t":"Ready rice pouch","nf":"21405242_EA","ss":"21405242_EA"},"oats":{"t":"Large flake oats","nf":"20923994_EA","ss":"20923994_EA"},"quinoa":{"t":"Quinoa","nf":"21308946_EA","ss":"20051508_EA"},"flour":{"t":"All purpose flour","nf":"20013256_EA","ss":"20013256_EA"},"sugar":{"t":"White sugar","nf":"20032352_EA","ss":"20032352_EA"},"brown-sugar":{"t":"Brown sugar","nf":"20169394_EA","ss":"20169394_EA"},"baking-soda":{"t":"Baking soda","nf":"20063491001_EA","ss":"20063491001_EA"},"canola-oil":{"t":"Canola oil","nf":"20028656_EA","ss":"20028656_EA"},"olive-oil":{"t":"Olive oil","nf":"20105368_EA","ss":"20105368_EA"},"chocolate-chips":{"t":"Chocolate chips","nf":"20011473_EA","ss":"20011473_EA"},"milk-2-4l":{"t":"2% milk, 4 L","nf":"20962518_EA","ss":"20962518_EA"},"milk-1-4l":{"t":"1% milk, 4 L","nf":"20962885_EA","ss":"20962885_EA"},"milk-hom-4l":{"t":"Homogenized milk, 4 L","nf":"20962514_EA","ss":"20962514_EA"},"milk-choc":{"t":"Chocolate milk","nf":"21695214_EA","ss":"21695214_EA"},"almond-milk":{"t":"Almond beverage","nf":"20327647_EA","ss":"20794060004_EA"},"cream-10":{"t":"Half & half cream (10%)","nf":"21443531_EA","ss":"21443531_EA"},"whipping":{"t":"Whipping cream (35%)","nf":"21443541_EA","ss":"21443541_EA"},"eggs-12":{"t":"Large eggs, dozen","nf":"20812144001_EA","ss":"20812144001_EA"},"eggs-30":{"t":"Large eggs, 30 pack","nf":"21435777001_EA","ss":"21435777001_EA"},"butter":{"t":"Salted butter","nf":"20325029_EA","ss":"20559408_EA"},"margarine":{"t":"Margarine","nf":"21747598_EA","ss":"21747598_EA"},"cheddar-med":{"t":"Medium cheddar block","nf":"20975786_EA","ss":"20975786_EA"},"mozza":{"t":"Mozzarella block","nf":"20975784_EA","ss":"20975784_EA"},"cheese-shred":{"t":"Shredded cheese","nf":"21060183_EA","ss":"21060183_EA"},"cheese-slices":{"t":"Processed cheese slices","nf":"21188654_EA","ss":"21220995_EA"},"cream-cheese":{"t":"Cream cheese","nf":"20308105001_EA","ss":"20308105001_EA"},"sour-cream":{"t":"Sour cream","nf":"20299657_EA","ss":"20299657_EA"},"yogurt-tub":{"t":"Plain yogurt, large tub","nf":"20092811_EA","ss":"20959052_EA"},"yogurt-greek":{"t":"Greek yogurt","nf":"21518400_EA","ss":"21305351_EA"},"cottage":{"t":"Cottage cheese","nf":"20183991002_EA","ss":"20183991002_EA"},"parmesan":{"t":"Grated parmesan","nf":"21203933_EA","ss":"21203933_EA"},"bread-white":{"t":"White sandwich bread","nf":"20038335_EA","ss":"20305674_EA"},"bread-ww":{"t":"Whole wheat bread","nf":"20322326_EA","ss":"20310409_EA"},"bagels":{"t":"Bagels","nf":"21217970_EA","ss":"21217970_EA"},"tortillas":{"t":"Flour tortillas","nf":"20976572_EA","ss":"21566518_EA"},"hamburger-buns":{"t":"Hamburger buns","nf":"21509645_EA","ss":"21509645_EA"},"hotdog-buns":{"t":"Hot dog buns","nf":"21509829_EA","ss":"20520828_EA"},"english-muffins":{"t":"English muffins","nf":"21313119_EA","ss":"21313119_EA"},"bananas":{"t":"Bananas (per kg)","nf":"20175355001_KG","ss":"20175355001_KG"},"apples-gala":{"t":"Gala apples, bag","nf":"21195877001_EA","ss":"21195877001_EA"},"oranges":{"t":"Navel oranges, bag","nf":"21649536001_EA","ss":"21649536001_EA"},"mandarins":{"t":"Mandarins / clementines, box","nf":"20088143001_EA","ss":"20864961001_EA"},"grapes":{"t":"Grapes (per kg)","nf":"20159199001_KG","ss":"20159199001_KG"},"strawberries":{"t":"Strawberries","nf":"21591906001_EA","ss":"20049778001_EA"},"blueberries":{"t":"Blueberries","nf":"20573077_EA","ss":"20573077_EA"},"lemons":{"t":"Lemons","nf":"20028593001_EA","ss":"20028593001_EA"},"avocados":{"t":"Avocados","nf":"21097012001_EA","ss":"21097012001_EA"},"potatoes-russet":{"t":"Russet potatoes, 10 lb","nf":"20601020001_EA","ss":"20601020001_EA"},"potatoes-yellow":{"t":"Yellow potatoes, bag","nf":"20601014001_EA","ss":"20601014001_EA"},"sweet-potatoes":{"t":"Sweet potatoes (per kg)","nf":"20127708001_KG","ss":"20127708001_KG"},"onions-yellow":{"t":"Yellow onions, bag","nf":"20811994001_EA","ss":"20811994001_EA"},"carrots":{"t":"Carrots, bag","nf":"20626628001_EA","ss":"20851084001_KG"},"baby-carrots":{"t":"Baby carrots","nf":"20031454001_EA","ss":"20031454001_EA"},"celery":{"t":"Celery","nf":"20163119001_EA","ss":"20163119001_EA"},"broccoli":{"t":"Broccoli","nf":"20145621001_EA","ss":"20145621001_EA"},"cucumber":{"t":"English cucumber","nf":"20070132001_EA","ss":"20027651001_EA"},"tomatoes":{"t":"Tomatoes on the vine (per kg)","nf":"21606704001_EA","ss":"21606704001_EA"},"lettuce-romaine":{"t":"Romaine hearts","nf":"20067389001_EA","ss":"20067389001_EA"},"salad-mix":{"t":"Spring mix salad","nf":"21204385_EA","ss":"21204300_EA"},"peppers":{"t":"Bell peppers (per kg)","nf":"20007535001_KG","ss":"20007535001_KG"},"mushrooms":{"t":"White mushrooms","nf":"20743502_EA","ss":"20743502_EA"},"garlic":{"t":"Garlic","nf":"21004355001_EA","ss":"21735719001_EA"},"chicken-breast":{"t":"Chicken breast, boneless (per kg)","nf":"20028450_KG","ss":"20826585_KG"},"chicken-thighs":{"t":"Chicken thighs (per kg)","nf":"20058163_KG","ss":"20790461_KG"},"chicken-drums":{"t":"Chicken drumsticks (per kg)","nf":"20633026_EA","ss":"20790257_KG"},"chicken-whole":{"t":"Whole chicken (per kg)","nf":"20147976_KG","ss":"20147976_KG"},"ground-beef":{"t":"Lean ground beef","nf":"21604443_EA","ss":"21757012_EA"},"ground-beef-xl":{"t":"Extra lean ground beef","nf":"21604812_EA","ss":"21604812_EA"},"ground-pork":{"t":"Ground pork","nf":"21705787_EA","ss":"21705787_EA"},"pork-chops":{"t":"Pork chops (per kg)","nf":"20976983_KG","ss":"20856495_KG"},"bacon":{"t":"Bacon","nf":"21739404_EA","ss":"21739404_EA"},"ham-deli":{"t":"Sliced ham","nf":"21592461_EA","ss":"21063830_EA"},"turkey-deli":{"t":"Sliced turkey breast","nf":"20298273003_EA","ss":"21596554_EA"},"hot-dogs":{"t":"Wieners","nf":"20058192_EA","ss":"20058192_EA"},"salmon":{"t":"Salmon fillets","nf":"20296596003_EA","ss":"21000974_KG"},"tuna":{"t":"Canned tuna","nf":"20573583_EA","ss":"20521648_EA"},"shrimp":{"t":"Frozen shrimp","nf":"20180352_EA","ss":"21043700_EA"},"frozen-fries":{"t":"Frozen french fries","nf":"20799347_EA","ss":"20799763_EA"},"frozen-veg":{"t":"Frozen mixed vegetables","nf":"20301012_EA","ss":"21022268_EA"},"frozen-peas":{"t":"Frozen peas","nf":"20312260_EA","ss":"21022302_EA"},"frozen-corn":{"t":"Frozen corn","nf":"20306375_EA","ss":"21022270_EA"},"frozen-berries":{"t":"Frozen mixed berries","nf":"21480144_EA","ss":"21480144_EA"},"frozen-pizza":{"t":"Frozen pizza","nf":"21106375_EA","ss":"21106360_EA"},"pizza-pops":{"t":"Pizza Pops / pizza pockets (frozen)","nf":"21435931_EA","ss":"21435931_EA"},"ice-cream":{"t":"Ice cream","nf":"20315236001_EA","ss":"21657456_EA"},"perogies":{"t":"Perogies","nf":"20323762001_EA","ss":"20323762001_EA"},"chicken-nuggets":{"t":"Frozen chicken nuggets","nf":"21178745_EA","ss":"21178745_EA"},"waffles":{"t":"Frozen waffles","nf":"20180368001_EA","ss":"20180368001_EA"},"pasta-spaghetti":{"t":"Spaghetti","nf":"20315613002_EA","ss":"20315613002_EA"},"pasta-penne":{"t":"Penne","nf":"20315613006_EA","ss":"20315613006_EA"},"pasta-sauce":{"t":"Pasta sauce","nf":"20731317003_EA","ss":"20299886001_EA"},"mac-cheese":{"t":"Boxed mac & cheese","nf":"21529754_EA","ss":"21529753_EA"},"ramen":{"t":"Instant noodles","nf":"20301274001_EA","ss":"20301274001_EA"},"canned-tomatoes":{"t":"Canned diced tomatoes","nf":"20314629001_EA","ss":"20600787_EA"},"tomato-paste":{"t":"Tomato paste","nf":"20118094_EA","ss":"20118094_EA"},"soup-chicken-noodle":{"t":"Chicken noodle soup (can)","nf":"21480539_EA","ss":"21203782_EA"},"beans-baked":{"t":"Baked beans","nf":"21235336_EA","ss":"21722501_EA"},"beans-black":{"t":"Black beans (can)","nf":"20313447006_EA","ss":"20325921005_EA"},"chickpeas":{"t":"Chickpeas (can)","nf":"20313447002_EA","ss":"21214570_EA"},"peanut-butter":{"t":"Smooth peanut butter","nf":"20296985001_EA","ss":"20296985001_EA"},"jam":{"t":"Strawberry jam","nf":"20032552001_EA","ss":"20032552001_EA"},"honey":{"t":"Liquid honey","nf":"20129324_EA","ss":"20129324_EA"},"maple-syrup":{"t":"Pure maple syrup","nf":"20049221_EA","ss":"20049221_EA"},"pancake-mix":{"t":"Pancake mix","nf":"20322949_EA","ss":"20322949_EA"},"ketchup":{"t":"Ketchup","nf":"20102426_EA","ss":"20102426_EA"},"mustard":{"t":"Yellow mustard","nf":"20162036_EA","ss":"21457728_EA"},"mayo":{"t":"Mayonnaise","nf":"20627614002_EA","ss":"20627614002_EA"},"vinegar":{"t":"White vinegar","nf":"20102756_EA","ss":"20102756_EA"},"salt":{"t":"Table salt","nf":"20126203_EA","ss":"20126203_EA"},"cereal-cheerios":{"t":"Cheerios","nf":"21104173_EA","ss":"21104173_EA"},"cereal-cornflakes":{"t":"Corn flakes","nf":"21450811_EA","ss":"21450811_EA"},"cereal-honey-nut":{"t":"Honey Nut Cheerios","nf":"21104047_EA","ss":"21104047_EA"},"cereal-frosted-flakes":{"t":"Frosted Flakes","nf":"21209747_EA","ss":"21209747_EA"},"cereal-rice-krispies":{"t":"Rice Krispies","nf":"21449784_EA","ss":"21449784_EA"},"cereal-raisin-bran":{"t":"Raisin Bran","nf":"20775732_EA","ss":"20775732_EA"},"cereal-special-k":{"t":"Special K","nf":"21653771_EA","ss":"21653490_EA"},"cereal-shreddies":{"t":"Shreddies","nf":"21427214_EA","ss":"21648202_EA"},"cereal-mini-wheats":{"t":"Mini-Wheats","nf":"21430748_EA","ss":"21651972_EA"},"cereal-froot-loops":{"t":"Froot Loops","nf":"21651640_EA","ss":"21651640_EA"},"cereal-granola":{"t":"Granola cereal","nf":"21315327_EA","ss":"21315327_EA"},"oatmeal-instant":{"t":"Instant oatmeal packets","nf":"21190254_EA","ss":"21505150_EA"},"granola-bars":{"t":"Granola bars","nf":"21675994_EA","ss":"21675994_EA"},"crackers":{"t":"Crackers (Triscuit/Ritz class)","nf":"21547034_EA","ss":"21547034_EA"},"chips-potato":{"t":"Potato chips, family size","nf":"21302821_EA","ss":"21302821_EA"},"tortilla-chips":{"t":"Tortilla chips","nf":"20148817_EA","ss":"20302765_EA"},"popcorn":{"t":"Microwave popcorn","nf":"20304025_EA","ss":"20304025_EA"},"cookies-oreo":{"t":"Oreo cookies","nf":"21358407_EA","ss":"21520747_EA"},"coffee-ground":{"t":"Ground coffee, canister","nf":"21707399_EA","ss":"21707399_EA"},"coffee-pods":{"t":"Coffee pods, 30 pack","nf":"21038677_EA","ss":"21007380_EA"},"tea":{"t":"Orange pekoe tea, 144 bags","nf":"21611946_EA","ss":"20030717_EA"},"oj":{"t":"Orange juice","nf":"21671461_EA","ss":"21671461_EA"},"apple-juice":{"t":"Apple juice","nf":"21623087_EA","ss":"21623087_EA"},"pop-cans":{"t":"Soft drink, 12 cans","nf":"20318694002_C12","ss":"20318694002_C12"},"water-bottles":{"t":"Bottled water, 24 pack","nf":"20154975_C24","ss":"20154975_C24"},"sparkling-water":{"t":"Sparkling water, 12 cans","nf":"21717425_C12","ss":"21717425_C12"},"toilet-paper":{"t":"Toilet paper, 24 double rolls","nf":"21624813_EA","ss":"21188636_EA"},"paper-towel":{"t":"Paper towel, 6 rolls","nf":"21636329_EA","ss":"21636318_EA"},"tissues":{"t":"Facial tissue","nf":"21656863_EA","ss":"21656863_EA"},"dish-soap":{"t":"Dish soap","nf":"21012740_EA","ss":"21012740_EA"},"dishwasher-pods":{"t":"Dishwasher pods","nf":"20892221_EA","ss":"20892221_EA"},"laundry":{"t":"Laundry detergent (liquid)","nf":"21467437_EA","ss":"21042473_EA"},"laundry-pods":{"t":"Laundry pods","nf":"21454815_EA","ss":"20805661_EA"},"garbage-bags":{"t":"Garbage bags","nf":"21164516_EA","ss":"21164518_EA"},"ziploc":{"t":"Freezer bags","nf":"20155482_EA","ss":"20155482_EA"},"aluminum-foil":{"t":"Aluminum foil","nf":"21119986_EA","ss":"21119986_EA"},"bleach":{"t":"Bleach","nf":"21486532_EA","ss":"21486532_EA"},"toothpaste":{"t":"Toothpaste","nf":"20077991_EA","ss":"20975529_EA"},"shampoo":{"t":"Shampoo","nf":"21170103_EA","ss":"21501949_EA"},"body-wash":{"t":"Body wash","nf":"21169899_EA","ss":"21219484_EA"},"diapers":{"t":"Diapers, size 4","nf":"21692808_EA","ss":"21692808_EA"},"baby-wipes":{"t":"Baby wipes","nf":"21540716_EA","ss":"21540716_EA"},"dog-food":{"t":"Dry dog food","nf":"20314190_EA","ss":"20314190_EA"},"cat-food":{"t":"Dry cat food","nf":"21588889_EA","ss":"21588889_EA"},"cat-litter":{"t":"Cat litter","nf":"21235435_EA","ss":"21097017_EA"},"breakfast-sausage":{"t":"Breakfast sausages","nf":"21724151_EA","ss":"21584230_EA"},"hash-browns":{"t":"Hash browns (frozen)","nf":"20096327001_EA","ss":"21479273_EA"},"frozen-breakfast-sandwich":{"t":"Breakfast sandwiches (frozen)","nf":"20172664001_EA","ss":"21355638_EA"},"frozen-pancakes":{"t":"Pancakes (frozen)","nf":"21721482_EA","ss":"20814816_EA"},"lunch-kit":{"t":"Lunch & snack kits","nf":"21215531_EA","ss":"21215531_EA"},"juice-boxes":{"t":"Juice boxes","nf":"21717614_EA","ss":"21092667_EA"},"taco-kit":{"t":"Taco dinner kit","nf":"21663654_EA","ss":"21663654_EA"},"frozen-lasagna":{"t":"Lasagna (frozen)","nf":"20326534_EA","ss":"20326534_EA"},"fish-sticks":{"t":"Fish sticks / fillets (frozen)","nf":"20303200003_EA","ss":"20303200003_EA"},"steak":{"t":"Striploin steak","nf":"21105211_KG","ss":"20836736_KG"},"pork-tenderloin":{"t":"Pork tenderloin","nf":"21614826_KG","ss":"20520970_KG"},"chicken-wings":{"t":"Chicken wings","nf":"21670164_EA","ss":"20789233_KG"},"soy-sauce":{"t":"Soy sauce","nf":"20324462001_EA","ss":"20324462001_EA"},"coconut-milk":{"t":"Coconut milk (can)","nf":"21418171_EA","ss":"20047774_EA"},"butter-chicken-sauce":{"t":"Butter chicken / curry sauce","nf":"21690041_EA","ss":"21435947_EA"},"green-onions":{"t":"Green onions","nf":"20107500001_EA","ss":"20107500001_EA"},"ginger":{"t":"Ginger root","nf":"20179038001_KG","ss":"20179038001_KG"},"naan":{"t":"Naan bread","nf":"21671462_EA","ss":"21408300_EA"},"asparagus":{"t":"Asparagus","nf":"20174581001_KG","ss":"20174581001_KG"},"kidney-beans":{"t":"Red kidney beans (can)","nf":"20313447001_EA","ss":"20554593_EA"},"icing-sugar":{"t":"Icing sugar","nf":"20108812_EA","ss":"20108812_EA"},"vanilla":{"t":"Vanilla extract","nf":"20430176_EA","ss":"20430176_EA"},"baking-powder":{"t":"Baking powder","nf":"20604833_EA","ss":"20604833_EA"},"gf-bread":{"t":"Gluten-free bread","nf":"21100055_EA","ss":"21245347_EA"},"gf-pasta":{"t":"Gluten-free pasta","nf":"20704235_EA","ss":"20704235_EA"},"gf-flour":{"t":"Gluten-free flour","nf":"20955536_EA","ss":"20955536_EA"},"gf-crackers":{"t":"Gluten-free crackers","nf":"20727536001_EA","ss":"20297188003_EA"}}</script>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => '$' + (+v).toFixed(2);
+const IMG = 'https://digital.loblaws.ca/PCX/';
+const ST = {
+  nf:{name:'No Frills', full:"Paul's No Frills", addr:'400-1601 15 St, Vernon, BC V1T 0E8', hours:[7,21]},
+  ss:{name:'Superstore', full:'Real Canadian Superstore', addr:'5001 Anderson Way, Vernon, BC V1T 9V1', hours:[7,22]},
+  wm:{name:'Walmart', full:'Walmart Supercentre', addr:'2200 58 Ave, Vernon, BC V1T 9T2', hours:[7,23]},
+};
+const KEYS = ['nf','ss','wm'];
+const SYNC_URL = 'https://vernon-sync.devonteeuwen.workers.dev/state2', PIN = '8989';
+const POSTAL = 'V1T9Z0';
+const WHO_NAME = {alyssa:'Alyssa', devon:'Devon'};
+const OLD = JSON.parse($('oldmap').textContent);
+
+/* ---------- saved data ---------- */
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+let WHO = (() => { try { return localStorage.getItem('vpc-who') || ''; } catch(e){ return ''; } })();
+let AV = load('vpc-av', {}); if(typeof AV !== 'object' || !AV) AV = {};
+let LIST = load('vpc2-list', {});        // id -> {q, at, who, done, del, n (note text)}
+let HIST = load('vpc2-hist', {});        // id -> {n, at}
+let FAV  = load('vpc2-fav', {});         // id -> {on, at}
+let FEED = load('vpc2-feed', []);        // {at, who, act, n}
+let SEEN = +(localStorage.getItem('vpc2-feedseen') || 0);
+let PLAN = localStorage.getItem('vpc2-plan') || 'auto';
+let SIZE = localStorage.getItem('vpc2-size') || 'l';
+document.documentElement.dataset.size = SIZE;
+const saveAll = () => { save('vpc2-list', LIST); save('vpc2-hist', HIST); save('vpc2-fav', FAV); save('vpc2-feed', FEED.slice(-80)); };
+const now = () => Date.now();
+const live = () => Object.entries(LIST).filter(([id, e]) => e && !e.del);
+
+/* ---------- words ---------- */
+const STOP = new Set(['and','the','of','with','a','an','for','in','or','to','by','de','et','la','le','du','des','avec']);
+function stem(w){
+  if(w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
+  if(w.length > 4 && /(ch|sh|x|ss|o)es$/.test(w)) return w.slice(0, -2);
+  if(w.length > 3 && w.endsWith('s') && !/(ss|us|is)$/.test(w)) return w.slice(0, -1);
+  return w;
+}
+function toks(s){
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ').replace(/['’]s\b/g, '').replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2')
+    .replace(/[^a-z0-9.]+/g, ' ').split(' ').map(w => w.replace(/^\.+|\.+$/g, '')).filter(w => w && !STOP.has(w)).map(stem);
+}
+const catToks = c => toks(String(c || '').replace(/^food\//, '').replace(/[\/-]/g, ' '));
+const EXPAND = {
+  breakfast:'breakfast cereal egg bacon waffle pancake oatmeal oat yogurt bagel granola sausage muffin english hash',
+  lunch:'lunch sandwich deli wrap soup bread cheese ham turkey salami salad cracker lunchable',
+  dinner:'dinner chicken beef pork pasta rice potato fish salmon pizza sauce noodle vegetable perogy perogie',
+  snack:'snack chip cracker cookie popcorn pretzel bar candy',
+  pop:'pop soda soft cola', soda:'soda pop soft cola', gf:'gluten',
+};
+for(const k in EXPAND) EXPAND[k] = [...new Set(toks(EXPAND[k]))];
+const CLOTH = new Set(toks('clothes clothing shirt tshirt tee top pant pants jean jeans jacket coat hoodie sweater sweatshirt sock socks underwear brief boxer bra pajama pyjama pj dress skirt short shorts legging leggings boot boots shoe shoes slipper slippers mitten mittens glove gloves toque beanie scarf swimsuit onesie romper bodysuit outfit snowsuit vest cardigan joe fresh'));
+const PETW = new Set(toks('dog dogs cat cats pet pets puppy kitten litter kibble'));
+
+/* ---------- product data ---------- */
+const G = [];               // groups (one per product, shared across No Frills and Superstore)
+const GI = new Map();       // id -> group
+const IDX = new Map();      // word -> [group index]
+const META = {nf:null, ss:null, wm:null};
+const PID2OLD = {}; for(const [oid, o] of Object.entries(OLD)){ if(o.nf) PID2OLD[o.nf] = oid; if(o.ss) PID2OLD[o.ss] = oid; }
+let WMCSV = {};             // old id -> walmart row
+const parseMoney = s => { const m = /([\d]+(?:\.\d+)?)/.exec(String(s || '').replace(/,/g, '')); return m ? +m[1] : 0; };
+function normProd(k, x){
+  const inv = x.inv === 'OUT' ? 'out' : x.inv === 'LOW' ? 'low' : 'in';
+  const p = +x.p; if(!(p > 0)) return null;
+  const was = parseMoney(x.w);
+  const im = x.im || '';
+  return {k, id:x.id, b:(x.b || '').trim(), n:(x.n || '').trim(), z:x.z || '', p, was: was > p ? was : 0, dl:x.dl || '', dx:x.dx ? String(x.dx).slice(0,10) : '',
+    inv, c:x.c || '', wt:!!x.wt, cl: x.of === 'JF' || /^joe-fresh/.test(x.c || ''),
+    img: im ? (/^https?:/.test(im) ? im : IMG + im) : '', big: x.il ? IMG + x.il : (im ? (/^https?:/.test(im) ? im : IMG + im.replace('_400.', '_800.')) : '')};
+}
+const POS = {};
+function addProd(k, x){
+  const p = normProd(k, x); if(!p) return;
+  const pk = k + p.c; p.pos = POS[pk] = (POS[pk] || 0) + 1;
+  let g = GI.get(p.id);
+  if(!g){ g = {id:p.id, s:{}}; GI.set(p.id, g); G.push(g); }
+  g.s[k] = p;
+}
+function sizeTxt(z){ return String(z || '').split(/,\s*\$/)[0].trim(); }
+function unitInfo(z){
+  const m = /\$\s*([\d.]+)\s*\/\s*([\d.]*)\s*(kg|g|ml|l|lb|ea|un)\b/i.exec(z || ''); if(!m) return null;
+  let v = +m[1], q = +(m[2] || 1) || 1, u = m[3].toLowerCase(); const txt = '$' + m[1] + '/' + (m[2] && m[2] !== '1' ? m[2] : '') + m[3];
+  if(u === 'g'){ v = v / q * 1000; u = 'kg'; } else if(u === 'kg'){ v = v / q; } else if(u === 'ml'){ v = v / q * 1000; u = 'L'; } else if(u === 'l'){ v = v / q; u = 'L'; } else if(u === 'lb'){ v = v / q / 0.453592; u = 'kg'; } else { v = v / q; u = 'each'; }
+  return {v, u, txt};
+}
+const TOPS = [
+  ['produce','Produce',/fruits-vegetables/], ['meat','Meat & seafood',/^food\/(meat|fish-seafood)/], ['dairy','Dairy & eggs',/dairy-eggs/],
+  ['bakery','Bakery',/bakery/], ['frozen','Frozen',/frozen/], ['pantry','Pantry',/pantry|international|natural-and-organic/], ['snacks','Snacks',/snack/],
+  ['drinks','Drinks',/drinks|beer-wine/], ['deli','Deli & ready meals',/deli|prepared-meals/], ['household','Household',/household|home-and-living|home-kitchen|lawn/],
+  ['care','Health & personal care',/personal-care|health|beauty/], ['baby','Baby',/^baby/], ['pet','Pet',/pet/],
+];
+const topOf = c => { for(const t of TOPS) if(t[2].test(c)) return t[0]; return 'other'; };
+function finishGroup(g){
+  const base = g.s.ss || g.s.nf || g.s.wm;
+  g.n = base.n; g.b = base.b; g.z = base.z; g.size = base.size || sizeTxt(base.z); g.c = base.c || g.c || ''; g.img = (g.s.ss && g.s.ss.img) || (g.s.nf && g.s.nf.img) || base.img; g.big = (g.s.ss && g.s.ss.big) || (g.s.nf && g.s.nf.big) || base.big || g.img;
+  g.cl = !!base.cl; g.pet = /(^|\/)pet/.test(g.c); g.top = topOf(g.c); g.food = /^food\//.test(g.c);
+  g.unit = unitInfo(base.z);
+  const segs = String(g.c).split('/'); g.tl = new Set(catToks(segs.slice(-2).join('/')));
+  const headSeg = toks(String(g.n).split(/,| - |\(/)[0]); g.head = headSeg[headSeg.length - 1] || '';
+  g.pos = Math.min(...offers(g).map(x => x.pos || 99));
+  g.tnm = new Set(toks(g.n)); g.tbr = new Set(toks(g.b)); if(/president.?s choice/i.test(g.b)) g.tbr.add('pc'); g.tc = new Set([...catToks(g.c), ...toks(g.size), ...(g.extra ? toks(g.extra) : [])]);
+  g.nmNorm = toks(g.b + ' ' + g.n).join(' '); g.first = toks(g.n)[0] || '';
+  if(!g.wmOnly){ const oid = PID2OLD[g.id]; if(oid && WMCSV[oid]) g.wmSim = WMCSV[oid]; }
+}
+function indexGroup(g, i){
+  const add = t => { let a = IDX.get(t); if(!a) IDX.set(t, a = []); if(a[a.length - 1] !== i) a.push(i); };
+  for(const t of g.tnm) add(t); for(const t of g.tbr) add(t); for(const t of g.tc) add(t);
+}
+const offers = g => KEYS.filter(k => g.s[k]).map(k => g.s[k]);
+const inStock = g => offers(g).filter(x => x.inv !== 'out');
+function best(g){ const a = inStock(g); const pool = a.length ? a : offers(g); return pool.reduce((m, x) => !m || x.p < m.p ? x : m, null); }
+
+/* ---------- search ---------- */
+function altsOf(w){ return EXPAND[w] ? [w, ...EXPAND[w].filter(x => x !== w)] : [w]; }
+function search(q, opt = {}){
+  const words = toks(q); if(!words.length) return [];
+  const wantCloth = words.some(w => CLOTH.has(w)), wantPet = words.some(w => PETW.has(w));
+  const sets = words.map((w, wi) => {
+    const set = new Set();
+    for(const a of altsOf(w)){ const arr = IDX.get(a); if(arr) for(const i of arr) set.add(i); }
+    if(!set.size && wi === words.length - 1 && w.length >= 2 && opt.prefix !== false){ for(const [t, arr] of IDX) if(t.startsWith(w)) for(const i of arr) set.add(i); }
+    return set;
+  });
+  sets.sort((a, b) => a.size - b.size);
+  let cand = [...sets[0]];
+  for(let s = 1; s < sets.length; s++) cand = cand.filter(i => sets[s].has(i));
+  const qn = words.join(' '), out = [];
+  for(const i of cand){
+    const g = G[i];
+    if(g.cl && !wantCloth) continue;
+    if(g.pet && !wantPet) continue;
+    if(opt.store && !g.s[opt.store]) continue;
+    let sc = 0;
+    for(let wi = 0; wi < words.length; wi++){
+      const w = words[wi]; let b = 0;
+      for(const a of altsOf(w)){
+        const prim = a === w;
+        let v = g.tnm.has(a) ? 10 : g.tbr.has(a) ? 4 : g.tc.has(a) ? 2 : 0;
+        if(g.tl.has(a)) v += 7;                              // the store files it under this word, e.g. "regular milk"
+        if(!v && prim && wi === words.length - 1) v = 3;   // matched by the start of the word while typing
+        if(!prim) v *= .6;
+        if(v > b) b = v;
+      }
+      sc += b;
+    }
+    if(words.length > 1 && g.nmNorm.includes(qn)) sc += 8;
+    if(g.first === words[0]) sc += 2;
+    if(words.includes(g.head) || altsOf(words[words.length - 1]).includes(g.head)) sc += 6;   // "Chicken Legs" beats "Chicken Broth"... head word is the thing itself
+    sc += 4 * (1 - Math.min(g.pos, 40) / 40);              // the store lists its best sellers first
+    if(g.food) sc += 2;
+    const av = opt.store ? (g.s[opt.store] && g.s[opt.store].inv !== 'out') : inStock(g).length > 0;
+    if(!opt.ignoreStock) sc += av ? 4 : -40;
+    if(FAV[g.id] && FAV[g.id].on) sc += 15;
+    sc += Math.min(12, ((HIST[g.id] || {}).n || 0) * 3);
+    sc -= g.n.length / 60;
+    out.push({g, sc, av});
+  }
+  out.sort((a, b) => b.sc - a.sc || best(a.g).p - best(b.g).p);
+  // a meal word ("breakfast") should show a spread of things, not 40 cereals: take turns between kinds of product
+  if(words.length === 1 && EXPAND[words[0]] && !opt.noMix){
+    const by = new Map(); for(const x of out){ const k = x.g.c.split('/').slice(0, 3).join('/'); if(!by.has(k)) by.set(k, []); by.get(k).push(x); }
+    const lanes = [...by.values()], mixed = [];
+    for(let r = 0; mixed.length < out.length; r++) for(const l of lanes) if(l[r]) mixed.push(l[r]);
+    return mixed.sort((a, b) => b.av - a.av);
+  }
+  return out;
+}
+
+/* ---------- small renderers ---------- */
+const stockTxt = x => x.fly ? '<span class="stock fly">Flyer deal</span>' : x.inv === 'out' ? '<span class="stock out">Sold out</span>' : x.inv === 'low' ? '<span class="stock low">Low stock</span>' : '<span class="stock in">In stock</span>';
+const fmtDay = d => { if(!d) return ''; const t = new Date(d + 'T12:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-CA', {month:'short', day:'numeric'}); };
+const photo = (g, big) => {
+  const src = big ? g.big : g.img;
+  return src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`
+             : (g.s.wm ? '<div class="noimg wmimg">Walmart</div>' : '<div class="noimg">No photo</div>');
+};
+const shortBrand = b => /^president.?s choice$/i.test(b) ? 'PC' : b;
+const label = g => (g.b && !g.n.toLowerCase().startsWith(g.b.toLowerCase()) ? `<span class="br">${esc(shortBrand(g.b))}</span> ` : '') + esc(g.n);
+function saving(x){ return x.was > x.p ? x.was - x.p : 0; }
+function qtyOf(id){ const e = LIST[id]; return e && !e.del ? e.q : 0; }
+function addCtl(id){
+  const q = qtyOf(id);
+  return q ? `<div class="step" data-id="${esc(id)}"><button data-act="dec" aria-label="One less">−</button><span>${q} on list</span><button data-act="inc" aria-label="One more">+</button></div>`
+           : `<button class="add" data-act="add" data-id="${esc(id)}">+ Add to list</button>`;
+}
+function card(g, extra = ''){
+  const b = best(g), others = offers(g).filter(x => x !== b);
+  const sv = saving(b), out = !inStock(g).length;
+  const also = others.map(x => `${ST[x.k].name} ${money(x.p)}${x.inv === 'out' ? ' (sold out)' : ''}`).join(' · ');
+  return `<div class="card${out ? ' out' : ''}">
+    <button class="open" data-open="${esc(g.id)}" aria-label="${esc(g.n)} details">
+      <div class="ph">${photo(g)}${sv ? `<span class="tag">Save ${money(sv)}</span>` : b.dl && !b.fly ? `<span class="tag">${esc(b.dl.slice(0, 22))}</span>` : ''}${FAV[g.id] && FAV[g.id].on ? '<span class="tag fav">★</span>' : ''}</div>
+      <div class="info"><div class="nm">${label(g)}</div><div class="sz">${esc(g.size)}</div>
+        <div class="price"><b>${money(b.p)}</b>${b.was ? `<span class="was">${money(b.was)}</span>` : ''}</div>
+        <div class="where"><span class="dot ${b.k}"></span>${ST[b.k].name}</div>
+        <div>${stockTxt(b)}</div>
+        ${also ? `<div class="also">${esc(also)}</div>` : ''}${extra}
+      </div></button>
+    <div class="addbar">${addCtl(g.id)}</div></div>`;
+}
+
+/* ---------- list actions ---------- */
+let toastT;
+function toast(msg, undo){
+  const t = $('toast'); t.innerHTML = esc(msg) + (undo ? '<button id="undoBtn">Undo</button>' : ''); t.hidden = false;
+  if(undo) $('undoBtn').onclick = () => { undo(); t.hidden = true; };
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200);
+}
+function nameOf(id){ const g = GI.get(id); if(g) return (g.b && !g.n.toLowerCase().startsWith(g.b.toLowerCase()) ? g.b + ' ' : '') + g.n; const e = LIST[id]; return e && e.n || id.replace(/^x:/, ''); }
+function feed(act, id){ FEED.push({at:now(), who:WHO, act, n:nameOf(id).slice(0, 60)}); FEED = FEED.slice(-80); }
+function setQty(id, q, quiet){
+  const prev = LIST[id] ? {...LIST[id]} : null;
+  if(q <= 0){ if(LIST[id]) LIST[id] = {...LIST[id], del:1, at:now()}; feed('del', id); }
+  else { const was = LIST[id] && !LIST[id].del; LIST[id] = {...(LIST[id] || {}), q, at:now(), who: (was && LIST[id].who) || WHO, del:0}; if(!was) feed('add', id); }
+  changed();
+  if(!quiet && q > 0 && !(prev && !prev.del)) toast('Added to your list', () => { if(prev) LIST[id] = {...prev, at:now()}; else LIST[id] = {q:0, del:1, at:now()}; changed(); });
+}
+function addNote(text, q = 1){ const id = 'x:' + text.toLowerCase().trim(); if(!LIST[id] || LIST[id].del){ LIST[id] = {q, n:text.trim(), at:now(), who:WHO}; feed('add', id); } return id; }
+function changed(){ saveAll(); markDirty(); refreshCtls(); updateBadge(); if(TAB === 'list') renderList(); }
+function refreshCtls(){
+  document.querySelectorAll('[data-act="add"],.step[data-id]').forEach(el => {
+    const id = el.dataset.id; const html = addCtl(id); const tmp = document.createElement('div'); tmp.innerHTML = html; el.replaceWith(tmp.firstChild);
+  });
+}
+function updateBadge(){ const n = live().length; const b = $('listBadge'); b.hidden = !n; b.textContent = n; }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if(a){
+    const id = a.dataset.id || (a.closest('[data-id]') || {}).dataset?.id; if(!id) return;
+    const act = a.dataset.act;
+    if(act === 'add'){ setQty(id, Math.max(1, qtyOf(id) + 1)); return; }
+    if(act === 'inc'){ setQty(id, qtyOf(id) + 1, true); return; }
+    if(act === 'dec'){ const q = qtyOf(id) - 1; setQty(id, q, true); if(q <= 0) toast('Removed from your list', () => { LIST[id] = {...LIST[id], del:0, q:1, at:now()}; changed(); }); return; }
+  }
+  const o = e.target.closest('[data-open]'); if(o){ openProduct(o.dataset.open); }
+});
+
+document.addEventListener('error', e => { const t = e.target; if(t && t.tagName === 'IMG' && !t.dataset.dead){ t.dataset.dead = 1; const d = document.createElement('div'); d.className = 'noimg'; d.textContent = 'No photo'; d.style.width = t.width ? t.width + 'px' : ''; t.replaceWith(d); } }, true);
+
+/* ---------- tabs ---------- */
+let TAB = 'search';
+function show(tab){
+  TAB = tab;
+  for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === tab);
+  for(const t of ['search','list','deals','more']) $('v-' + t).hidden = t !== tab;
+  if(tab === 'list') renderList(); if(tab === 'deals') renderDeals(); if(tab === 'more') renderMore(); if(tab === 'search') renderSearchHome();
+  window.scrollTo(0, 0);
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if(b) show(b.dataset.tab); });
+
+/* ---------- search screen ---------- */
+let STORE = '', INSTOCK = true, SORT = 'match', RES = null, SHOWN = 30;
+function renderStoreChips(){
+  $('storeChips').innerHTML = [['', 'All stores'], ['nf', 'No Frills'], ['ss', 'Superstore'], ['wm', 'Walmart']].map(([k, n]) =>
+    `<button class="chip${STORE === k ? ' on' : ''}" data-store="${k}">${k ? `<span class="dot ${k}"></span>` : ''}${n}</button>`).join('');
+}
+$('storeChips').addEventListener('click', e => { const b = e.target.closest('[data-store]'); if(!b) return; STORE = b.dataset.store; renderStoreChips(); runSearch(); });
+$('inStockBtn').onclick = () => { INSTOCK = !INSTOCK; $('inStockBtn').setAttribute('aria-pressed', INSTOCK); renderResults(); };
+$('sortSel').onchange = e => { SORT = e.target.value; runSearch(); };
+let qT;
+$('q').addEventListener('input', () => { $('qClear').hidden = !$('q').value; clearTimeout(qT); qT = setTimeout(runSearch, 180); });
+$('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(qT); runSearch(); $('q').blur(); } });
+$('qClear').onclick = () => { $('q').value = ''; $('qClear').hidden = true; runSearch(); $('q').focus(); };
+function bestAt(g){ if(STORE) return g.s[STORE]; return best(g); }
+function runSearch(){
+  const q = $('q').value.trim();
+  if(!q || !G.length){ $('searchRes').hidden = true; $('searchHome').hidden = false; renderSearchHome(); return; }
+  $('searchHome').hidden = true; $('searchRes').hidden = false;
+  let r = search(q, {store:STORE});
+  if(SORT === 'price') r.sort((a, b) => (b.av - a.av) || bestAt(a.g).p - bestAt(b.g).p);
+  if(SORT === 'unit') r.sort((a, b) => (b.av - a.av) || ((a.g.unit ? a.g.unit.v : 1e9) - (b.g.unit ? b.g.unit.v : 1e9)));
+  RES = {q, all:r}; SHOWN = 30; renderResults();
+}
+function renderResults(){
+  if(!RES) return;
+  const av = RES.all.filter(x => x.av), out = RES.all.filter(x => !x.av);
+  const list = INSTOCK ? av : RES.all;
+  const where = STORE ? ' at ' + ST[STORE].name : '';
+  $('resCount').textContent = list.length ? `${list.length} ${INSTOCK ? 'in stock' : 'products'}${where} for “${RES.q}”` : '';
+  $('resGrid').innerHTML = list.slice(0, SHOWN).map(x => card(x.g)).join('') || `<div class="empty" style="grid-column:1/-1"><div class="big">Nothing in stock${where} for “${esc(RES.q)}”.</div><div>Try a shorter word, like “chicken” or “bread”.</div></div>`;
+  $('resMore').hidden = list.length <= SHOWN; $('resMore').textContent = `Show more (${list.length - SHOWN} left)`;
+  $('soldOutBox').innerHTML = INSTOCK && out.length ? `<div class="note">${out.length} more ${out.length === 1 ? 'is' : 'are'} sold out at the store right now. <button class="linkbtn" id="showOut">Show them</button></div>` : '';
+  if($('showOut')) $('showOut').onclick = () => { INSTOCK = false; $('inStockBtn').setAttribute('aria-pressed', 'false'); renderResults(); };
+}
+$('resMore').onclick = () => { SHOWN += 30; renderResults(); };
+const QUICK = ['Milk','Bread','Eggs','Chicken','Bananas','Cheese','Butter','Coffee','Breakfast','Lunch','Dinner','Gluten free','Snacks','Toilet paper'];
+function usualGroups(){
+  const ids = new Set();
+  for(const [id, f] of Object.entries(FAV)) if(f.on) ids.add(id);
+  for(const id of Object.keys(HIST)) ids.add(id);
+  return [...ids].map(id => GI.get(id)).filter(Boolean).sort((a, b) => ((FAV[b.id] || {}).on ? 1 : 0) - ((FAV[a.id] || {}).on ? 1 : 0) || ((HIST[b.id] || {}).n || 0) - ((HIST[a.id] || {}).n || 0));
+}
+function renderSearchHome(){
+  if(!G.length) return;
+  const u = usualGroups().slice(0, 12);
+  $('searchHome').innerHTML = `<h2>Quick searches</h2><div class="chips" style="flex-wrap:wrap">${QUICK.map(w => `<button class="chip" data-quick="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+    <div class="note"><b>Got a list in your Notes?</b> Paste it and I'll find each item. <div style="margin-top:10px"><button class="btn pri" id="homePaste" style="width:100%">Paste my list</button></div></div>
+    ${u.length ? `<h2>Your usuals</h2><div class="grid">${u.map(g => card(g)).join('')}</div>` : ''}`;
+  $('homePaste').onclick = openPaste;
+}
+$('searchHome').addEventListener('click', e => { const b = e.target.closest('[data-quick]'); if(b){ $('q').value = b.dataset.quick; $('qClear').hidden = false; runSearch(); } });
+
+/* ---------- product page ---------- */
+const SHEET = {onclose:null};
+function openSheet(title, body, foot, full){
+  $('sheetTitle').textContent = title; $('sheetBody').innerHTML = body; $('sheetFoot').innerHTML = foot || ''; $('sheetFoot').hidden = !foot;
+  $('sheet').classList.toggle('full', !!full); $('sheet').hidden = false; $('sheetBody').scrollTop = 0; document.body.style.overflow = 'hidden';
+}
+function closeSheet(){ $('sheet').hidden = true; document.body.style.overflow = ''; const f = SHEET.onclose; SHEET.onclose = null; if(f) f(); }
+$('sheetClose').onclick = closeSheet;
+$('sheet').addEventListener('click', e => { if(e.target === $('sheet')) closeSheet(); });
+function storeRows(g){
+  const rows = offers(g).sort((a, b) => (a.inv === 'out') - (b.inv === 'out') || a.p - b.p);
+  const b = best(g);
+  let html = rows.map(x => {
+    const u = unitInfo(x.z), sv = saving(x);
+    return `<div class="srow${x === b && rows.length > 1 ? ' best' : ''}"><div class="bar ${x.k}"></div><div class="sr">
+      <div class="top"><span class="sn">${ST[x.k].name}</span>${x === b && rows.length > 1 ? '<span class="bestlbl">Best price</span>' : ''}<span class="sp">${money(x.p)}</span></div>
+      <div class="top">${stockTxt(x)}${x.was ? `<span class="was">${money(x.was)}</span>` : ''}${u ? `<span class="sim">${esc(u.txt)}</span>` : ''}</div>
+      ${sv || x.dl ? `<div class="deal">${sv ? 'Save ' + money(sv) : ''}${x.dl && !/^save/i.test(x.dl) ? (sv ? ' · ' : '') + esc(x.dl) : ''}${x.dx ? ' · ends ' + fmtDay(x.dx) : ''}</div>` : ''}
+      ${x.wt ? '<div class="sim">Sold by weight. Price is for about this size.</div>' : ''}
+    </div></div>`;
+  }).join('');
+  if(g.wmSim){
+    const w = g.wmSim;
+    html += `<div class="srow"><div class="bar wm"></div><div class="sr"><div class="top"><span class="sn">Walmart</span><span class="sp">${money(w.p)}</span></div>
+      <div class="sim">Similar, not the same product: ${esc(w.b ? w.b + ' ' : '')}${esc(w.n)} ${esc(w.z)}. Checked ${fmtDay(w.d)}.</div></div></div>`;
+  }
+  return html;
+}
+function cheaper(g){
+  if(!g.unit) return [];
+  const leaf = g.c; const out = [];
+  for(const h of G){
+    if(h === g || h.c !== leaf || !h.unit || h.unit.u !== g.unit.u || !inStock(h).length) continue;
+    if(h.unit.v < g.unit.v * .95) out.push(h);
+  }
+  return out.sort((a, b) => a.unit.v - b.unit.v).slice(0, 6);
+}
+function mini(g, why){
+  const b = best(g);
+  return `<div class="mini"><button class="open" data-open="${esc(g.id)}" style="display:flex;gap:10px;align-items:center;flex:1;border:0;background:none;padding:0;text-align:left;min-width:0">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="mimg">W</div>'}<div class="mt"><b>${label(g)}</b>${esc(g.size)} · <b style="display:inline">${money(b.p)}</b> at ${ST[b.k].name}${why ? `<div class="deal">${esc(why)}</div>` : ''}</div></button>
+    ${qtyOf(g.id) ? `<span style="font-weight:800;padding:0 8px">✓ ${qtyOf(g.id)}</span>` : `<button class="madd" data-act="add" data-id="${esc(g.id)}" aria-label="Add">+</button>`}</div>`;
+}
+function openProduct(id){
+  const g = GI.get(id); if(!g) return;
+  const fav = FAV[id] && FAV[id].on;
+  const ch = cheaper(g);
+  const body = `<div class="bigph">${photo(g, true)}</div>
+    <div class="dname">${label(g)}</div><div class="dsub">${esc(g.size)}${g.unit ? ' · ' + esc(g.unit.txt) : ''}</div>
+    <div class="stores">${storeRows(g)}</div>
+    <div class="btnrow"><button class="btn" id="favBtn" aria-pressed="${!!fav}">${fav ? '★ Favourite' : '☆ Add to favourites'}</button></div>
+    ${ch.length ? `<h2>Cheaper choices <small>same kind, lower price per ${g.unit.u}</small></h2>${ch.map(h => mini(h, `${money(h.unit.v)}/${h.unit.u} vs ${money(g.unit.v)}/${g.unit.u}`)).join('')}` : ''}
+    <p class="dsub" style="margin-top:18px">Prices and stock are for the Vernon stores${metaAge()}.</p>`;
+  openSheet('Product', body, `<div id="detailAdd">${addCtl(id)}</div>`);
+  $('favBtn').onclick = () => { FAV[id] = {on:!fav, at:now()}; saveAll(); markDirty(); openProduct(id); };
+}
+function metaAge(){
+  const ts = ['nf','ss'].map(k => META[k] && META[k].at).filter(Boolean).map(t => new Date(t));
+  if(!ts.length) return '';
+  const t = new Date(Math.min(...ts));
+  return ', checked ' + t.toLocaleString('en-CA', {weekday:'short', hour:'numeric', minute:'2-digit'});
+}
+
+/* ---------- list ---------- */
+function planFor(items){
+  const plans = {};
+  const pick = (g, keys) => { let m = null; for(const k of keys){ const x = g.s[k]; if(x && x.inv !== 'out' && (!m || x.p < m.p)) m = x; } return m; };
+  for(const [key, keys] of [['split', KEYS], ['nf', ['nf']], ['ss', ['ss']], ['wm', ['wm']]]){
+    let total = 0, missing = 0; const where = {};
+    for(const it of items){ if(!it.g || !inStock(it.g).length) continue; const x = pick(it.g, keys); if(x){ total += x.p * it.q; where[it.id] = x; } else missing++; }
+    plans[key] = {key, total, missing, where, stores:new Set(Object.values(where).map(x => x.k))};
+  }
+  return plans;
+}
+function recommend(plans, n){
+  const singles = ['nf','ss','wm'].map(k => plans[k]).filter(p => p.missing === 0 && n);
+  const s = plans.split;
+  if(!singles.length) return 'split';
+  const bestSingle = singles.sort((a, b) => a.total - b.total)[0];
+  if(s.stores.size <= 1 || bestSingle.total - s.total < 4) return bestSingle.key;
+  return 'split';
+}
+function renderList(){
+  const v = $('v-list');
+  const items = live().map(([id, e]) => ({id, e, q:e.q || 1, g:GI.get(id)}));
+  const n = items.length;
+  const news = FEED.filter(f => f.at > SEEN && f.who && f.who !== WHO);
+  let html = `<h2>My list <small>${n} item${n === 1 ? '' : 's'}</small></h2>`;
+  if(news.length) html += `<div class="feed">${news.slice(-6).map(f => `<div>${esc(WHO_NAME[f.who] || f.who)} ${f.act === 'add' ? 'added' : f.act === 'del' ? 'removed' : 'checked off'} <b>${esc(f.n)}</b> · ${ago(f.at)}</div>`).join('')}<button class="linkbtn" id="feedOk">OK, got it</button></div>`;
+  html += `<div class="btnrow" style="margin:10px 0 4px"><button class="btn pri" id="lPaste">Paste a list</button><button class="btn" id="lSearch">Search to add</button></div>`;
+  if(!n){ v.innerHTML = html + `<div class="empty"><div class="big">Your list is empty.</div><div>Search for something, or paste a list from your Notes.</div></div>`; wireList(); return; }
+  const real = items.filter(x => x.g), notes = items.filter(x => !x.g);
+  const plans = planFor(real), reco = recommend(plans, real.length);
+  const chosen = PLAN === 'auto' || !plans[PLAN] ? reco : PLAN;
+  const P = plans[chosen];
+  const label2 = k => k === 'split' ? `Split: ${[...plans.split.stores].map(s => ST[s].name).join(' + ') || 'cheapest stores'}` : 'All at ' + ST[k].name;
+  const opts = ['split','nf','ss','wm'].filter(k => k === 'split' || plans[k].total > 0);
+  if(real.length) html += `<h2>Where to shop</h2><div class="plan">${opts.map(k => { const p = plans[k];
+      const extra = p.missing ? `Plus ${p.missing} item${p.missing === 1 ? '' : 's'} you'd need to get somewhere else` : k === 'split' ? 'Each item where it is cheapest' : 'Everything in one stop';
+      return `<button class="pbtn${k === chosen ? ' on' : ''}" data-plan="${k}"><span class="pt"><b>${esc(label2(k))}${k === reco ? '<span class="reco">Best</span>' : ''}</b><small>${extra}</small></span><span class="pp">${money(p.total)}</span></button>`; }).join('')}</div>`;
+  if(real.length && reco !== 'split' && plans.split.total < plans[reco].total - .005) html += `<div class="note">Splitting between stores would only save ${money(plans[reco].total - plans.split.total)}, so one stop is easier.</div>`;
+  if(real.length && reco === 'split'){ const bs = ['nf','ss','wm'].map(k => plans[k]).filter(p => !p.missing).sort((a, b) => a.total - b.total)[0]; if(bs) html += `<div class="note good">Splitting saves <b>${money(bs.total - plans.split.total)}</b> compared with only going to ${ST[bs.key].name}.</div>`; }
+  // group by store under the chosen plan
+  const groups = {nf:[], ss:[], wm:[], none:[]};
+  for(const it of real){ const x = P.where[it.id]; (x ? groups[x.k] : groups.none).push({...it, x}); }
+  for(const k of ['nf','ss','wm']){ if(!groups[k].length) continue; const tot = groups[k].reduce((s, it) => s + it.x.p * it.q, 0);
+    html += `<div class="shead2"><span class="bar ${k}"></span>${ST[k].name}<small>${money(tot)}</small></div>` + groups[k].map(it => liRow(it, k)).join(''); }
+  if(groups.none.length) html += `<div class="shead2"><span class="bar" style="background:#999"></span>Not in stock ${chosen === 'split' ? 'anywhere' : 'at ' + ST[chosen].name}</div>` + groups.none.map(it => liRow(it, '')).join('');
+  if(notes.length) html += `<div class="shead2"><span class="bar" style="background:#0b4f96"></span>Still to choose</div>` + notes.map(it => noteRow(it)).join('');
+  const doneN = items.filter(x => x.e.done).length;
+  html += `<div class="btnrow" style="margin-top:20px"><button class="btn pri" id="lDone" ${doneN ? '' : 'disabled style="opacity:.5"'}>Done shopping (${doneN} checked)</button></div>
+    <div class="btnrow" style="margin-top:10px"><button class="btn danger" id="lClear">Clear the whole list</button></div>`;
+  v.innerHTML = html; wireList();
+}
+function liRow(it, k){
+  const g = it.g, x = it.x;
+  const cheapest = best(g);
+  let warn = '';
+  if(!x) return row(g, it, null, 'Sold out right now');
+  if(cheapest && cheapest.k !== x.k && cheapest.p < x.p - .005 && cheapest.inv !== 'out') warn = `${money(x.p - cheapest.p)} less at ${ST[cheapest.k].name}`;
+  if(x.inv === 'low') warn = (warn ? warn + ' · ' : '') + 'Low stock';
+  return row(g, it, x, warn);
+}
+function row(g, it, x, warn){
+  return `<div class="li${it.e.done ? ' done' : ''}" data-id="${esc(it.id)}">
+    <button class="chk" data-check="${esc(it.id)}" aria-label="Check off ${esc(g.n)}" aria-pressed="${!!it.e.done}"><span>${it.e.done ? '✓' : ''}</span></button>
+    <button class="limg" data-open="${esc(g.id)}" aria-label="Details">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="mimg" style="width:60px;height:60px;border-radius:8px;background:var(--wm);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">W</div>'}</button>
+    <button class="lt" data-open="${esc(g.id)}"><b>${label(g)}</b>${esc(g.size)}${warn ? `<div class="warnline">${esc(warn)}</div>` : ''}${it.e.who && it.e.who !== WHO ? `<div class="sim">Added by ${esc(WHO_NAME[it.e.who] || it.e.who)}</div>` : ''}</button>
+    <div class="lbot"><div class="lp">${x ? money(x.p * it.q) : '—'}${it.q > 1 && x ? ` <small>${it.q} × ${money(x.p)}</small>` : ''}</div>
+      <div class="qty"><button data-act="dec" data-id="${esc(it.id)}" aria-label="One less">−</button><span>${it.q}</span><button data-act="inc" data-id="${esc(it.id)}" aria-label="One more">+</button></div></div></div>`;
+}
+function noteRow(it){
+  return `<div class="li${it.e.done ? ' done' : ''}" data-id="${esc(it.id)}">
+    <button class="chk" data-check="${esc(it.id)}" aria-label="Check off" aria-pressed="${!!it.e.done}"><span>${it.e.done ? '✓' : ''}</span></button>
+    <div class="lt" style="padding-left:4px"><b>${esc(it.e.n || it.id.slice(2))}</b>${it.q > 1 ? it.q + ' wanted' : 'Not matched to a product yet'}</div>
+    <button class="btn" style="flex:none;min-height:52px" data-find="${esc(it.id)}">Find it</button>
+    <div class="qty"><button data-act="dec" data-id="${esc(it.id)}" aria-label="Remove">✕</button></div></div>`;
+}
+function ago(t){ const m = Math.round((now() - t) / 60000); if(m < 1) return 'just now'; if(m < 60) return m + ' min ago'; const h = Math.round(m / 60); if(h < 24) return h + ' h ago'; return Math.round(h / 24) + ' days ago'; }
+function wireList(){
+  const v = $('v-list');
+  if($('feedOk')) $('feedOk').onclick = () => { SEEN = now(); localStorage.setItem('vpc2-feedseen', SEEN); renderList(); };
+  $('lPaste').onclick = openPaste; $('lSearch').onclick = () => { show('search'); $('q').focus(); };
+  v.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { PLAN = b.dataset.plan; localStorage.setItem('vpc2-plan', PLAN); renderList(); });
+  v.querySelectorAll('[data-check]').forEach(b => b.onclick = () => { const id = b.dataset.check; const e = LIST[id]; if(!e) return; LIST[id] = {...e, done: e.done ? 0 : 1, at:now()}; if(!e.done) feed('check', id); changed(); });
+  v.querySelectorAll('[data-find]').forEach(b => b.onclick = () => { const id = b.dataset.find; openPaste(null, [{text:LIST[id].n || id.slice(2), q:LIST[id].q || 1, noteId:id}]); });
+  if($('lDone')) $('lDone').onclick = () => {
+    const done = live().filter(([id, e]) => e.done);
+    if(!done.length) return;
+    for(const [id, e] of done){ if(GI.get(id)) HIST[id] = {n:((HIST[id] || {}).n || 0) + 1, at:now()}; LIST[id] = {...e, del:1, at:now()}; }
+    FEED.push({at:now(), who:WHO, act:'trip', n:done.length + ' items'});
+    changed(); toast(`Nice! ${done.length} item${done.length === 1 ? '' : 's'} done.`);
+  };
+  if($('lClear')) $('lClear').onclick = () => {
+    if(!confirm('Clear every item from the list? Devon and Alyssa will both see it cleared.')) return;
+    const before = JSON.parse(JSON.stringify(LIST));
+    for(const [id, e] of live()) LIST[id] = {...e, del:1, at:now()};
+    changed(); toast('List cleared', () => { for(const [id, e] of Object.entries(before)) LIST[id] = {...e, at:now()}; changed(); });
+  };
+}
+
+/* ---------- paste a list ---------- */
+const SEEDS = [
+  {line:'chicken', q:'pc gluten free chicken burgers'}, {line:'chicken', q:'pc gluten free chicken strips'}, {line:'chicken', q:'chicken burgers', not:'gluten'},
+  {line:'bread', q:'wonder white bread'}, {line:'bread', q:'gluten free bread'},
+  {line:'milk', q:'2% milk 4 l'},
+];
+const seedCache = {};
+function seedGroup(s){
+  const k = s.q + '|' + (s.not || ''); if(k in seedCache) return seedCache[k];
+  const r = search(s.q, {ignoreStock:true, prefix:false}).filter(x => !s.not || !x.g.nmNorm.includes(s.not));
+  let g = null;
+  if(r.length){ const top = r[0].sc; const near = r.filter(x => x.sc >= top - 3); g = (near.find(x => x.av) || near[0]).g; if(near.length > 1){ const av = near.filter(x => x.av); if(av.length) g = av.sort((a, b) => best(a.g).p - best(b.g).p)[0].g; } }
+  return seedCache[k] = g;
+}
+function usualsFor(text){
+  const lt = toks(text); if(!lt.length) return [];
+  const out = new Map();
+  for(const s of SEEDS){ const st = toks(s.line); if(lt.every(t => st.includes(t)) || st.every(t => lt.includes(t))){ const g = seedGroup(s); if(g) out.set(g.id, g); } }
+  const mine = new Set([...Object.keys(HIST), ...Object.entries(FAV).filter(([, f]) => f.on).map(([id]) => id)]);
+  const extra = [];
+  for(const id of mine){ const g = GI.get(id); if(!g || out.has(id)) continue; if(lt.every(t => g.tnm.has(t) || g.tbr.has(t) || g.tc.has(t))) extra.push(g); }
+  extra.sort((a, b) => ((HIST[b.id] || {}).n || 0) - ((HIST[a.id] || {}).n || 0));
+  for(const g of extra) out.set(g.id, g);
+  return [...out.values()].slice(0, 6);
+}
+function parseLines(text){
+  const out = [];
+  for(let raw of String(text || '').split(/\r?\n|;/)){
+    let t = raw.replace(/^\s*(?:[-*•·◦▪✓✔☐☑]|\[\s?[xX ]?\s?\]|\d+[.)])\s*/, '').trim();
+    if(!t) continue;
+    let q = 1, m;
+    if((m = /^(\d{1,2})\s*[xX×]?\s+(.+)$/.exec(t)) && !/^\d+\s*(?:%|l|lb|kg|g|ml|oz|pack|pk)\b/i.test(t)){ q = +m[1]; t = m[2]; }
+    else if((m = /^(.+?)\s*[xX×]\s*(\d{1,2})$/.exec(t))){ q = +m[2]; t = m[1]; }
+    t = t.replace(/\s+/g, ' ').trim(); if(t.length > 80) t = t.slice(0, 80);
+    if(t) out.push({text:t, q:Math.max(1, Math.min(q, 24))});
+  }
+  return out.slice(0, 40);
+}
+let PASTE = null;
+function openPaste(e, lines){
+  if(lines){ startMatch(lines); return; }
+  openSheet('Paste your list', `<p style="margin-top:0">Copy your list from Notes (or anywhere), then paste it here. One item per line.</p>
+    <textarea class="paste" id="pasteBox" placeholder="Chicken&#10;Bread&#10;Milk"></textarea>
+    <p class="dsub">Tip: “2 milk” or “milk x2” sets how many.</p>`,
+    `<div class="btnrow">${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn" id="pasteClip">Paste</button>' : ''}<button class="btn pri" id="pasteGo">Find my items</button></div>`, true);
+  if($('pasteClip')) $('pasteClip').onclick = async () => { try { const t = await navigator.clipboard.readText(); if(t) $('pasteBox').value = ($('pasteBox').value ? $('pasteBox').value + '\n' : '') + t; } catch(err){ toast('Press and hold in the box, then tap Paste.'); } };
+  $('pasteGo').onclick = () => { const l = parseLines($('pasteBox').value); if(!l.length){ toast('Type or paste at least one item.'); return; } startMatch(l); };
+}
+function startMatch(lines){
+  PASTE = lines.map(l => ({...l, sel:new Set(), more:0, alt:''}));
+  renderMatch();
+}
+function choicesFor(L){
+  const term = L.alt || L.text;
+  const us = L.alt ? [] : usualsFor(term);
+  const usIds = new Set(us.map(g => g.id));
+  const r = search(term, {store:STORE}).filter(x => x.av && !usIds.has(x.g.id)).map(x => x.g);
+  return {us, r:r.slice(0, 6 + L.more), total:r.length};
+}
+function choice(g, L, i, tag){
+  const b = best(g), sel = L.sel.has(g.id);
+  return `<button class="choice${sel ? ' sel' : ''}" data-pick="${i}" data-g="${esc(g.id)}" aria-pressed="${sel}">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="noimg wmimg">Walmart</div>'}
+    <span class="cn">${label(g)}</span><span class="sz">${esc(g.size)}</span><span class="cp">${money(b.p)} <span class="where" style="display:inline-flex"><span class="dot ${b.k}"></span>${ST[b.k].name}</span></span>${b.inv !== 'in' ? `<span>${stockTxt(b)}</span>` : ''}${tag ? `<span class="deal">${esc(tag)}</span>` : ''}</button>`;
+}
+function renderMatch(){
+  const body = PASTE.map((L, i) => {
+    const c = choicesFor(L);
+    return `<div class="pline" id="pl${i}"><h3>${esc(L.text)}${L.q > 1 ? `<span class="q">× ${L.q}</span>` : ''}</h3>
+      ${c.us.length ? `<div class="lbl">You usually get</div><div class="choices">${c.us.map(g => choice(g, L, i, (HIST[g.id] || {}).n ? `Bought ${HIST[g.id].n}×` : '')).join('')}</div>` : ''}
+      ${c.r.length ? `<div class="lbl">${c.us.length ? 'Other choices' : 'Choose one or more'}${L.alt ? ` for “${esc(L.alt)}”` : ''}</div><div class="choices">${c.r.map(g => choice(g, L, i)).join('')}</div>` : (!c.us.length ? `<div class="note warn">Nothing in stock matched “${esc(L.alt || L.text)}”. Try another word below.</div>` : '')}
+      ${c.total > c.r.length ? `<button class="linkbtn" data-more="${i}">Show more choices</button>` : ''}
+      <div class="psearch"><input id="ps${i}" placeholder="Search for something else" value="${esc(L.alt)}" enterkeyhint="search"><button class="btn" data-alt="${i}">Search</button></div></div>`;
+  }).join('');
+  const nSel = PASTE.reduce((s, L) => s + L.sel.size, 0), nNote = PASTE.filter(L => !L.sel.size && !L.noteId).length;
+  openSheet('Pick your items', `<p style="margin-top:0">Tap the ones you want. You can pick more than one for each line.</p>${body}`,
+    `<button class="btn pri" id="matchAdd" style="width:100%">${nSel ? `Add ${nSel} item${nSel === 1 ? '' : 's'}` : 'Add'}${nNote ? ` + ${nNote} note${nNote === 1 ? '' : 's'}` : ''} to my list</button>`, true);
+  const sb = $('sheetBody');
+  sb.onclick = ev => {
+    const p = ev.target.closest('[data-pick]');
+    if(p){ const L = PASTE[+p.dataset.pick], id = p.dataset.g; if(L.sel.has(id)) L.sel.delete(id); else L.sel.add(id); p.classList.toggle('sel', L.sel.has(id)); p.setAttribute('aria-pressed', L.sel.has(id)); updMatchBtn(); return; }
+    const m = ev.target.closest('[data-more]'); if(m){ PASTE[+m.dataset.more].more += 6; keepScroll(renderMatch); return; }
+    const a = ev.target.closest('[data-alt]'); if(a){ const i = +a.dataset.alt; PASTE[i].alt = $('ps' + i).value.trim(); PASTE[i].more = 0; keepScroll(renderMatch); }
+  };
+  sb.onkeydown = ev => { if(ev.key === 'Enter' && ev.target.id && ev.target.id.startsWith('ps')){ const i = +ev.target.id.slice(2); PASTE[i].alt = ev.target.value.trim(); PASTE[i].more = 0; keepScroll(renderMatch); } };
+  $('matchAdd').onclick = () => {
+    let n = 0, notes = 0;
+    for(const L of PASTE){
+      if(L.sel.size){ for(const id of L.sel){ const was = qtyOf(id); LIST[id] = {...(LIST[id] || {}), q:Math.max(was, L.q), at:now(), who:WHO, del:0, done:0}; if(!was) feed('add', id); n++; } if(L.noteId && LIST[L.noteId]) LIST[L.noteId] = {...LIST[L.noteId], del:1, at:now()}; }
+      else if(!L.noteId){ addNote(L.text, L.q); notes++; }
+    }
+    changed(); closeSheet(); show('list');
+    toast(`Added ${n} item${n === 1 ? '' : 's'}${notes ? ` and ${notes} note${notes === 1 ? '' : 's'}` : ''}.`);
+  };
+}
+function matchLabel(a, b){ const it = a ? `${a} item${a === 1 ? '' : 's'}` : '', nt = b ? `${b} note${b === 1 ? '' : 's'}` : ''; return it || nt ? `Add ${[it, nt].filter(Boolean).join(' + ')} to my list` : 'Nothing picked yet'; }
+function updMatchBtn(){ const nSel = PASTE.reduce((s, L) => s + L.sel.size, 0), nNote = PASTE.filter(L => !L.sel.size && !L.noteId).length;
+  $('matchAdd').textContent = matchLabel(nSel, nNote); }
+function keepScroll(fn){ const t = $('sheetBody').scrollTop; fn(); $('sheetBody').scrollTop = t; }
+
+/* ---------- deals ---------- */
+let DSTORE = '', DCAT = '', DOURS = false, DSHOWN = 30, DEALS = null;
+function buildDeals(){
+  DEALS = [];
+  for(const g of G){
+    if(g.cl) continue;
+    let bestSv = 0, bx = null;
+    for(const x of inStock(g)){ const sv = saving(x); const pct = x.was ? sv / x.was : 0; if((sv > 0 || (x.dl && !x.fly && /\d\s*for\b|save|off|buy|free/i.test(x.dl))) && (!bx || pct > bestSv)){ bestSv = pct; bx = x; } }
+    if(bx) DEALS.push({g, x:bx, pct:bestSv});
+    else for(const x of inStock(g)) if(x.fly){ DEALS.push({g, x, pct:0}); break; }
+  }
+  DEALS.sort((a, b) => b.pct - a.pct);
+}
+function oursCats(){ const s = new Set(); for(const id of [...Object.keys(HIST), ...Object.keys(FAV), ...live().map(x => x[0])]){ const g = GI.get(id); if(g && g.c) s.add(g.c); } return s; }
+function renderDeals(){
+  if(!DEALS) buildDeals();
+  const cats = oursCats();
+  let list = DEALS.filter(d => (!DSTORE || d.x.k === DSTORE) && (!DCAT || d.g.top === DCAT) && (!DOURS || cats.has(d.g.c) || HIST[d.g.id] || (FAV[d.g.id] || {}).on) && (!d.g.pet || DCAT === 'pet'));
+  const v = $('v-deals');
+  v.innerHTML = `<h2>Deals in stock now <small>${list.length}</small></h2>
+    <div class="chips">${[['', 'All stores'], ['nf', 'No Frills'], ['ss', 'Superstore'], ['wm', 'Walmart flyer']].map(([k, n]) => `<button class="chip${DSTORE === k ? ' on' : ''}" data-dstore="${k}">${k ? `<span class="dot ${k}"></span>` : ''}${n}</button>`).join('')}</div>
+    <div class="chips"><button class="chip${DOURS ? ' on' : ''}" id="dOurs">★ Things we buy</button>${[['', 'Everything'], ...TOPS.map(t => [t[0], t[1]])].map(([k, n]) => `<button class="chip${DCAT === k ? ' on' : ''}" data-dcat="${k}">${esc(n)}</button>`).join('')}</div>
+    <div class="grid" style="margin-top:12px">${list.slice(0, DSHOWN).map(d => card(d.g, d.x.dx ? `<div class="deal">${d.pct ? Math.round(d.pct * 100) + '% off · ' : ''}ends ${fmtDay(d.x.dx)}</div>` : d.pct ? `<div class="deal">${Math.round(d.pct * 100)}% off</div>` : '')).join('') || '<div class="empty" style="grid-column:1/-1">No deals here right now.</div>'}</div>
+    ${list.length > DSHOWN ? `<button class="more" id="dMore">Show more (${list.length - DSHOWN} left)</button>` : ''}`;
+  v.querySelectorAll('[data-dstore]').forEach(b => b.onclick = () => { DSTORE = b.dataset.dstore; DSHOWN = 30; renderDeals(); });
+  v.querySelectorAll('[data-dcat]').forEach(b => b.onclick = () => { DCAT = b.dataset.dcat; DSHOWN = 30; renderDeals(); });
+  $('dOurs').onclick = () => { DOURS = !DOURS; DSHOWN = 30; renderDeals(); };
+  if($('dMore')) $('dMore').onclick = () => { DSHOWN += 30; renderDeals(); };
+}
+
+/* ---------- more ---------- */
+const AVS = ['🌸','🦊','🐻','🐱','🐶','🌻','⭐','🍀','🦄','🐼','🍓','🎸'];
+function avOf(w){ return AV[w] || (w === 'alyssa' ? '🌸' : w === 'devon' ? '🦊' : '🙂'); }
+function renderWho(){ $('whoAv').textContent = WHO ? avOf(WHO) : '🙂'; $('whoName').textContent = WHO_NAME[WHO] || 'Who?'; }
+function openWho(){
+  openSheet("Who's shopping?", `<div class="whos">${Object.entries(WHO_NAME).map(([k, n]) => `<button data-who="${k}" class="${WHO === k ? 'on' : ''}"><span class="av">${avOf(k)}</span>${n}</button>`).join('')}</div>
+    ${WHO ? `<h2>Your picture</h2><div class="avs">${AVS.map(a => `<button data-av="${a}" class="${avOf(WHO) === a ? 'on' : ''}">${a}</button>`).join('')}</div>` : ''}`);
+  $('sheetBody').onclick = e => {
+    const w = e.target.closest('[data-who]'); if(w){ WHO = w.dataset.who; try { localStorage.setItem('vpc-who', WHO); } catch(err){} renderWho(); openWho(); return; }
+    const a = e.target.closest('[data-av]'); if(a){ AV[WHO] = a.dataset.av; save('vpc-av', AV); markDirty(); renderWho(); openWho(); }
+  };
+}
+$('whoBtn').onclick = openWho;
+const hh = h => (h % 12 || 12) + (h < 12 || h === 24 ? ' am' : ' pm');
+function openTxt(k){ const [o, c] = ST[k].hours, d = new Date(), t = d.getHours() + d.getMinutes() / 60; return t >= o && t < c ? `<b style="color:var(--save)">Open now</b> until ${hh(c)}` : `<b style="color:var(--bad)">Closed</b> · opens ${hh(o)}${t >= c ? ' tomorrow' : ''}`; }
+function renderMore(){
+  const v = $('v-more');
+  v.innerHTML = `<h2>Text size</h2><div class="seg">${[['m','Normal'],['l','Large'],['xl','Extra large']].map(([k, n]) => `<button data-size="${k}" class="${SIZE === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <h2>Shared list</h2><div class="note">${syncNote()}<div style="margin-top:10px"><button class="btn" id="syncBtn" style="width:100%">Check for changes now</button></div></div>
+    <h2>Stores</h2>${KEYS.map(k => { const q = encodeURIComponent(ST[k].full + ', ' + ST[k].addr); return `<div class="store"><div class="bar ${k}" style="width:10px"></div><div class="sr"><b>${ST[k].full}</b><div class="dsub">${esc(ST[k].addr)}</div><div>${openTxt(k)} · daily ${hh(ST[k].hours[0])}–${hh(ST[k].hours[1])}</div>
+      <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a href="https://maps.apple.com/?q=${encodeURIComponent(ST[k].full)}&address=${encodeURIComponent(ST[k].addr)}" target="_blank" rel="noopener">Apple Maps</a></div></div>`; }).join('')}
+    <h2>Prices</h2><div class="note">${['nf','ss'].map(k => `<div><b>${ST[k].name}:</b> ${META[k] ? (G.length ? countAt(k).toLocaleString() + ' products, checked ' + new Date(META[k].at).toLocaleString('en-CA', {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '') : 'not loaded'}</div>`).join('')}
+      <div><b>Walmart:</b> ${Object.keys(WMCSV).length} weekly prices${META.wm ? ' + ' + META.wm.n + ' flyer deals' : ''}</div>
+      <p class="dsub" style="margin-bottom:0">Only items sold in the store are shown. Sold-out items go to the bottom.</p></div>
+    <h2>Classic app</h2><div class="note">Meal plans, recipes and in-store routes are still in the classic app while they move over. <div style="margin-top:10px"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="vernon_price_check.html">Open the classic app</a></div></div>`;
+  v.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { SIZE = b.dataset.size; localStorage.setItem('vpc2-size', SIZE); document.documentElement.dataset.size = SIZE; renderMore(); });
+  $('syncBtn').onclick = async () => { await sync(); renderMore(); toast(syncErr ? 'Could not reach the shared list' : 'Shared list is up to date'); };
+}
+const countAt = k => { let n = 0; for(const g of G) if(g.s[k]) n++; return n; };
+
+/* ---------- shared list sync ---------- */
+let dirty = load('vpc2-dirty', false), busy = false, syncErr = '', lastSync = +(localStorage.getItem('vpc2-lastsync') || 0), syncT;
+function markDirty(){ dirty = true; save('vpc2-dirty', true); clearTimeout(syncT); syncT = setTimeout(sync, 1200); }
+function syncNote(){
+  if(syncErr === 'old') return '<b>Almost set up.</b> The shared list needs a small update on Cloudflare before the new app can share. Until then this list stays on this phone.';
+  if(syncErr) return '<b>Not connected right now.</b> Your changes are saved on this phone and will share when the connection is back.';
+  return lastSync ? `<b>Connected.</b> Alyssa and Devon see the same list. Last checked ${ago(lastSync)}.` : 'Connecting…';
+}
+function merge(r){
+  let ch = false;
+  for(const [id, e] of Object.entries(r.list || {})){ const m = LIST[id]; if(e && (!m || (e.at || 0) > (m.at || 0))){ LIST[id] = e; ch = true; } }
+  for(const [id, h] of Object.entries(r.hist || {})){ const m = HIST[id]; if(h && (!m || (h.n || 0) > (m.n || 0))){ HIST[id] = h; ch = true; } }
+  for(const [id, f] of Object.entries(r.fav || {})){ const m = FAV[id]; if(f && (!m || (f.at || 0) > (m.at || 0))){ FAV[id] = f; ch = true; } }
+  const seen = new Set(FEED.map(f => f.at + '|' + f.who + '|' + f.n));
+  for(const f of r.feed || []) if(!seen.has(f.at + '|' + f.who + '|' + f.n)){ FEED.push(f); ch = true; }
+  FEED.sort((a, b) => a.at - b.at); FEED = FEED.slice(-80);
+  for(const [w, a] of Object.entries(r.av || {})) if(w !== WHO && AV[w] !== a){ AV[w] = a; save('vpc-av', AV); }
+  return ch;
+}
+function prune(){ const cut = now() - 30 * 864e5; for(const [id, e] of Object.entries(LIST)) if(e.del && (e.at || 0) < cut) delete LIST[id]; }
+async function sync(){
+  if(busy) return; busy = true;
+  try {
+    const r = await fetch(SYNC_URL, {headers:{'X-Family-Pin':PIN, Accept:'application/json'}, cache:'no-store'});
+    const ct = r.headers.get('content-type') || '';
+    if(!r.ok || !/json/.test(ct)){ syncErr = r.ok || r.status === 404 ? 'old' : 'err'; }
+    else {
+      const ch = merge(await r.json());
+      if(ch){ saveAll(); updateBadge(); if(TAB === 'list') renderList(); refreshCtls(); }
+      if(dirty){
+        prune();
+        const w = await fetch(SYNC_URL, {method:'PUT', headers:{'X-Family-Pin':PIN, 'Content-Type':'application/json'}, body:JSON.stringify({v:2, list:LIST, hist:HIST, fav:FAV, feed:FEED.slice(-60), av:AV, at:now()})});
+        if(w.ok){ dirty = false; save('vpc2-dirty', false); } else if(w.status === 429){ setTimeout(sync, 3000); }
+      }
+      syncErr = ''; lastSync = now(); localStorage.setItem('vpc2-lastsync', lastSync);
+    }
+  } catch(e){ syncErr = 'off'; }
+  busy = false;
+}
+setInterval(() => { if(!document.hidden) sync(); }, 20000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) sync(); });
+
+/* ---------- move over from the classic app (once) ---------- */
+function mapOld(oid){
+  const o = OLD[oid]; if(!o) return null;
+  const c = [o.ss, o.nf].filter(Boolean).map(id => GI.get(id)).filter(Boolean);
+  return (c.find(g => inStock(g).length) || c[0] || null);
+}
+function migrate(){
+  if(localStorage.getItem('vpc2-migrated')) return;
+  const ol = load('vpc-list', {}), of = load('vpc-fav', {}), oh = load('vpc-hist', {}), ov = load('vpc-var', {});
+  for(const [oid, q] of Object.entries(ol || {})){
+    const g = mapOld(oid);
+    if(g){ if(!LIST[g.id]) LIST[g.id] = {q:+q || 1, at:now(), who:WHO}; }
+    else { const v = ov[oid]; const nm = (v && v.s && v.s.n) || (v && v.t) || (OLD[oid] && OLD[oid].t); if(nm) addNote(nm, +q || 1); }
+  }
+  for(const [oid, f] of Object.entries(of || {})){ const g = mapOld(oid); if(g && f && f.on && !FAV[g.id]) FAV[g.id] = {on:true, at:f.at || now()}; }
+  for(const [oid, h] of Object.entries(oh || {})){ const g = mapOld(oid); const n = typeof h === 'number' ? h : Array.isArray(h) ? h.length : (h && (h.n || h.count)) || 1; if(g && !HIST[g.id]) HIST[g.id] = {n, at:now()}; }
+  localStorage.setItem('vpc2-migrated', '1'); saveAll();
+  if(Object.keys(ol || {}).length) markDirty();
+}
+
+/* ---------- loading ---------- */
+function parseCSV(t){
+  const rows = []; let row = [], cur = '', q = false;
+  for(let i = 0; i < t.length; i++){ const c = t[i];
+    if(q){ if(c === '"'){ if(t[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if(c === '"') q = true; else if(c === ','){ row.push(cur); cur = ''; } else if(c === '\n' || c === '\r'){ if(c === '\r' && t[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += c; }
+  if(cur || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+async function loadWalmart(){
+  try {
+    const r = await fetch('walmart.csv', {cache:'no-cache'}); if(!r.ok) return;
+    const rows = parseCSV(await r.text()); const head = rows.shift().map(h => h.trim().toLowerCase());
+    const col = n => head.indexOf(n);
+    for(const x of rows){
+      const get = n => (x[col(n)] || '').trim();
+      if(get('store').toLowerCase() !== 'walmart') continue;
+      const oid = get('product_id'), p = parseFloat(get('price')); if(!oid || !(p > 0)) continue;
+      const reg = parseFloat(get('regular price'));
+      const size = [get('size'), get('unit')].filter(Boolean).join(' ').replace('kg-price', 'per kg');
+      const prev = WMCSV[oid];
+      const row = {oid, b:get('brand'), n:get('product name'), z:size, p, was: reg > p ? reg : 0, d:get('date')};
+      if(!prev || row.d >= prev.d) WMCSV[oid] = row;
+    }
+  } catch(e){}
+}
+function addWalmartGroups(){
+  for(const w of Object.values(WMCSV)){
+    const id = 'wm:' + w.oid; if(GI.has(id)) continue;
+    const g = {id, s:{wm:{k:'wm', id, b:w.b, n:w.n, z:w.z, size:w.z, p:w.p, was:w.was, dl:'', dx:'', inv:'in', c:'', img:'', big:''}}, wmOnly:true, extra:(OLD[w.oid] || {}).t || ''};
+    const oc = OLD[w.oid] && (GI.get(OLD[w.oid].ss) || GI.get(OLD[w.oid].nf)); if(oc) g.c = oc.c;
+    GI.set(id, g); G.push(g);
+  }
+}
+async function loadFlyer(){
+  try {
+    const d = await (await fetch(`https://backflipp.wishabi.com/flipp/data?locale=en-ca&postal_code=${POSTAL}`)).json();
+    const t = now();
+    const fl = (d.flyers || []).filter(f => f.merchant === 'Walmart' && (f.categories || []).includes('Groceries') && new Date(f.valid_to) > t && new Date(f.valid_from) <= t + 864e5);
+    let n = 0; const start = G.length;
+    for(const f of fl){
+      const j = await (await fetch(`https://backflipp.wishabi.com/flipp/flyers/${encodeURIComponent(f.id)}?locale=en-ca`)).json();
+      for(const x of j.items || []){
+        const p = parseFloat(x.price); if(!x.name || !(p > 0) || /^banner/i.test(x.name)) continue;
+        const id = 'wf:' + x.id; if(GI.has(id)) continue;
+        const img = /^https?:\/\/f\.wishabi\.net\//.test(x.cutout_image_url || '') ? x.cutout_image_url.replace(/^http:/, 'https:') : '';
+        const nm = String(x.name).replace(/[®™†]/g, '').trim();
+        const g = {id, s:{wm:{k:'wm', id, b:String(x.brand || '').trim(), n:nm, z:'', size:String(x.post_price_text || '').slice(0, 30), p, was:0, dl:'Walmart flyer', dx:String(x.valid_to || f.valid_to).slice(0, 10), inv:'in', fly:true, c:'', img, big:img}}, wmOnly:true};
+        GI.set(id, g); G.push(g); n++;
+      }
+    }
+    for(let i = start; i < G.length; i++){ finishGroup(G[i]); indexGroup(G[i], i); }
+    META.wm = {n}; DEALS = null;
+    if(TAB === 'deals') renderDeals(); if(RES) runSearch();
+  } catch(e){}
+}
+async function loadAll(){
+  const bar = $('loadBar'), msg = $('loadMsg');
+  $('loadRetry').hidden = true; bar.style.width = '8%';
+  try {
+    await loadWalmart();
+    const parts = [['nf', 'No Frills'], ['ss', 'Superstore']];
+    const datas = await Promise.all(parts.map(async ([k, n]) => {
+      const r = await fetch(`data/${k}.json`, {cache:'no-cache'});
+      if(!r.ok) throw new Error(n + ' prices are missing (' + r.status + ')');
+      const j = await r.json(); bar.style.width = (parseFloat(bar.style.width) + 30) + '%'; return [k, j];
+    }));
+    msg.textContent = 'Sorting the shelves…';
+    for(const [k, j] of datas){ META[k] = {at:j.at}; for(const x of j.products || []) addProd(k, x); }
+    await new Promise(r => setTimeout(r, 0));
+    addWalmartGroups();
+    for(let i = 0; i < G.length; i++){ finishGroup(G[i]); indexGroup(G[i], i); if(i % 6000 === 5999){ bar.style.width = Math.min(98, 70 + 28 * i / G.length) + '%'; await new Promise(r => setTimeout(r, 0)); } }
+    bar.style.width = '100%';
+    const ts = ['nf','ss'].map(k => META[k].at).filter(Boolean).map(t => new Date(t));
+    if(ts.length){ const t = new Date(Math.min(...ts)); $('fresh').textContent = 'In-store prices · checked ' + t.toLocaleString('en-CA', {weekday:'short', hour:'numeric', minute:'2-digit'}); }
+    migrate(); updateBadge();
+    $('loading').hidden = true;
+    show(TAB);
+    if(!WHO) openWho();
+    sync(); loadFlyer();
+  } catch(e){
+    msg.textContent = "Couldn't load prices: " + e.message + '. Check your connection.'; $('loadRetry').hidden = false;
+  }
+}
+$('loadRetry').onclick = loadAll;
+renderStoreChips(); renderWho(); updateBadge();
+const setTop = () => document.documentElement.style.setProperty('--toph', $('top').offsetHeight + 'px'); setTop(); addEventListener('resize', setTop);
+window.VPC = {search, GI, G, LIST, openProduct, parseLines, usualsFor, planFor, get PASTE(){ return PASTE; }};
+loadAll();
+})();
+</script>
+</body>
+</html>
