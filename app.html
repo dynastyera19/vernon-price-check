@@ -36,7 +36,7 @@ img{display:block}
 
 /* tabs */
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{flex:1;border:0;background:none;height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.8rem;font-weight:700;color:var(--soft);position:relative}
+#tabs button{flex:1;min-width:0;border:0;background:none;height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.8rem;font-weight:700;color:var(--soft);position:relative}
 #tabs button svg{width:30px;height:30px}
 #tabs button.on{color:var(--green)}
 #tabs button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--green)}
@@ -242,6 +242,9 @@ html[data-size="xl"] .choices{grid-template-columns:1fr}
     </div>
   </section>
 
+  <!-- FAVOURITES -->
+  <section id="v-favs" hidden></section>
+
   <!-- LIST -->
   <section id="v-list" hidden></section>
 
@@ -254,6 +257,7 @@ html[data-size="xl"] .choices{grid-template-columns:1fr}
 
 <nav id="tabs" aria-label="Main">
   <button data-tab="search" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</button>
+  <button data-tab="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Favourites</button>
   <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>My list<span class="badge" id="listBadge" hidden>0</span></button>
   <button data-tab="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="8" cy="8" r="1.6"/></svg>Deals</button>
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
@@ -289,12 +293,13 @@ let AV = load('vpc-av', {}); if(typeof AV !== 'object' || !AV) AV = {};
 let LIST = load('vpc2-list', {});        // id -> {q, at, who, done, del, n (note text)}
 let HIST = load('vpc2-hist', {});        // id -> {n, at}
 let FAV  = load('vpc2-fav', {});         // id -> {on, at}
+let FAVG = load('vpc2-favgroups', {});   // group name -> {at, del}
 let FEED = load('vpc2-feed', []);        // {at, who, act, n}
 let SEEN = +(localStorage.getItem('vpc2-feedseen') || 0);
 let PLAN = localStorage.getItem('vpc2-plan') || 'auto';
 let SIZE = localStorage.getItem('vpc2-size') || 'l';
 document.documentElement.dataset.size = SIZE;
-const saveAll = () => { save('vpc2-list', LIST); save('vpc2-hist', HIST); save('vpc2-fav', FAV); save('vpc2-feed', FEED.slice(-80)); };
+const saveAll = () => { save('vpc2-list', LIST); save('vpc2-hist', HIST); save('vpc2-fav', FAV); save('vpc2-favgroups', FAVG); save('vpc2-feed', FEED.slice(-80)); };
 const now = () => Date.now();
 const live = () => Object.entries(LIST).filter(([id, e]) => e && !e.del);
 
@@ -455,7 +460,7 @@ function addCtl(id){
   return q ? `<div class="step" data-id="${esc(id)}"><button data-act="dec" aria-label="One less">−</button><span>${q} on list</span><button data-act="inc" aria-label="One more">+</button></div>`
            : `<button class="add" data-act="add" data-id="${esc(id)}">+ Add to list</button>`;
 }
-function card(g, extra = ''){
+function card(g, extra = '', after = ''){
   const b = best(g), others = offers(g).filter(x => x !== b);
   const sv = saving(b), out = !inStock(g).length;
   const also = others.map(x => `${ST[x.k].name} ${money(x.p)}${x.inv === 'out' ? ' (sold out)' : ''}`).join(' · ');
@@ -468,7 +473,7 @@ function card(g, extra = ''){
         <div>${stockTxt(b)}</div>
         ${also ? `<div class="also">${esc(also)}</div>` : ''}${extra}
       </div></button>
-    <div class="addbar">${addCtl(g.id)}</div></div>`;
+    <div class="addbar">${addCtl(g.id)}${after}</div></div>`;
 }
 
 /* ---------- list actions ---------- */
@@ -514,8 +519,8 @@ let TAB = 'search';
 function show(tab){
   TAB = tab;
   for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === tab);
-  for(const t of ['search','list','deals','more']) $('v-' + t).hidden = t !== tab;
-  if(tab === 'list') renderList(); if(tab === 'deals') renderDeals(); if(tab === 'more') renderMore(); if(tab === 'search') renderSearchHome();
+  for(const t of ['search','favs','list','deals','more']) $('v-' + t).hidden = t !== tab;
+  if(tab === 'list') renderList(); if(tab === 'favs') renderFavs(); if(tab === 'deals') renderDeals(); if(tab === 'more') renderMore(); if(tab === 'search') renderSearchHome();
   window.scrollTo(0, 0);
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if(b) show(b.dataset.tab); });
@@ -541,6 +546,8 @@ function runSearch(){
   let r = search(q, {store:STORE});
   if(SORT === 'price') r.sort((a, b) => (b.av - a.av) || bestAt(a.g).p - bestAt(b.g).p);
   if(SORT === 'unit') r.sort((a, b) => (b.av - a.av) || ((a.g.unit ? a.g.unit.v : 1e9) - (b.g.unit ? b.g.unit.v : 1e9)));
+  const isFav = x => FAV[x.g.id] && FAV[x.g.id].on;
+  r = [...r.filter(isFav), ...r.filter(x => !isFav(x))];   // your favourites always come first
   RES = {q, all:r}; SHOWN = 30; renderResults();
 }
 function renderResults(){
@@ -567,8 +574,9 @@ function renderSearchHome(){
   const u = usualGroups().slice(0, 12);
   $('searchHome').innerHTML = `<h2>Quick searches</h2><div class="chips" style="flex-wrap:wrap">${QUICK.map(w => `<button class="chip" data-quick="${esc(w)}">${esc(w)}</button>`).join('')}</div>
     <div class="note"><b>Got a list in your Notes?</b> Paste it and I'll find each item. <div style="margin-top:10px"><button class="btn pri" id="homePaste" style="width:100%">Paste my list</button></div></div>
+    ${favIds().length ? `<button class="btn" id="homeFavs" style="width:100%;margin-top:12px">★ My favourites (${favIds().length})</button>` : ''}
     ${u.length ? `<h2>Your usuals</h2><div class="grid">${u.map(g => card(g)).join('')}</div>` : ''}`;
-  $('homePaste').onclick = openPaste;
+  $('homePaste').onclick = openPaste; if($('homeFavs')) $('homeFavs').onclick = () => show('favs');
 }
 $('searchHome').addEventListener('click', e => { const b = e.target.closest('[data-quick]'); if(b){ $('q').value = b.dataset.quick; $('qClear').hidden = false; runSearch(); } });
 
@@ -621,11 +629,12 @@ function openProduct(id){
   const body = `<div class="bigph">${photo(g, true)}</div>
     <div class="dname">${label(g)}</div><div class="dsub">${esc(g.size)}${g.unit ? ' · ' + esc(g.unit.txt) : ''}</div>
     <div class="stores">${storeRows(g)}</div>
-    <div class="btnrow"><button class="btn" id="favBtn" aria-pressed="${!!fav}">${fav ? '★ Favourite' : '☆ Add to favourites'}</button></div>
+    <div class="btnrow"><button class="btn" id="favBtn" aria-pressed="${!!fav}">${fav ? '★ Favourite' : '☆ Add to favourites'}</button>${fav ? `<button class="btn" id="grpBtn">Groups${(FAV[id].grp || []).length ? ': ' + esc(FAV[id].grp.join(', ')) : ''}</button>` : ''}</div>
     ${ch.length ? `<h2>Cheaper choices <small>same kind, lower price per ${g.unit.u}</small></h2>${ch.map(h => mini(h, `${money(h.unit.v)}/${h.unit.u} vs ${money(g.unit.v)}/${g.unit.u}`)).join('')}` : ''}
     <p class="dsub" style="margin-top:18px">Prices and stock are for the Vernon stores${metaAge()}.</p>`;
   openSheet('Product', body, `<div id="detailAdd">${addCtl(id)}</div>`);
-  $('favBtn').onclick = () => { FAV[id] = {on:!fav, at:now()}; saveAll(); markDirty(); openProduct(id); };
+  $('favBtn').onclick = () => { FAV[id] = {...(FAV[id] || {}), on:!fav, at:now()}; saveAll(); markDirty(); if(TAB === 'favs') renderFavs(); if(!fav && liveGroups().length) openGroups(id, () => openProduct(id)); else openProduct(id); };
+  if($('grpBtn')) $('grpBtn').onclick = () => openGroups(id, () => openProduct(id));
 }
 function metaAge(){
   const ts = ['nf','ss'].map(k => META[k] && META[k].at).filter(Boolean).map(t => new Date(t));
@@ -831,6 +840,63 @@ function updMatchBtn(){ const nSel = PASTE.reduce((s, L) => s + L.sel.size, 0), 
   $('matchAdd').textContent = matchLabel(nSel, nNote); }
 function keepScroll(fn){ const t = $('sheetBody').scrollTop; fn(); $('sheetBody').scrollTop = t; }
 
+/* ---------- favourites ---------- */
+let FGRP = '', FSORT = 'bought';
+const liveGroups = () => Object.entries(FAVG).filter(([, v]) => v && !v.del).map(([k]) => k).sort((a, b) => a.localeCompare(b));
+const favIds = () => Object.entries(FAV).filter(([id, f]) => f && f.on && GI.get(id)).map(([id]) => id);
+function renderFavs(){
+  const v = $('v-favs'); const groups = liveGroups(); const all = favIds();
+  if(FGRP && !groups.includes(FGRP)) FGRP = '';
+  let ids = FGRP === '_none' ? all.filter(id => !(FAV[id].grp || []).length) : FGRP ? all.filter(id => (FAV[id].grp || []).includes(FGRP)) : all;
+  let gs = ids.map(id => GI.get(id));
+  const bp = g => best(g).p;
+  if(FSORT === 'bought') gs.sort((a, b) => ((HIST[b.id] || {}).n || 0) - ((HIST[a.id] || {}).n || 0) || a.n.localeCompare(b.n));
+  if(FSORT === 'az') gs.sort((a, b) => a.n.localeCompare(b.n));
+  if(FSORT === 'price') gs.sort((a, b) => bp(a) - bp(b));
+  if(FSORT === 'store') gs.sort((a, b) => best(a).k.localeCompare(best(b).k) || a.n.localeCompare(b.n));
+  if(FSORT === 'aisle') gs.sort((a, b) => a.top.localeCompare(b.top) || a.n.localeCompare(b.n));
+  const notOnList = gs.filter(g => !qtyOf(g.id) && inStock(g).length);
+  const ungrouped = all.filter(id => !(FAV[id].grp || []).length).length;
+  v.innerHTML = `<h2>Favourites <small>${all.length}</small></h2>
+    ${!all.length ? `<div class="empty"><div class="big">No favourites yet.</div><div>Open any product and tap <b>☆ Add to favourites</b>. Favourites show first when you search.</div></div>` : `
+    <div class="chips" style="flex-wrap:wrap"><button class="chip${!FGRP ? ' on' : ''}" data-fg="">All (${all.length})</button>${groups.map(gname => `<button class="chip${FGRP === gname ? ' on' : ''}" data-fg="${esc(gname)}">${esc(gname)} (${all.filter(id => (FAV[id].grp || []).includes(gname)).length})</button>`).join('')}${groups.length && ungrouped ? `<button class="chip${FGRP === '_none' ? ' on' : ''}" data-fg="_none">No group (${ungrouped})</button>` : ''}<button class="chip" id="fgNew">+ New group</button></div>
+    <div class="row resrow" style="margin-top:8px">${FGRP && FGRP !== '_none' ? `<button class="linkbtn" id="fgEdit">Rename or delete “${esc(FGRP)}”</button>` : '<span></span>'}
+      <select class="sort" id="fSort" aria-label="Sort favourites">${[['bought','Most bought'],['az','A to Z'],['price','Lowest price'],['store','By store'],['aisle','By aisle']].map(([k, n]) => `<option value="${k}"${FSORT === k ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    ${notOnList.length ? `<button class="btn pri" id="fAddAll" style="width:100%;margin:10px 0">${notOnList.length === 1 ? 'Add it to my list' : `Add ${notOnList.length === gs.length ? 'all ' : ''}${notOnList.length} to my list`}</button>` : ''}
+    <div class="grid" style="margin-top:6px">${gs.map(g => card(g, (FAV[g.id].grp || []).length ? `<div class="sim">${esc(FAV[g.id].grp.join(' · '))}</div>` : '', `<button class="linkbtn" data-groups="${esc(g.id)}" style="width:100%">Groups</button>`)).join('') || '<div class="empty" style="grid-column:1/-1">Nothing in this group yet. Tap “Groups” on any favourite to add it here.</div>'}</div>`}`;
+  v.querySelectorAll('[data-fg]').forEach(b => b.onclick = () => { FGRP = b.dataset.fg; renderFavs(); });
+  v.querySelectorAll('[data-groups]').forEach(b => b.onclick = () => openGroups(b.dataset.groups, renderFavs));
+  if($('fgNew')) $('fgNew').onclick = () => { const n = newGroup(); if(n){ FGRP = n; renderFavs(); } };
+  if($('fgEdit')) $('fgEdit').onclick = () => editGroup(FGRP);
+  if($('fSort')) $('fSort').onchange = e => { FSORT = e.target.value; renderFavs(); };
+  if($('fAddAll')) $('fAddAll').onclick = () => { for(const g of notOnList){ LIST[g.id] = {...(LIST[g.id] || {}), q:1, at:now(), who:WHO, del:0, done:0}; feed('add', g.id); } changed(); renderFavs(); toast(`Added ${notOnList.length} to your list`); };
+}
+function newGroup(){
+  const n = (prompt('Name the new group (for example: Gluten-free, Ember\'s snacks, Weekly)') || '').trim().slice(0, 30);
+  if(!n) return ''; FAVG[n] = {at:now()}; saveAll(); markDirty(); return n;
+}
+function editGroup(name){
+  const n = prompt(`Rename “${name}”. Leave it empty to delete the group (your favourites stay).`, name);
+  if(n === null) return;
+  const nn = n.trim().slice(0, 30);
+  for(const f of Object.values(FAV)) if(f.grp && f.grp.includes(name)){ f.grp = f.grp.filter(x => x !== name); if(nn) f.grp.push(nn); f.at = now(); }
+  FAVG[name] = {at:now(), del:1}; if(nn) FAVG[nn] = {at:now()};
+  FGRP = nn; saveAll(); markDirty(); renderFavs();
+}
+function openGroups(id, after){
+  const g = GI.get(id); if(!g) return;
+  const draw = () => {
+    const mine = FAV[id].grp || [];
+    openSheet('Groups', `<p style="margin-top:0"><b>${label(g)}</b></p><p class="dsub">Tap the groups this favourite belongs to.</p>
+      <div class="opt">${liveGroups().map(n => `<button class="pbtn${mine.includes(n) ? ' on' : ''}" data-gt="${esc(n)}"><span class="pt"><b>${mine.includes(n) ? '✓ ' : ''}${esc(n)}</b></span></button>`).join('') || '<div class="note">No groups yet.</div>'}
+      <button class="btn" id="gNew">+ New group</button></div>`, '<button class="btn pri" id="gDone" style="width:100%">Done</button>');
+    $('sheetBody').onclick = e => { const b = e.target.closest('[data-gt]'); if(!b) return; const n = b.dataset.gt; const cur = new Set(FAV[id].grp || []); cur.has(n) ? cur.delete(n) : cur.add(n); FAV[id] = {...FAV[id], grp:[...cur], at:now()}; saveAll(); markDirty(); draw(); };
+    $('gNew').onclick = () => { const n = newGroup(); if(n){ FAV[id] = {...FAV[id], grp:[...new Set([...(FAV[id].grp || []), n])], at:now()}; saveAll(); markDirty(); draw(); } };
+    $('gDone').onclick = () => { closeSheet(); if(after) after(); };
+  };
+  draw();
+}
+
 /* ---------- deals ---------- */
 let DSTORE = '', DCAT = '', DOURS = false, DSHOWN = 30, DEALS = null;
 function buildDeals(){
@@ -904,6 +970,7 @@ function merge(r){
   for(const [id, e] of Object.entries(r.list || {})){ const m = LIST[id]; if(e && (!m || (e.at || 0) > (m.at || 0))){ LIST[id] = e; ch = true; } }
   for(const [id, h] of Object.entries(r.hist || {})){ const m = HIST[id]; if(h && (!m || (h.n || 0) > (m.n || 0))){ HIST[id] = h; ch = true; } }
   for(const [id, f] of Object.entries(r.fav || {})){ const m = FAV[id]; if(f && (!m || (f.at || 0) > (m.at || 0))){ FAV[id] = f; ch = true; } }
+  for(const [n, v] of Object.entries(r.favg || {})){ const m = FAVG[n]; if(v && (!m || (v.at || 0) > (m.at || 0))){ FAVG[n] = v; ch = true; } }
   const seen = new Set(FEED.map(f => f.at + '|' + f.who + '|' + f.n));
   for(const f of r.feed || []) if(!seen.has(f.at + '|' + f.who + '|' + f.n)){ FEED.push(f); ch = true; }
   FEED.sort((a, b) => a.at - b.at); FEED = FEED.slice(-80);
@@ -919,10 +986,10 @@ async function sync(){
     if(!r.ok || !/json/.test(ct)){ syncErr = r.ok || r.status === 404 ? 'old' : 'err'; }
     else {
       const ch = merge(await r.json());
-      if(ch){ saveAll(); updateBadge(); if(TAB === 'list') renderList(); refreshCtls(); }
+      if(ch){ saveAll(); updateBadge(); if(TAB === 'list') renderList(); if(TAB === 'favs') renderFavs(); refreshCtls(); }
       if(dirty){
         prune();
-        const w = await fetch(SYNC_URL, {method:'PUT', headers:{'X-Family-Pin':PIN, 'Content-Type':'application/json'}, body:JSON.stringify({v:2, list:LIST, hist:HIST, fav:FAV, feed:FEED.slice(-60), av:AV, at:now()})});
+        const w = await fetch(SYNC_URL, {method:'PUT', headers:{'X-Family-Pin':PIN, 'Content-Type':'application/json'}, body:JSON.stringify({v:2, list:LIST, hist:HIST, fav:FAV, favg:FAVG, feed:FEED.slice(-60), av:AV, at:now()})});
         if(w.ok){ dirty = false; save('vpc2-dirty', false); } else if(w.status === 429){ setTimeout(sync, 3000); }
       }
       syncErr = ''; lastSync = now(); localStorage.setItem('vpc2-lastsync', lastSync);
@@ -1040,7 +1107,7 @@ async function loadAll(){
 $('loadRetry').onclick = loadAll;
 renderStoreChips(); renderWho(); updateBadge();
 const setTop = () => document.documentElement.style.setProperty('--toph', $('top').offsetHeight + 'px'); setTop(); addEventListener('resize', setTop);
-window.VPC = {search, GI, G, LIST, openProduct, parseLines, usualsFor, planFor, get PASTE(){ return PASTE; }};
+window.VPC = {FAV, FAVG, show, search, GI, G, LIST, openProduct, parseLines, usualsFor, planFor, get PASTE(){ return PASTE; }};
 loadAll();
 })();
 </script>
