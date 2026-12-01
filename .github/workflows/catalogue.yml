@@ -75,7 +75,10 @@ jobs:
             const home = await page(s, `/en?storeId=${s.storeId}`);
             if (!home) throw new Error(`${s.name}: could not open the home page`);
             const buildId = home.t.match(/"buildId":"([^"]+)"/)[1];
-            const cookie = (home.r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
+            // The store sites pick the shelf from the last_selected_store cookie, not from ?storeId=.
+            // Without it they answer with their default store in Ontario.
+            const jar = (home.r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).filter(c => !/^(last_selected_store|fulfillment_pickup_type)=/.test(c));
+            const cookie = [...jar, `last_selected_store=${s.storeId}`, 'fulfillment_pickup_type=STORE'].join('; ');
             let cats = catLinks(home.t);
             // open each top category page once to find its sub-categories
             const opened = new Set();
@@ -143,6 +146,10 @@ jobs:
               await sleep(500);
             }
             const all = [...prods.values()];
+            // Vernon check: BC stores carry Dairyland milk; Ontario stores do not.
+            const bc = all.filter(x => /dairyland/i.test(x.b)).length;
+            console.log(`${s.name}: Vernon check, ${bc} Dairyland products`);
+            if (!bc) throw new Error(`${s.name}: this looks like another province's store (no Dairyland milk), keeping the old file`);
             const tally = (f) => all.reduce((m, x) => (m[f(x)] = (m[f(x)] || 0) + 1, m), {});
             const stats = {
               store: s.name, minutes: +((Date.now() - t0) / 60000).toFixed(1), requests: reqs, failedRequests: bad,
