@@ -193,6 +193,12 @@ html[data-size="xl"] .choices{grid-template-columns:1fr}
 .psearch input{flex:1;min-width:0;border:2px solid var(--ink);border-radius:12px;min-height:52px;padding:0 12px}
 .psearch button{min-width:90px}
 
+/* add favourite */
+.snap{display:flex;align-items:center;justify-content:center;gap:12px;min-height:84px;border-radius:18px;background:var(--green);color:#fff;font-weight:800;font-size:1.15rem;cursor:pointer;text-align:center;padding:0 16px}
+.snap svg{width:34px;height:34px;flex:none}
+.snapimg{width:100%;max-height:34vh;object-fit:contain;border-radius:14px;background:#fff;margin:10px 0}
+.read{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.9rem;margin-bottom:10px}
+
 /* more */
 .opt{display:flex;flex-direction:column;gap:10px}
 .seg{display:flex;background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden}
@@ -234,7 +240,8 @@ html[data-size="xl"] .choices{grid-template-columns:1fr}
     <div id="searchHome"></div>
     <div id="searchRes" hidden>
       <div class="row resrow"><button class="toggle" id="inStockBtn" aria-pressed="true"><span class="sw"></span>In stock only</button>
-        <select class="sort" id="sortSel" aria-label="Sort"><option value="match">Best match</option><option value="price">Lowest price</option><option value="unit">Best value</option></select></div>
+</div>
+      <div class="chips" id="sortChips" aria-label="Sort" style="flex-wrap:wrap;padding-top:4px"></div>
       <div class="count" id="resCount"></div>
       <div class="grid" id="resGrid"></div>
       <button class="more" id="resMore" hidden>Show more</button>
@@ -360,6 +367,27 @@ function unitInfo(z){
   if(u === 'g'){ v = v / q * 1000; u = 'kg'; } else if(u === 'kg'){ v = v / q; } else if(u === 'ml'){ v = v / q * 1000; u = 'L'; } else if(u === 'l'){ v = v / q; u = 'L'; } else if(u === 'lb'){ v = v / q / 0.453592; u = 'kg'; } else { v = v / q; u = 'each'; }
   return {v, u, txt};
 }
+// How much is in the pack: a count (pods, rolls, eggs…) and/or a total weight or volume.
+function packOf(g){
+  if(g._pack) return g._pack;
+  const z = sizeTxt(g.z || g.size), nm = g.n || '';
+  let n = 0, base = 0, dim = '', m;
+  // biggest count named in the title, e.g. "30 Count", "44-Pack", "24 Mega Rolls = 96 Regular Rolls" (sheets per roll don't count)
+  for(const mm of nm.matchAll(/(\d+)\s*[-\s]?(?:[a-z]+\s)?(count|ct|pack|pk|pods?|k-?cups?|capsules?|cups|bags|rolls|bars|pieces|pcs|eggs|servings|sticks|cans|bottles|boxes|pouches|wipes)\b(?!\s*per)/gi)) n = Math.max(n, +mm[1]);
+  if((m = /^(\d+)\s*x\s*([\d.]+)\s*(kg|g|ml|l)\b/i.exec(z))){ n = n || +m[1]; base = +m[1] * +m[2]; dim = m[3].toLowerCase(); }
+  else if((m = /^([\d.]+)\s*(ea|un|ct|pk|pack|count)\b/i.exec(z))) n = n || +m[1];
+  else if((m = /^([\d.]+)\s*(kg|g|ml|l|lb)\b/i.exec(z))){ base = +m[1]; dim = m[2].toLowerCase(); }
+  if(dim === 'kg'){ base *= 1000; dim = 'g'; } if(dim === 'lb'){ base *= 453.6; dim = 'g'; } if(dim === 'l'){ base *= 1000; dim = 'ml'; }
+  return g._pack = {n, base, dim};
+}
+function bulkCmp(a, b){
+  const pa = packOf(a), pb = packOf(b);
+  if(!!pa.n !== !!pb.n) return pa.n ? -1 : 1;            // counted packs (pods, rolls, eggs) first
+  if(pa.n) return pb.n - pa.n;
+  const wa = pa.base * (pa.dim === 'ml' ? 1 : 1), wb = pb.base;   // then by total weight or volume
+  if(!!wa !== !!wb) return wa ? -1 : 1;
+  return wb - wa;
+}
 const TOPS = [
   ['produce','Produce',/fruits-vegetables/], ['meat','Meat & seafood',/^food\/(meat|fish-seafood)/], ['dairy','Dairy & eggs',/dairy-eggs/],
   ['bakery','Bakery',/bakery/], ['frozen','Frozen',/frozen/], ['pantry','Pantry',/pantry|international|natural-and-organic/], ['snacks','Snacks',/snack/],
@@ -463,6 +491,9 @@ function addCtl(id){
 function card(g, extra = '', after = ''){
   const b = best(g), others = offers(g).filter(x => x !== b);
   const sv = saving(b), out = !inStock(g).length;
+  const pk = SORT === 'bulk' && TAB === 'search' ? packOf(g) : null;
+  if(pk && pk.n > 1) extra = `<div class="deal">${pk.n} in the pack · ${money(b.p / pk.n)} each</div>` + extra;
+  else if(pk && pk.base) extra = `<div class="deal">${pk.dim === 'g' ? (pk.base >= 1000 ? +(pk.base / 1000).toFixed(2) + ' kg' : Math.round(pk.base) + ' g') : (pk.base >= 1000 ? +(pk.base / 1000).toFixed(2) + ' L' : Math.round(pk.base) + ' ml')} total</div>` + extra;
   const also = others.map(x => `${ST[x.k].name} ${money(x.p)}${x.inv === 'out' ? ' (sold out)' : ''}`).join(' · ');
   return `<div class="card${out ? ' out' : ''}">
     <button class="open" data-open="${esc(g.id)}" aria-label="${esc(g.n)} details">
@@ -533,7 +564,10 @@ function renderStoreChips(){
 }
 $('storeChips').addEventListener('click', e => { const b = e.target.closest('[data-store]'); if(!b) return; STORE = b.dataset.store; renderStoreChips(); runSearch(); });
 $('inStockBtn').onclick = () => { INSTOCK = !INSTOCK; $('inStockBtn').setAttribute('aria-pressed', INSTOCK); renderResults(); };
-$('sortSel').onchange = e => { SORT = e.target.value; runSearch(); };
+const SORTS = [['match', 'Best match'], ['price', 'Lowest price'], ['unit', 'Best value'], ['bulk', 'Bulk: biggest first']];
+function renderSortChips(){ $('sortChips').innerHTML = SORTS.map(([k, n]) => `<button class="chip${SORT === k ? ' on' : ''}" data-sort="${k}">${n}</button>`).join(''); }
+$('sortChips').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if(!b) return; SORT = b.dataset.sort; renderSortChips(); runSearch(); });
+renderSortChips();
 let qT;
 $('q').addEventListener('input', () => { $('qClear').hidden = !$('q').value; clearTimeout(qT); qT = setTimeout(runSearch, 180); });
 $('q').addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(qT); runSearch(); $('q').blur(); } });
@@ -545,9 +579,15 @@ function runSearch(){
   $('searchHome').hidden = true; $('searchRes').hidden = false;
   let r = search(q, {store:STORE});
   if(SORT === 'price') r.sort((a, b) => (b.av - a.av) || bestAt(a.g).p - bestAt(b.g).p);
+  if(SORT === 'bulk'){
+    // only re-order the good matches by pack size; weaker matches stay underneath
+    const top = r.reduce((m, x) => Math.max(m, x.sc), 0), good = r.filter(x => x.sc >= top * .7), rest = r.filter(x => x.sc < top * .7);
+    good.sort((a, b) => (b.av - a.av) || bulkCmp(a.g, b.g) || bestAt(a.g).p - bestAt(b.g).p);
+    r = [...good, ...rest];
+  }
   if(SORT === 'unit') r.sort((a, b) => (b.av - a.av) || ((a.g.unit ? a.g.unit.v : 1e9) - (b.g.unit ? b.g.unit.v : 1e9)));
   const isFav = x => FAV[x.g.id] && FAV[x.g.id].on;
-  r = [...r.filter(isFav), ...r.filter(x => !isFav(x))];   // your favourites always come first
+  if(SORT === 'match') r = [...r.filter(isFav), ...r.filter(x => !isFav(x))];   // your favourites come first
   RES = {q, all:r}; SHOWN = 30; renderResults();
 }
 function renderResults(){
@@ -781,6 +821,7 @@ function parseLines(text){
 }
 let PASTE = null;
 function openPaste(e, lines){
+  PMODE = 'list';
   if(lines){ startMatch(lines); return; }
   openSheet('Paste your list', `<p style="margin-top:0">Copy your list from Notes (or anywhere), then paste it here. One item per line.</p>
     <textarea class="paste" id="pasteBox" placeholder="Chicken&#10;Bread&#10;Milk"></textarea>
@@ -789,11 +830,27 @@ function openPaste(e, lines){
   if($('pasteClip')) $('pasteClip').onclick = async () => { try { const t = await navigator.clipboard.readText(); if(t) $('pasteBox').value = ($('pasteBox').value ? $('pasteBox').value + '\n' : '') + t; } catch(err){ toast('Press and hold in the box, then tap Paste.'); } };
   $('pasteGo').onclick = () => { const l = parseLines($('pasteBox').value); if(!l.length){ toast('Type or paste at least one item.'); return; } startMatch(l); };
 }
-function startMatch(lines){
+let PMODE = 'list';
+function looseSearch(q, opt){
+  const w = q.split(/\s+/);
+  for(let i = 1; i < w.length - 1; i++){ const r = search(w.slice(i).join(' '), opt); if(r.length) return r; }   // drop the brand first
+  return [];
+}
+function startMatch(lines, mode){
+  PMODE = mode || 'list';
   PASTE = lines.map(l => ({...l, sel:new Set(), more:0, alt:''}));
+  if(PMODE === 'fav') for(const L of PASTE){
+    let r = search(L.find, {ignoreStock:true, prefix:false}); L.sure = r.length > 0;
+    if(r.length > 1){ const qt = new Set(toks(L.find)), extra = x => [...x.g.tnm].filter(t => !qt.has(t)).length; const near = r.filter(x => x.sc >= r[0].sc - 4).sort((a, b) => extra(a) - extra(b)); r = [...near, ...r.filter(x => !near.includes(x))]; }
+    if(!r.length && L.fallback) r = search(L.fallback, {ignoreStock:true, prefix:false});
+    if(!r.length) r = looseSearch(L.find, {ignoreStock:true, prefix:false});
+    L.found = r.slice(0, 12).map(x => x.g);
+    if(L.sure && !(FAV[L.found[0].id] || {}).on) L.sel.add(L.found[0].id);   // only pre-pick when the exact product was found
+  }
   renderMatch();
 }
 function choicesFor(L){
+  if(PMODE === 'fav'){ const r = L.alt ? search(L.alt, {ignoreStock:true}).map(x => x.g) : L.found; return {us:[], r:r.slice(0, 4 + L.more), total:r.length}; }
   const term = L.alt || L.text;
   const us = L.alt ? [] : usualsFor(term);
   const usIds = new Set(us.map(g => g.id));
@@ -808,15 +865,16 @@ function choice(g, L, i, tag){
 function renderMatch(){
   const body = PASTE.map((L, i) => {
     const c = choicesFor(L);
-    return `<div class="pline" id="pl${i}"><h3>${esc(L.text)}${L.q > 1 ? `<span class="q">× ${L.q}</span>` : ''}</h3>
+    if(PMODE === 'fav' && !L.sure && !L.alt) L.note = L.found.length ? 'I couldn\'t find this exact one at No Frills or Superstore. Pick the closest, or skip it.' : 'Not sold at No Frills or Superstore (maybe a Walmart item).';
+    return `<div class="pline" id="pl${i}">${L.note && !L.sure ? `<div class="note warn" style="margin-top:0">${esc(L.note)}</div>` : ''}<h3>${esc(L.text)}${L.q > 1 ? `<span class="q">× ${L.q}</span>` : ''}${L.grp ? `<span class="q">${esc(L.grp.join(', '))}</span>` : ''}</h3>
       ${c.us.length ? `<div class="lbl">You usually get</div><div class="choices">${c.us.map(g => choice(g, L, i, (HIST[g.id] || {}).n ? `Bought ${HIST[g.id].n}×` : '')).join('')}</div>` : ''}
       ${c.r.length ? `<div class="lbl">${c.us.length ? 'Other choices' : 'Choose one or more'}${L.alt ? ` for “${esc(L.alt)}”` : ''}</div><div class="choices">${c.r.map(g => choice(g, L, i)).join('')}</div>` : (!c.us.length ? `<div class="note warn">Nothing in stock matched “${esc(L.alt || L.text)}”. Try another word below.</div>` : '')}
       ${c.total > c.r.length ? `<button class="linkbtn" data-more="${i}">Show more choices</button>` : ''}
       <div class="psearch"><input id="ps${i}" placeholder="Search for something else" value="${esc(L.alt)}" enterkeyhint="search"><button class="btn" data-alt="${i}">Search</button></div></div>`;
   }).join('');
   const nSel = PASTE.reduce((s, L) => s + L.sel.size, 0), nNote = PASTE.filter(L => !L.sel.size && !L.noteId).length;
-  openSheet('Pick your items', `<p style="margin-top:0">Tap the ones you want. You can pick more than one for each line.</p>${body}`,
-    `<button class="btn pri" id="matchAdd" style="width:100%">${nSel ? `Add ${nSel} item${nSel === 1 ? '' : 's'}` : 'Add'}${nNote ? ` + ${nNote} note${nNote === 1 ? '' : 's'}` : ''} to my list</button>`, true);
+  openSheet(PMODE === 'fav' ? 'Your fridge favourites' : 'Pick your items', PMODE === 'fav' ? `<p style="margin-top:0">From your fridge and freezer photos. I picked my best guess for each one (✓). Tap to change it, or tap it again to skip.</p>${body}` : `<p style="margin-top:0">Tap the ones you want. You can pick more than one for each line.</p>${body}`,
+    `<button class="btn pri" id="matchAdd" style="width:100%">${PMODE === 'fav' ? matchLabel2(nSel) : matchLabel(nSel, nNote)}</button>`, true);
   const sb = $('sheetBody');
   sb.onclick = ev => {
     const p = ev.target.closest('[data-pick]');
@@ -826,6 +884,12 @@ function renderMatch(){
   };
   sb.onkeydown = ev => { if(ev.key === 'Enter' && ev.target.id && ev.target.id.startsWith('ps')){ const i = +ev.target.id.slice(2); PASTE[i].alt = ev.target.value.trim(); PASTE[i].more = 0; keepScroll(renderMatch); } };
   $('matchAdd').onclick = () => {
+    if(PMODE === 'fav'){
+      let n = 0;
+      for(const L of PASTE) for(const id of L.sel){ for(const gname of L.grp || []) if(!FAVG[gname] || FAVG[gname].del) FAVG[gname] = {at:now()};
+        const f = FAV[id] || {}; FAV[id] = {...f, on:true, at:now(), grp:[...new Set([...(f.grp || []), ...(L.grp || [])])]}; n++; }
+      localStorage.setItem('vpc2-photofavs', '1'); saveAll(); markDirty(); closeSheet(); show('favs'); toast(`Saved ${n} favourite${n === 1 ? '' : 's'}`); return;
+    }
     let n = 0, notes = 0;
     for(const L of PASTE){
       if(L.sel.size){ for(const id of L.sel){ const was = qtyOf(id); LIST[id] = {...(LIST[id] || {}), q:Math.max(was, L.q), at:now(), who:WHO, del:0, done:0}; if(!was) feed('add', id); n++; } if(L.noteId && LIST[L.noteId]) LIST[L.noteId] = {...LIST[L.noteId], del:1, at:now()}; }
@@ -836,11 +900,30 @@ function renderMatch(){
   };
 }
 function matchLabel(a, b){ const it = a ? `${a} item${a === 1 ? '' : 's'}` : '', nt = b ? `${b} note${b === 1 ? '' : 's'}` : ''; return it || nt ? `Add ${[it, nt].filter(Boolean).join(' + ')} to my list` : 'Nothing picked yet'; }
-function updMatchBtn(){ const nSel = PASTE.reduce((s, L) => s + L.sel.size, 0), nNote = PASTE.filter(L => !L.sel.size && !L.noteId).length;
+function matchLabel2(a){ return a ? `Save ${a} favourite${a === 1 ? '' : 's'}` : 'Nothing picked yet'; }
+function updMatchBtn(){ if(PMODE === 'fav'){ $('matchAdd').textContent = matchLabel2(PASTE.reduce((s, L) => s + L.sel.size, 0)); return; } const nSel = PASTE.reduce((s, L) => s + L.sel.size, 0), nNote = PASTE.filter(L => !L.sel.size && !L.noteId).length;
   $('matchAdd').textContent = matchLabel(nSel, nNote); }
 function keepScroll(fn){ const t = $('sheetBody').scrollTop; fn(); $('sheetBody').scrollTop = t; }
 
 /* ---------- favourites ---------- */
+// What was in the fridge and freezer (photos, Dec 1). Matched to real products when the app opens; you confirm.
+const PHOTO_FAVS = [
+  ['Breakfast', "Dempster's English Muffins", 'dempster english muffin'], ['Breakfast', 'Smoked Bacon Hashbrowns', 'smoked bacon hashbrown'],
+  ['Breakfast', 'No Name Original Waffles', 'no name original waffle'], ['Breakfast', "Mrs. Butterworth's Syrup", 'butterworth syrup', 'pancake syrup'],
+  ['Breakfast', 'Dairyland 2% Milk, 4 L', 'dairyland 2% milk 4 l'], ['Breakfast', 'Eggs', 'large egg'],
+  ['Freezer', 'Pizza Pops Deluxe, 30 pack', 'pillsbury pizza pops deluxe 2.85 kg'], ['Freezer', 'Giuseppe Rising Crust Pepperoni Pizza', 'giuseppe rising crust pepperoni'],
+  ['Freezer', 'Watson Ridge Chicken Burgers, 2 kg', 'watson ridge chicken burger', 'chicken burger'], ['Freezer|Gluten-free', 'Marcangelo Spicy Italian Sausages', 'marcangelo spicy italian sausage', 'spicy italian sausage'],
+  ['Freezer', 'Fire Grilled Chicken Breast Strips', 'fire grilled chicken breast strip', 'grilled chicken strip'],
+  ['Fridge', "No Name Marble Farmer's Cheese, 700 g", 'no name marble farmer cheese 700 g'], ['Fridge', 'Lactantia Salted Butter', 'lactantia salted butter 454 g'],
+  ['Fridge', 'Activia Berries Yogurt, 650 g', 'activia berry 650 g', 'activia probiotic yogurt 650 g'],
+  ['Condiments', "French's Yellow Mustard", 'french yellow mustard 550 ml'], ['Condiments', "French's Ketchup", 'french ketchup'],
+  ['Condiments', "Hellmann's Real Mayonnaise", 'hellmann real mayonnaise'], ['Condiments', 'No Name Dill Pickles with Garlic, 2 L', 'no name dill pickles with garlic club size 2 l'],
+  ['Condiments', 'PC Hot Banana Pepper Rings', 'pc hot banana pepper ring 750 ml'], ['Condiments', 'ReaLemon Lemon Juice', 'real lemon lemon juice'],
+  ['Condiments', "Campbell's Beef Broth", 'campbell beef broth 900 ml'], ['Condiments', 'Great Value Mild Salsa', 'great value mild salsa', 'mild salsa'],
+];
+function openPhotoFavs(){
+  startMatch(PHOTO_FAVS.map(([grp, text, q, alt]) => ({text, q:1, grp:grp.split('|'), find:q, fallback:alt})), 'fav');
+}
 let FGRP = '', FSORT = 'bought';
 const liveGroups = () => Object.entries(FAVG).filter(([, v]) => v && !v.del).map(([k]) => k).sort((a, b) => a.localeCompare(b));
 const favIds = () => Object.entries(FAV).filter(([id, f]) => f && f.on && GI.get(id)).map(([id]) => id);
@@ -857,13 +940,16 @@ function renderFavs(){
   if(FSORT === 'aisle') gs.sort((a, b) => a.top.localeCompare(b.top) || a.n.localeCompare(b.n));
   const notOnList = gs.filter(g => !qtyOf(g.id) && inStock(g).length);
   const ungrouped = all.filter(id => !(FAV[id].grp || []).length).length;
-  v.innerHTML = `<h2>Favourites <small>${all.length}</small></h2>
+  const photoCard = localStorage.getItem('vpc2-photofavs') ? '' : `<div class="note good"><b>From your fridge photos:</b> ${PHOTO_FAVS.length} things you keep on hand, sorted into Breakfast, Freezer, Fridge and Condiments. <div style="margin-top:10px"><button class="btn pri" id="photoFavs" style="width:100%">Review and save them</button></div></div>`;
+  v.innerHTML = `<h2>Favourites <small>${all.length}</small></h2><button class="btn pri" id="favAdd" style="width:100%;margin-bottom:10px">+ Add a favourite</button>${photoCard}
     ${!all.length ? `<div class="empty"><div class="big">No favourites yet.</div><div>Open any product and tap <b>☆ Add to favourites</b>. Favourites show first when you search.</div></div>` : `
     <div class="chips" style="flex-wrap:wrap"><button class="chip${!FGRP ? ' on' : ''}" data-fg="">All (${all.length})</button>${groups.map(gname => `<button class="chip${FGRP === gname ? ' on' : ''}" data-fg="${esc(gname)}">${esc(gname)} (${all.filter(id => (FAV[id].grp || []).includes(gname)).length})</button>`).join('')}${groups.length && ungrouped ? `<button class="chip${FGRP === '_none' ? ' on' : ''}" data-fg="_none">No group (${ungrouped})</button>` : ''}<button class="chip" id="fgNew">+ New group</button></div>
     <div class="row resrow" style="margin-top:8px">${FGRP && FGRP !== '_none' ? `<button class="linkbtn" id="fgEdit">Rename or delete “${esc(FGRP)}”</button>` : '<span></span>'}
       <select class="sort" id="fSort" aria-label="Sort favourites">${[['bought','Most bought'],['az','A to Z'],['price','Lowest price'],['store','By store'],['aisle','By aisle']].map(([k, n]) => `<option value="${k}"${FSORT === k ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
     ${notOnList.length ? `<button class="btn pri" id="fAddAll" style="width:100%;margin:10px 0">${notOnList.length === 1 ? 'Add it to my list' : `Add ${notOnList.length === gs.length ? 'all ' : ''}${notOnList.length} to my list`}</button>` : ''}
     <div class="grid" style="margin-top:6px">${gs.map(g => card(g, (FAV[g.id].grp || []).length ? `<div class="sim">${esc(FAV[g.id].grp.join(' · '))}</div>` : '', `<button class="linkbtn" data-groups="${esc(g.id)}" style="width:100%">Groups</button>`)).join('') || '<div class="empty" style="grid-column:1/-1">Nothing in this group yet. Tap “Groups” on any favourite to add it here.</div>'}</div>`}`;
+  if($('photoFavs')) $('photoFavs').onclick = openPhotoFavs;
+  $('favAdd').onclick = openAddFav;
   v.querySelectorAll('[data-fg]').forEach(b => b.onclick = () => { FGRP = b.dataset.fg; renderFavs(); });
   v.querySelectorAll('[data-groups]').forEach(b => b.onclick = () => openGroups(b.dataset.groups, renderFavs));
   if($('fgNew')) $('fgNew').onclick = () => { const n = newGroup(); if(n){ FGRP = n; renderFavs(); } };
@@ -897,6 +983,47 @@ function openGroups(id, after){
   draw();
 }
 
+/* ---------- add a favourite: search or snap a photo ---------- */
+const FR = {poulet:'chicken', boeuf:'beef', porc:'pork', fromage:'cheese', lait:'milk', pain:'bread', oeuf:'egg', saucisse:'sausage', gaufre:'waffle', beurre:'butter', cornichon:'pickle', moutarde:'mustard', citron:'lemon', jus:'juice', sirop:'syrup', dinde:'turkey', jambon:'ham', poisson:'fish', fraise:'strawberry', bleuet:'blueberry', pomme:'apple'};
+function wordMatch(text){
+  const N = G.length, sc = new Map();
+  const ws = [...new Set(toks(text).map(t => FR[t] || t).filter(t => t.length >= 3 && !/^\d/.test(t) && IDX.has(t)))];
+  for(const t of ws){ const arr = IDX.get(t); if(arr.length > N * .03) continue; const w = Math.log(N / arr.length);
+    for(const i of arr){ const g = G[i]; if(g.cl || g.pet) continue; const m = g.tbr.has(t) ? 1.3 : g.tnm.has(t) ? 1 : .3; sc.set(i, (sc.get(i) || 0) + w * m); } }
+  return [...sc].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([i]) => G[i]);
+}
+function matchInfo(info){
+  const b = info.brand || '', p = info.product || '', z = info.size || '';
+  const o = {ignoreStock:true, prefix:false};
+  let r = search([b, p, z].join(' '), o);
+  if(!r.length) r = search(b + ' ' + p, o);
+  if(!r.length && p) r = search(p + ' ' + z, o);
+  if(!r.length && p) r = looseSearch(b + ' ' + p, o);
+  let exact = r.slice(0, 6).map(x => x.g);
+  if(!exact.length) exact = wordMatch([b, p, z, info.words || ''].join(' ')).slice(0, 6);
+  const ex = new Set(exact.map(g => g.id));
+  const kind = info.type || p;
+  const sim = kind ? search(kind, {}).filter(x => x.av && !ex.has(x.g.id)).map(x => x.g).sort((a, c) => (a.unit && c.unit && a.unit.u === c.unit.u ? a.unit.v - c.unit.v : best(a).p - best(c).p)).slice(0, 6) : [];
+  return {exact, sim};
+}
+let AF = null;
+function openAddFav(){
+  AF = {sel:'', img:'', info:null, res:null, q:'', busy:''};
+  drawAddFav();
+}
+function drawAddFav(){
+  const pick = (gs, title) => gs.length ? `<div class="lbl" style="font-weight:800;margin:14px 0 6px">${title}</div><div class="choices">${gs.map(g => { const b = best(g), sel = AF.sel === g.id, fav = (FAV[g.id] || {}).on;
+      return `<button class="choice${sel ? ' sel' : ''}" data-af="${esc(g.id)}">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="noimg wmimg">Walmart</div>'}<span class="cn">${label(g)}</span><span class="sz">${esc(g.size)}</span><span class="cp">${money(b.p)} <span class="where" style="display:inline-flex"><span class="dot ${b.k}"></span>${ST[b.k].name}</span></span>${b.inv !== 'in' ? `<span>${stockTxt(b)}</span>` : ''}${fav ? '<span class="deal">★ Already a favourite</span>' : ''}</button>`; }).join('')}</div>` : '';
+  let body = `<p style="margin-top:0">Search for the product you want to keep handy.</p><div class="psearch"><input id="afQ" placeholder="e.g. watson ridge burgers" value="${esc(AF.q)}" enterkeyhint="search"><button class="btn" id="afGo">Search</button></div>`;
+  if(AF.q){ const r = search(AF.q, {ignoreStock:true}).slice(0, 8).map(x => x.g); body += pick(r, 'Search results') || '<div class="note warn">Nothing found for that.</div>'; }
+  openSheet('Add a favourite', body, `<button class="btn pri" id="afSave" style="width:100%" ${AF.sel ? '' : 'disabled style="width:100%;opacity:.5"'}>${AF.sel ? 'Save as favourite' : 'Pick one above'}</button>`, true);
+  const sb = $('sheetBody');
+  sb.onclick = e => { const b = e.target.closest('[data-af]'); if(!b) return; AF.sel = AF.sel === b.dataset.af ? '' : b.dataset.af; keepScroll(drawAddFav); };
+  const go = () => { AF.q = $('afQ').value.trim(); keepScroll(drawAddFav); };
+  $('afGo').onclick = go; $('afQ').onkeydown = e => { if(e.key === 'Enter') go(); };
+  $('afSave').onclick = () => { const id = AF.sel; if(!id) return; FAV[id] = {...(FAV[id] || {}), on:true, at:now()}; saveAll(); markDirty();
+    toast('Saved to favourites'); openGroups(id, () => { if(TAB === 'favs') renderFavs(); }); };
+}
 /* ---------- deals ---------- */
 let DSTORE = '', DCAT = '', DOURS = false, DSHOWN = 30, DEALS = null;
 function buildDeals(){
@@ -1107,7 +1234,7 @@ async function loadAll(){
 $('loadRetry').onclick = loadAll;
 renderStoreChips(); renderWho(); updateBadge();
 const setTop = () => document.documentElement.style.setProperty('--toph', $('top').offsetHeight + 'px'); setTop(); addEventListener('resize', setTop);
-window.VPC = {FAV, FAVG, show, search, GI, G, LIST, openProduct, parseLines, usualsFor, planFor, get PASTE(){ return PASTE; }};
+window.VPC = {packOf, openAddFav, openPhotoFavs, FAV, FAVG, show, search, GI, G, LIST, openProduct, parseLines, usualsFor, planFor, get PASTE(){ return PASTE; }};
 loadAll();
 })();
 </script>
