@@ -1,10 +1,10 @@
 # Catalogue test
 
 ## Superstore
-- 42094 products in 98.7 min (2949 requests, 3 retried)
-- In store and in stock: **37573**
-- Stock: {"IN":35828,"LOW":3886,"OUT":1821,"OK":559}
-- Offer types: {"OG":39370,"JF":2724}
+- 42137 products in 101.4 min (2950 requests, 8 retried)
+- In store and in stock: **37639**
+- Stock: {"IN":35896,"OUT":1780,"LOW":3905,"OK":556}
+- Offer types: {"OG":39395,"JF":2742}
 - Third-party seller: 0
-- With photo: 42094 · On sale: 10436
+- With photo: 42137 · On sale: 10424
 
