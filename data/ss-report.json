@@ -1,25 +1,25 @@
 {
  "store": "Superstore",
- "minutes": 101.4,
- "requests": 2950,
- "failedRequests": 8,
+ "minutes": 119.5,
+ "requests": 2967,
+ "failedRequests": 15,
  "categories": 1396,
- "products": 42137,
+ "products": 41857,
  "byOfferType": {
-  "OG": 39395,
-  "JF": 2742
+  "OG": 39110,
+  "JF": 2747
  },
  "byStock": {
-  "IN": 35896,
-  "OUT": 1780,
-  "LOW": 3905,
-  "OK": 556
+  "IN": 35800,
+  "OUT": 1726,
+  "LOW": 3740,
+  "OK": 591
  },
  "thirdPartySeller": 0,
- "inStoreInStock": 37639,
- "withPhoto": 42137,
- "onSale": 10424,
- "clothing": 2758,
+ "inStoreInStock": 37408,
+ "withPhoto": 41857,
+ "onSale": 10958,
+ "clothing": 2763,
  "nonOGsamples": [
   "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Hooded Snow Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
