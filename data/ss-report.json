@@ -1,30 +1,29 @@
 {
  "store": "Superstore",
- "minutes": 107.2,
- "requests": 2940,
- "failedRequests": 8,
+ "minutes": 80.2,
+ "requests": 2899,
+ "failedRequests": 3,
  "categories": 1396,
- "products": 41786,
+ "products": 41761,
  "byOfferType": {
-  "OG": 39137,
-  "JF": 2649
+  "OG": 39040,
+  "JF": 2721
  },
  "byStock": {
-  "IN": 35841,
-  "LOW": 3699,
-  "OUT": 1735,
-  "OK": 511
+  "IN": 35709,
+  "LOW": 3734,
+  "OUT": 1779,
+  "OK": 539
  },
  "thirdPartySeller": 0,
- "inStoreInStock": 37426,
- "withPhoto": 41786,
- "onSale": 10872,
- "clothing": 2665,
+ "inStoreInStock": 37285,
+ "withPhoto": 41761,
+ "onSale": 10721,
+ "clothing": 2737,
  "nonOGsamples": [
   "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Hooded Snow Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Puffer Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
-  "JF: Joe Fresh Toddler Girls' Teddy Fleece Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Arctic Snow Toddler Girls' Arctic Snow Snowsuit Set (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Printed Puffer Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
@@ -35,6 +34,7 @@
   "JF: Joe Fresh Toddler Girls' Bib Snow Pant with PrimaLoft® (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddlers' Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Splash Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
+  "JF: Joe Fresh Toddler Girls' Teddy Fleece Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Winter Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)"
  ],
  "vendorSamples": []
