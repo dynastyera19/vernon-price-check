@@ -1,25 +1,25 @@
 {
  "store": "Superstore",
- "minutes": 89.1,
- "requests": 2948,
- "failedRequests": 4,
+ "minutes": 107.2,
+ "requests": 2940,
+ "failedRequests": 8,
  "categories": 1396,
- "products": 41845,
+ "products": 41786,
  "byOfferType": {
-  "OG": 39205,
-  "JF": 2640
+  "OG": 39137,
+  "JF": 2649
  },
  "byStock": {
-  "IN": 35963,
-  "OUT": 1707,
-  "LOW": 3639,
-  "OK": 536
+  "IN": 35841,
+  "LOW": 3699,
+  "OUT": 1735,
+  "OK": 511
  },
  "thirdPartySeller": 0,
- "inStoreInStock": 37522,
- "withPhoto": 41845,
- "onSale": 10866,
- "clothing": 2656,
+ "inStoreInStock": 37426,
+ "withPhoto": 41786,
+ "onSale": 10872,
+ "clothing": 2665,
  "nonOGsamples": [
   "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Hooded Snow Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
@@ -29,11 +29,11 @@
   "JF: Arctic Snow Toddler Girls' Arctic Snow Snowsuit Set (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Printed Puffer Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Plaid Coat (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
+  "JF: Joe Fresh Toddler Girls' Splash Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Lightweight Puffer Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Disney Frozen Puffer Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
-  "JF: Joe Fresh Toddlers' Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Bib Snow Pant with PrimaLoft® (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
-  "JF: Joe Fresh Toddler Girls' Splash Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
+  "JF: Joe Fresh Toddlers' Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Splash Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Winter Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)"
  ],
