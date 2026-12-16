@@ -1,26 +1,27 @@
 {
  "store": "Superstore",
- "minutes": 133.6,
- "requests": 2949,
- "failedRequests": 4,
+ "minutes": 137.9,
+ "requests": 2946,
+ "failedRequests": 3,
  "categories": 1396,
- "products": 41663,
+ "products": 41790,
  "byOfferType": {
-  "OG": 39011,
-  "JF": 2652
+  "OG": 39116,
+  "JF": 2674
  },
  "byStock": {
-  "IN": 35501,
-  "OUT": 1917,
-  "LOW": 3755,
-  "OK": 490
+  "IN": 35729,
+  "OUT": 1836,
+  "LOW": 3738,
+  "OK": 487
  },
  "thirdPartySeller": 0,
- "inStoreInStock": 37118,
- "withPhoto": 41663,
- "onSale": 11521,
- "clothing": 2668,
+ "inStoreInStock": 37304,
+ "withPhoto": 41790,
+ "onSale": 11547,
+ "clothing": 2690,
  "nonOGsamples": [
+  "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Hooded Snow Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Teddy Fleece Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Puffer Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
@@ -34,7 +35,6 @@
   "JF: Joe Fresh Toddler Girls' Bib Snow Pant with PrimaLoft® (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddlers' Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Splash Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
-  "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Winter Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)"
  ],
  "vendorSamples": []
