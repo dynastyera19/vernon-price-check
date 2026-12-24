@@ -1,41 +1,41 @@
 {
  "store": "Superstore",
- "minutes": 128.4,
- "requests": 2924,
- "failedRequests": 3,
+ "minutes": 114.3,
+ "requests": 2921,
+ "failedRequests": 1,
  "categories": 1396,
- "products": 40703,
+ "products": 40350,
  "byOfferType": {
-  "OG": 38280,
-  "JF": 2423
+  "OG": 37870,
+  "JF": 2480
  },
  "byStock": {
-  "IN": 34314,
-  "OUT": 2084,
-  "LOW": 3933,
-  "OK": 372
+  "IN": 33961,
+  "OUT": 2060,
+  "LOW": 3960,
+  "OK": 369
  },
  "thirdPartySeller": 0,
- "inStoreInStock": 36220,
- "withPhoto": 40703,
- "onSale": 10400,
- "clothing": 2439,
+ "inStoreInStock": 35834,
+ "withPhoto": 40350,
+ "onSale": 10255,
+ "clothing": 2496,
  "nonOGsamples": [
   "JF: Joe Fresh Toddler Girls' Teddy Fleece Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
-  "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Plaid Coat (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
-  "JF: Arctic Snow Toddler Girls' Arctic Snow Snowsuit Set (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Splash Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Bib Snow Pant with PrimaLoft® (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddlers' Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
+  "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
+  "JF: Arctic Snow Toddler Girls' Arctic Snow Snowsuit Set (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Splash Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Girls' Winter Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)",
   "JF: Joe Fresh Toddler Girls' Grinch Slippers (joe-fresh/toddlers/girls/toddler-girls-shoes)",
   "JF: Joe Fresh Toddler Girls' Ballet Flats (joe-fresh/toddlers/girls/toddler-girls-shoes)",
-  "JF: Joe Fresh Toddler Girls' Winter Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)",
   "JF: Joe Fresh Toddler Girls' Ballet Flats (joe-fresh/toddlers/girls/toddler-girls-shoes)",
-  "JF: Joe Fresh Toddler Girls' Athletic Sneakers (joe-fresh/toddlers/girls/toddler-girls-shoes)",
-  "JF: Joe Fresh Toddler Girls' Cozy Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)"
+  "JF: Joe Fresh Toddler Girls' Cozy Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)",
+  "JF: Joe Fresh Toddler Girls' Foldover Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)",
+  "JF: Joe Fresh Toddler Girls' Cat Slippers (joe-fresh/toddlers/girls/toddler-girls-shoes)"
  ],
  "vendorSamples": []
 }
