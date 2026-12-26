@@ -1,25 +1,25 @@
 {
  "store": "Superstore",
- "minutes": 121.1,
- "requests": 2871,
- "failedRequests": 0,
+ "minutes": 145.2,
+ "requests": 2899,
+ "failedRequests": 12,
  "categories": 1396,
- "products": 39441,
+ "products": 39436,
  "byOfferType": {
-  "OG": 37530,
-  "JF": 1911
+  "OG": 37524,
+  "JF": 1912
  },
  "byStock": {
-  "IN": 33629,
-  "OUT": 1851,
-  "LOW": 3667,
-  "OK": 294
+  "IN": 33759,
+  "OUT": 1814,
+  "LOW": 3587,
+  "OK": 276
  },
  "thirdPartySeller": 0,
- "inStoreInStock": 35703,
- "withPhoto": 39441,
- "onSale": 9303,
- "clothing": 1927,
+ "inStoreInStock": 35734,
+ "withPhoto": 39436,
+ "onSale": 9657,
+ "clothing": 1928,
  "nonOGsamples": [
   "JF: Joe Fresh Toddler Girls' Teddy Fleece Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
@@ -32,8 +32,8 @@
   "JF: Joe Fresh Toddler Girls' Ballet Flats (joe-fresh/toddlers/girls/toddler-girls-shoes)",
   "JF: Joe Fresh Toddler Girls' Winter Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)",
   "JF: Joe Fresh Toddler Girls' Cozy Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)",
-  "JF: Joe Fresh Toddler Girls' Athletic Sneakers (joe-fresh/toddlers/girls/toddler-girls-shoes)",
   "JF: Joe Fresh Toddler Girls' Ballet Flats (joe-fresh/toddlers/girls/toddler-girls-shoes)",
+  "JF: Joe Fresh Toddler Girls' Athletic Sneakers (joe-fresh/toddlers/girls/toddler-girls-shoes)",
   "JF: Joe Fresh Toddler Girls' Cat Slippers (joe-fresh/toddlers/girls/toddler-girls-shoes)",
   "JF: Joe Fresh Toddler Girls' Foldover Boots (joe-fresh/toddlers/girls/toddler-girls-shoes)"
  ],
