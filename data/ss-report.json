@@ -1,25 +1,25 @@
 {
  "store": "Superstore",
- "minutes": 145.2,
- "requests": 2899,
- "failedRequests": 12,
+ "minutes": 137.5,
+ "requests": 2882,
+ "failedRequests": 8,
  "categories": 1396,
- "products": 39436,
+ "products": 39414,
  "byOfferType": {
-  "OG": 37524,
-  "JF": 1912
+  "OG": 37519,
+  "JF": 1895
  },
  "byStock": {
-  "IN": 33759,
-  "OUT": 1814,
-  "LOW": 3587,
-  "OK": 276
+  "IN": 33554,
+  "OUT": 1890,
+  "LOW": 3691,
+  "OK": 279
  },
  "thirdPartySeller": 0,
- "inStoreInStock": 35734,
- "withPhoto": 39436,
- "onSale": 9657,
- "clothing": 1928,
+ "inStoreInStock": 35653,
+ "withPhoto": 39414,
+ "onSale": 9661,
+ "clothing": 1911,
  "nonOGsamples": [
   "JF: Joe Fresh Toddler Girls' Teddy Fleece Jacket (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
   "JF: Joe Fresh Toddler Bib Snow Pant (joe-fresh/toddlers/girls/toddler-girls-outerwear)",
